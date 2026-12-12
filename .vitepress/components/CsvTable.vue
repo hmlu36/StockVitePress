@@ -2,7 +2,7 @@
     <div class="table-wrapper">
         <!-- 載入狀態 -->
         <div v-if="loading" class="loading">Loading...</div>
-        <div v-else-if="error" class="error">Error loading data</div>
+        <div v-else-if="error" class="error">Error loading data: {{ csvFilePath }}</div>
 
         <!-- 單一表格結構 -->
         <div v-else class="table-scroll-container">
@@ -27,11 +27,112 @@
                             'sticky-col': cellIndex < fixedColumns,
                             'first-col': cellIndex === 0
                         }" :style="getStickyStyle(cellIndex)">
-                            {{ cell }}
+                            <button v-if="isStockCell(row, cellIndex)" type="button" class="stock-link" :title="`查看 ${stockCodeOf(row)} 個股資訊（GoodInfo 本益比河流圖 / K線 / 持股分級）`" @click="openStockDetail(row)">{{ cell }}</button><template v-else>{{ cell }}</template>
                         </td>
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- 個股資訊 modal：GoodInfo 本益比河流圖 / K線 / 持股分級(周) + 本地持股結構快照
+             GoodInfo 設定 X-Frame-Options: sameorigin，iframe 會被瀏覽器拒絕，故圖表連結改以新分頁開啟。 -->
+        <div v-if="selectedStock" class="stock-modal-backdrop" @click.self="closeStockDetail">
+            <div class="stock-modal" role="dialog" aria-modal="true" :aria-label="`${selectedStock.code} ${selectedStock.name} 個股資訊`">
+                <div class="stock-modal-header">
+                    <div class="stock-modal-title">{{ selectedStock.code }} {{ selectedStock.name }}</div>
+                    <button type="button" class="stock-modal-close" aria-label="關閉" @click="closeStockDetail">×</button>
+                </div>
+                <div class="stock-modal-tabs">
+                    <button type="button" :class="{ active: chartTab === 'kline' }" @click="chartTab = 'kline'">本站 K 線圖</button>
+                    <button type="button" :class="{ active: chartTab === 'river' }" @click="chartTab = 'river'">本站本益比河流圖</button>
+                    <button type="button" :class="{ active: chartTab === 'local' }" @click="chartTab = 'local'">持股結構 / 基本面</button>
+                </div>
+                <div class="stock-modal-links">
+                    <span class="stock-links-label">GoodInfo 原圖：</span>
+                    <a class="stock-ext-link" :href="perUrl" target="_blank" rel="noopener noreferrer">河流圖 ↗</a>
+                    <a class="stock-ext-link" :href="klineUrl" target="_blank" rel="noopener noreferrer">K 線 ↗</a>
+                    <a class="stock-ext-link" :href="holderUrl" target="_blank" rel="noopener noreferrer">持股結構 · 大戶變化(周) ↗</a>
+                </div>
+
+                <div v-if="chartTab === 'kline'" class="stock-chart-wrap">
+                    <div class="chart-range">
+                        <button v-for="r in chartRanges" :key="r.value" type="button" :class="{ active: chartRange === r.value }" @click="chartRange = r.value">{{ r.label }}</button>
+                    </div>
+                    <div v-if="chartLoading" class="chart-msg">載入本站 K 線資料中…</div>
+                    <div v-else-if="chartError" class="chart-msg">{{ chartError }}</div>
+                    <template v-else-if="klineView">
+                        <svg class="chart-svg" viewBox="0 0 920 400" role="img" aria-label="本站 K 線圖">
+                            <g v-for="(t, i) in klineView.yTicks" :key="'y' + i">
+                                <line x1="60" x2="906" :y1="t.y" :y2="t.y" class="chart-grid" />
+                                <text x="52" :y="t.y + 4" text-anchor="end" class="chart-tick">{{ t.label }}</text>
+                            </g>
+                            <g v-for="c in klineView.candles" :key="c.i">
+                                <title>{{ c.title }}</title>
+                                <line :x1="c.x" :x2="c.x" :y1="c.wickTop" :y2="c.wickBot" :stroke="c.up ? '#d92d20' : '#12805c'" stroke-width="1" />
+                                <rect :x="c.rectX" :y="c.rectY" :width="c.w" :height="c.h" :fill="c.up ? '#d92d20' : '#12805c'" />
+                                <rect :x="c.rectX" :y="c.volY" :width="c.w" :height="c.volH" :fill="c.up ? '#d92d20' : '#12805c'" opacity="0.55" />
+                            </g>
+                            <path :d="klineView.ma5Path" class="ma-line ma5" />
+                            <path :d="klineView.ma20Path" class="ma-line ma20" />
+                            <line x1="60" x2="906" y1="292" y2="292" class="chart-axis" />
+                            <line x1="60" x2="906" y1="362" y2="362" class="chart-axis" />
+                            <text x="52" y="312" text-anchor="end" class="chart-tick">量</text>
+                            <text v-for="(t, i) in klineView.xTicks" :key="'x' + i" :x="t.x" y="384" text-anchor="middle" class="chart-tick">{{ t.label }}</text>
+                        </svg>
+                        <p class="stock-note">近 3 年日 K（auto_adjust 還原權息，本站 SVG 繪製；紅漲綠跌，橘線 MA5、藍線 MA20）。游標停在任一根 K 線可看 OHLC。</p>
+                    </template>
+                </div>
+
+                <div v-else-if="chartTab === 'river'" class="stock-chart-wrap">
+                    <div v-if="chartLoading" class="chart-msg">載入本站河流圖資料中…</div>
+                    <div v-else-if="chartError" class="chart-msg">{{ chartError }}</div>
+                    <template v-else-if="riverView && riverView.bands.length">
+                        <svg class="chart-svg" viewBox="0 0 920 370" role="img" aria-label="本站本益比河流圖">
+                            <g v-for="(t, i) in riverView.yTicks" :key="'ry' + i">
+                                <line x1="60" x2="906" :y1="t.y" :y2="t.y" class="chart-grid" />
+                                <text x="52" :y="t.y + 4" text-anchor="end" class="chart-tick">{{ t.label }}</text>
+                            </g>
+                            <path v-for="(b, i) in riverView.bands" :key="'rb' + i" :d="b.path" :fill="b.color" fill-opacity="0.72" stroke="none" />
+                            <path :d="riverView.closePath" class="river-close" />
+                            <line x1="60" x2="906" y1="336" y2="336" class="chart-axis" />
+                            <text v-for="(t, i) in riverView.xTicks" :key="'rx' + i" :x="t.x" y="358" text-anchor="middle" class="chart-tick">{{ t.label }}</text>
+                        </svg>
+                        <div class="river-legend">
+                            <span v-for="lg in riverView.legend" :key="lg.label"><i :style="{ background: lg.color }"></i>{{ lg.label }}</span>
+                            <span v-if="riverView.latestPe">— 收盤價（最新 PE 約 {{ riverView.latestPe }}）</span>
+                        </div>
+                        <p class="stock-note">河道 = EPS_TTM（近 4 季 EPS 合計，yfinance）× PE 倍數，為本站估算、非 GoodInfo 原圖，口徑可能不同。EPS_TTM ≤ 0 的期間不繪河道，但收盤價線仍呈現。</p>
+                    </template>
+                    <div v-else class="chart-msg">此檔無 EPS_TTM &gt; 0 的期間可繪河流圖，請參考上方 GoodInfo 河流圖連結。</div>
+                </div>
+
+                <div v-else class="stock-local">
+                    <template v-if="localTiers.length">
+                        <h3>持股結構（本表資料快照）</h3>
+                        <div v-for="tier in localTiers" :key="tier.label" class="tier-row">
+                            <span class="tier-label">{{ tier.label }}</span>
+                            <div class="tier-bar"><div class="tier-fill" :style="{ width: tier.barWidth + '%' }"></div></div>
+                            <span class="tier-value">{{ tier.display }}</span>
+                        </div>
+                        <template v-if="directorHoldings.length">
+                            <h3>董監持股（%）</h3>
+                            <div v-for="d in directorHoldings" :key="d.label" class="tier-row">
+                                <span class="tier-label">{{ d.label }}</span>
+                                <span class="tier-value">{{ d.value }}</span>
+                            </div>
+                        </template>
+                        <p class="stock-note">1000張以上為大戶級距、100張以下為散戶級距。本表僅為單一快照；過去幾周各分級股東人數與持股比例的變化，請點上方「持股結構 · 大戶變化(周)」（GoodInfo 股東持股分級_周統計）。</p>
+                    </template>
+                    <template v-else>
+                        <h3>本列資料</h3>
+                        <div v-for="f in localFacts" :key="f.label" class="tier-row">
+                            <span class="tier-label">{{ f.label }}</span>
+                            <span class="tier-value">{{ f.value }}</span>
+                        </div>
+                        <p class="stock-note">此表無集保持股分級欄位，無法顯示本地持股結構快照；大戶過去幾周的變化請點上方「持股結構 · 大戶變化(周)」。</p>
+                    </template>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -59,7 +160,20 @@ export default {
             error: false,
             columnWidths: [],
             sortIndex: null,
-            sortDir: 'asc'
+            sortDir: 'asc',
+            selectedStock: null,
+            chartTab: 'kline',
+            chartRange: 180,
+            chartRanges: [
+                { label: '近3月', value: 90 },
+                { label: '近6月', value: 180 },
+                { label: '近1年', value: 365 },
+                { label: '3年全部', value: 0 }
+            ],
+            chartRows: null,
+            chartLoading: false,
+            chartError: '',
+            chartCache: {}
         };
     },
     mounted() {
@@ -68,6 +182,155 @@ export default {
     },
     beforeUnmount() {
         window.removeEventListener('resize', this.calculateColumnWidths);
+        window.removeEventListener('keydown', this.onModalKeydown);
+    },
+    computed: {
+        stockCodeIndex() {
+            return this.headers.indexOf('證券代號');
+        },
+        stockNameIndex() {
+            const i = this.headers.indexOf('證券名稱');
+            return i >= 0 ? i : this.headers.indexOf('名稱');
+        },
+        perUrl() {
+            return this.selectedStock ? `https://goodinfo.tw/tw/ShowK_ChartFlow.asp?RPT_CAT=PER&STOCK_ID=${this.selectedStock.code}` : '';
+        },
+        klineUrl() {
+            return this.selectedStock ? `https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=${this.selectedStock.code}` : '';
+        },
+        holderUrl() {
+            return this.selectedStock ? `https://goodinfo.tw/tw/EquityDistributionClassHis.asp?STOCK_ID=${this.selectedStock.code}&CHT_CAT=WEEK` : '';
+        },
+        localFacts() {
+            if (!this.selectedStock) return [];
+            return ['收盤價', '收盤', '本益比', '淨值比', 'ROE', 'ROE(%)', '殖利率', '殖利率(%)', 'GVI指標', '外資持股(%)', '本益比區間']
+                .filter((col) => this.headers.includes(col))
+                .map((col) => ({ label: col, value: String(this.selectedStock.row[this.headers.indexOf(col)] ?? '') }));
+        },
+        localTiers() {
+            if (!this.selectedStock) return [];
+            const tierCols = ['100張以下比例', '101-200張比例', '201-400張比例', '401-800張比例', '801-1000張比例', '1000張以上比例'];
+            return tierCols
+                .filter((col) => this.headers.includes(col))
+                .map((col) => {
+                    const idx = this.headers.indexOf(col);
+                    const raw = this.selectedStock.row[idx];
+                    const num = parseFloat(String(raw ?? '').replace(/,/g, ''));
+                    const peopleIdx = this.headers.indexOf(col.replace('比例', '人數'));
+                    const people = peopleIdx >= 0 ? this.selectedStock.row[peopleIdx] : '';
+                    return {
+                        label: col.replace(/比例$/, ''),
+                        display: isNaN(num) ? String(raw ?? '') : `${num}%` + (people ? `（${people} 人）` : ''),
+                        barWidth: isNaN(num) ? 0 : Math.max(0, Math.min(100, num))
+                    };
+                });
+        },
+        directorHoldings() {
+            if (!this.selectedStock) return [];
+            return ['前二月董監持股%', '前一月董監持股%', '本月董監持股%']
+                .filter((col) => this.headers.includes(col))
+                .map((col) => ({ label: col, value: String(this.selectedStock.row[this.headers.indexOf(col)] ?? '') }));
+        },
+        chartPoints() {
+            if (!this.chartRows) return [];
+            const num = (v) => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isNaN(n) ? null : n; };
+            return this.chartRows
+                .map((r) => ({ date: String(r.date ?? ''), open: num(r.open), high: num(r.high), low: num(r.low), close: num(r.close), volume: num(r.volume), eps: num(r.eps_ttm) }))
+                .filter((p) => p.close !== null && p.date);
+        },
+        klineView() {
+            const pts = this.chartPoints;
+            if (!pts.length) return null;
+            const L = 60, R = 14, T = 14, priceBottom = 292, volTop = 306, volH = 56, W = 920;
+            const range = this.chartRange === 0 ? pts.length : Math.min(this.chartRange, pts.length);
+            const start = pts.length - range;
+            const view = pts.slice(start);
+            const prefix = [0];
+            pts.forEach((p) => prefix.push(prefix[prefix.length - 1] + p.close));
+            const maAt = (idx, win) => (idx + 1 < win ? null : (prefix[idx + 1] - prefix[idx + 1 - win]) / win);
+            let min = Math.min(...view.map((p) => (p.low === null ? p.close : p.low)));
+            let max = Math.max(...view.map((p) => (p.high === null ? p.close : p.high)));
+            if (!isFinite(min) || !isFinite(max) || max <= min) { max = (min || 0) + 1; }
+            const pad = (max - min) * 0.08;
+            min = Math.max(0, min - pad);
+            max += pad;
+            const plotW = W - L - R;
+            const step = plotW / view.length;
+            const bodyW = Math.max(1, step * 0.65);
+            const y = (v) => T + ((max - v) / (max - min)) * (priceBottom - T);
+            const volMax = Math.max(...view.map((p) => p.volume || 0), 1);
+            const dec = max >= 100 ? 0 : (max >= 10 ? 1 : 2);
+            const fmt = (v) => (v === null ? '-' : Number(v).toFixed(2));
+            const candles = view.map((p, i) => {
+                const x = L + step * (i + 0.5);
+                const o = p.open === null ? p.close : p.open;
+                const up = p.close >= o;
+                const yTop = y(Math.max(o, p.close));
+                const yBot = y(Math.min(o, p.close));
+                const vh = volH * ((p.volume || 0) / volMax);
+                return {
+                    i, x, w: bodyW, up,
+                    wickTop: y(p.high === null ? p.close : p.high),
+                    wickBot: y(p.low === null ? p.close : p.low),
+                    rectX: x - bodyW / 2, rectY: yTop, h: Math.max(1, yBot - yTop),
+                    volY: volTop + volH - vh, volH: vh,
+                    title: `${p.date} 開 ${fmt(p.open)} 高 ${fmt(p.high)} 低 ${fmt(p.low)} 收 ${fmt(p.close)}`
+                };
+            });
+            const maPath = (win) => {
+                let d = '';
+                view.forEach((p, j) => {
+                    const v = maAt(start + j, win);
+                    if (v === null) return;
+                    d += `${d ? 'L' : 'M'}${(L + step * (j + 0.5)).toFixed(1)},${y(v).toFixed(1)} `;
+                });
+                return d.trim();
+            };
+            const yTicks = [0, 1, 2, 3, 4].map((i) => { const v = min + ((max - min) * i) / 4; return { y: y(v), label: v.toFixed(dec) }; });
+            const xIdx = [...new Set([0, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range * 0.75), range - 1])];
+            const xTicks = xIdx.map((j) => ({ x: Math.min(W - R - 16, Math.max(L + 16, L + step * (j + 0.5))), label: view[j].date.slice(0, 7) }));
+            return { candles, ma5Path: maPath(5), ma20Path: maPath(20), yTicks, xTicks };
+        },
+        riverView() {
+            const pts = this.chartPoints;
+            if (!pts.length) return null;
+            const L = 60, R = 14, T = 14, B = 336, W = 920;
+            const sampled = pts.filter((p, i) => i % 5 === 0 || i === pts.length - 1);
+            const multiples = [5, 10, 15, 20, 25, 30];
+            const bandColors = ['#d9f0d3', '#a8ddb5', '#fbe38e', '#fdae61', '#d73027'];
+            let maxY = 0;
+            sampled.forEach((p) => {
+                maxY = Math.max(maxY, p.close || 0);
+                if (p.eps && p.eps > 0) maxY = Math.max(maxY, p.eps * 30);
+            });
+            if (!isFinite(maxY) || maxY <= 0) maxY = 1;
+            maxY *= 1.08;
+            const xAt = (i) => L + (W - L - R) * (sampled.length === 1 ? 0 : i / (sampled.length - 1));
+            const y = (v) => T + ((maxY - v) / maxY) * (B - T);
+            const bands = [];
+            let seg = [];
+            const flush = () => {
+                if (seg.length >= 2) {
+                    for (let k = 0; k < multiples.length - 1; k++) {
+                        const top = seg.map((i) => `${xAt(i).toFixed(1)},${y(sampled[i].eps * multiples[k + 1]).toFixed(1)}`);
+                        const bot = seg.slice().reverse().map((i) => `${xAt(i).toFixed(1)},${y(sampled[i].eps * multiples[k]).toFixed(1)}`);
+                        bands.push({ path: `M${top.join('L')}L${bot.join('L')}Z`, color: bandColors[k] });
+                    }
+                }
+                seg = [];
+            };
+            sampled.forEach((p, i) => { if (p.eps && p.eps > 0) seg.push(i); else flush(); });
+            flush();
+            const closePath = 'M' + sampled.map((p, i) => `${xAt(i).toFixed(1)},${y(p.close).toFixed(1)}`).join('L');
+            const dec = maxY >= 100 ? 0 : (maxY >= 10 ? 1 : 2);
+            const yTicks = [0, 1, 2, 3, 4].map((i) => { const v = (maxY * i) / 4; return { y: y(v), label: v.toFixed(dec) }; });
+            const xIdx = [...new Set([0, Math.floor(sampled.length * 0.25), Math.floor(sampled.length * 0.5), Math.floor(sampled.length * 0.75), sampled.length - 1])];
+            const xTicks = xIdx.map((j) => ({ x: Math.min(W - R - 16, Math.max(L + 16, xAt(j))), label: sampled[j].date.slice(0, 7) }));
+            const legend = bandColors.map((color, k) => ({ color, label: `${multiples[k]}-${multiples[k + 1]}倍` }));
+            const lastEps = [...sampled].reverse().find((p) => p.eps && p.eps > 0);
+            const latestPe = lastEps ? (lastEps.close / lastEps.eps).toFixed(1) : '';
+            return { bands, closePath, yTicks, xTicks, legend, latestPe };
+        }
     },
     methods: {
         async loadCsv() {
@@ -79,10 +342,19 @@ export default {
                 if (!response.ok) throw new Error('Network response was not ok');
 
                 const csvText = await response.text();
-                const parsed = Papa.parse(csvText, { header: true });
-                this.headers = parsed.meta.fields;
-                this.originalData = parsed.data;
-                this.data = parsed.data;
+                // 以陣列列解析：header:true 會產生物件列，模板 v-for 第二參數變成
+                // 欄位名稱字串而非索引，使 sticky 欄位判斷與排序全部失效。
+                const parsed = Papa.parse(csvText, { header: false, skipEmptyLines: true });
+                const rows = parsed.data;
+                if (!rows.length) throw new Error('CSV is empty');
+                this.headers = rows[0].map((h) => String(h ?? '').replace(/^\ufeff/, ''));
+                const width = this.headers.length;
+                this.originalData = rows.slice(1).map((row) => {
+                    const padded = row.slice(0, width);
+                    while (padded.length < width) padded.push('');
+                    return padded;
+                });
+                this.data = this.originalData;
 
                 this.$nextTick(() => {
                     this.calculateColumnWidths();
@@ -96,6 +368,62 @@ export default {
         },
         isNumeric(value) {
             return !isNaN(parseFloat(value)) && isFinite(value);
+        },
+        stockCodeOf(row) {
+            if (!row || this.stockCodeIndex < 0) return '';
+            // 部分 CSV 的代號帶 yfinance 後綴（如 3592.TW / 8109.TWO），GoodInfo STOCK_ID 需純數字代號
+            return String(row[this.stockCodeIndex] ?? '').trim().replace(/\.[A-Za-z]+$/, '').replace(/\.0$/, '');
+        },
+        isStockCell(row, cellIndex) {
+            if (cellIndex !== this.stockCodeIndex && cellIndex !== this.stockNameIndex) return false;
+            return /^\d{4,6}$/.test(this.stockCodeOf(row));
+        },
+        openStockDetail(row) {
+            const nameIdx = this.stockNameIndex;
+            this.selectedStock = {
+                code: this.stockCodeOf(row),
+                name: nameIdx >= 0 ? String(row[nameIdx] ?? '').trim() : '',
+                row: [...row]
+            };
+            this.chartTab = 'kline';
+            this.chartRange = 180;
+            window.addEventListener('keydown', this.onModalKeydown);
+            this.loadChart(this.selectedStock.code);
+        },
+        closeStockDetail() {
+            this.selectedStock = null;
+            window.removeEventListener('keydown', this.onModalKeydown);
+        },
+        onModalKeydown(event) {
+            if (event.key === 'Escape') this.closeStockDetail();
+        },
+        async loadChart(code) {
+            if (this.chartCache[code]) {
+                this.chartRows = this.chartCache[code];
+                this.chartError = '';
+                return;
+            }
+            this.chartLoading = true;
+            this.chartError = '';
+            this.chartRows = null;
+            try {
+                const url = `${import.meta.env.BASE_URL}chart_history/${code}.csv`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`chart data not found: ${code}`);
+                const text = await response.text();
+                const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
+                this.chartCache[code] = parsed.data;
+                if (this.selectedStock && this.selectedStock.code === code) {
+                    this.chartRows = parsed.data;
+                }
+            } catch (error) {
+                console.error('Error loading chart history:', error);
+                if (this.selectedStock && this.selectedStock.code === code) {
+                    this.chartError = `尚無本站 K 線資料（${code}），請參考上方 GoodInfo 連結。`;
+                }
+            } finally {
+                this.chartLoading = false;
+            }
         },
         sortBy(index) {
             if (this.sortIndex !== index) {
@@ -113,17 +441,17 @@ export default {
             if (this.sortIndex === null) {
                 this.data = [...this.originalData];
             } else {
-                const key = this.headers[this.sortIndex];
+                const colIndex = this.sortIndex;
                 const dir = this.sortDir === 'asc' ? 1 : -1;
                 const values = this.originalData
-                    .map(row => this.parseSortValue(row[key]))
+                    .map(row => this.parseSortValue(row[colIndex]))
                     .filter(value => value !== null);
                 const isNumericColumn = values.length > 0
                     && values.every(value => typeof value === 'number');
 
                 this.data = [...this.originalData].sort((a, b) => {
-                    const av = this.parseSortValue(a[key]);
-                    const bv = this.parseSortValue(b[key]);
+                    const av = this.parseSortValue(a[colIndex]);
+                    const bv = this.parseSortValue(b[colIndex]);
                     // 空值一律排在最後
                     if (av === null && bv === null) return 0;
                     if (av === null) return 1;
@@ -342,6 +670,264 @@ export default {
 .numeric {
     text-align: right;
     font-variant-numeric: tabular-nums;
+}
+
+.stock-link {
+    color: var(--vp-c-brand-1);
+    cursor: pointer;
+    font: inherit;
+    line-height: normal;
+    background: none;
+    border: none;
+    padding: 0;
+    white-space: nowrap;
+}
+
+.stock-link:hover {
+    text-decoration: underline;
+}
+
+.stock-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: normal;
+}
+
+.stock-modal {
+    width: min(1100px, 94vw);
+    max-height: 88vh;
+    background: var(--vp-c-bg);
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.stock-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.stock-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--vp-c-text-1);
+}
+
+.stock-modal-close {
+    font-size: 24px;
+    line-height: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--vp-c-text-2);
+    padding: 4px 8px;
+}
+
+.stock-modal-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 16px 4px;
+}
+
+.stock-ext-link {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--vp-c-brand-1);
+    background: var(--vp-c-brand-1);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.stock-ext-link:hover {
+    opacity: 0.88;
+    text-decoration: none;
+}
+
+.stock-modal-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 16px 0;
+}
+
+.stock-modal-tabs button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--vp-c-divider);
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-1);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.stock-modal-tabs button.active {
+    background: var(--vp-c-brand-1);
+    color: #fff;
+    border-color: var(--vp-c-brand-1);
+}
+
+.stock-links-label {
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+    align-self: center;
+}
+
+.stock-chart-wrap {
+    padding: 10px 16px 12px;
+    overflow: auto;
+}
+
+.chart-range {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.chart-range button {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--vp-c-divider);
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-2);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.chart-range button.active {
+    background: var(--vp-c-bg-mute);
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+}
+
+.chart-msg {
+    padding: 36px 0;
+    text-align: center;
+    color: var(--vp-c-text-2);
+    font-size: 14px;
+}
+
+.chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.chart-grid {
+    stroke: var(--vp-c-divider-light);
+    stroke-width: 1;
+}
+
+.chart-axis {
+    stroke: var(--vp-c-divider);
+    stroke-width: 1;
+}
+
+.chart-tick {
+    fill: var(--vp-c-text-2);
+    font-size: 11px;
+}
+
+.ma-line {
+    fill: none;
+    stroke-width: 1.3;
+}
+
+.ma5 {
+    stroke: #f08c00;
+}
+
+.ma20 {
+    stroke: #1971c2;
+}
+
+.river-close {
+    fill: none;
+    stroke: #111;
+    stroke-width: 1.6;
+}
+
+.river-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--vp-c-text-2);
+}
+
+.river-legend i {
+    display: inline-block;
+    width: 14px;
+    height: 10px;
+    margin-right: 4px;
+    border-radius: 2px;
+    vertical-align: middle;
+}
+
+.stock-local {
+    padding: 4px 20px 16px;
+    overflow: auto;
+}
+
+.stock-local h3 {
+    margin: 16px 0 8px;
+    font-size: 16px;
+    color: var(--vp-c-text-1);
+}
+
+.tier-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--vp-c-divider-light);
+}
+
+.tier-label {
+    width: 150px;
+    flex: none;
+    color: var(--vp-c-text-1);
+}
+
+.tier-bar {
+    flex: 1;
+    height: 14px;
+    background: var(--vp-c-bg-mute);
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.tier-fill {
+    height: 100%;
+    background: var(--vp-c-brand-1);
+}
+
+.tier-value {
+    min-width: 130px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--vp-c-text-1);
+}
+
+.stock-note {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--vp-c-text-2);
 }
 
 .loading,

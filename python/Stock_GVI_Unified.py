@@ -1,6 +1,6 @@
 """
 Stock_GVI_Unified.py - 全方位 GVI 估值 × TDCC 主力籌碼 × 波段量化回測 整合分析引擎
-整合原 Stock_GVI_ThreeFactor.py, Stock_GVI_SmartMoney.py, Stock_GVI_Backtest.py 之核心演算法。
+整合原 Stock_GVI_ThreeFactor.py 與 Stock_GVI_Backtest.py 之核心演算法。
 只進行一次 TDCC 與 yfinance 批次下載，大幅縮短執行時間與降低限流風險，並統一產出所有報表。
 """
 
@@ -1250,34 +1250,7 @@ def main():
     public_dir = os.path.join(os.path.dirname(current_dir), 'public')
     os.makedirs(public_dir, exist_ok=True)
 
-    print("\n[匯出] 正在匯出全方位整合資料集與相容報表...")
-
-    # A. 🌟 全方位整合大表: Stock_GVI_Unified.csv
-    # 依 主力評分 與 年化報酬率 排序
-    df_unified = df_all[[
-        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '主力評分',
-        '時機建議', '主力籌碼特徵', '千張大戶比例(%)', '400張大戶比例(%)',
-        '100張以下散戶比例(%)', '技術時機點', '體質評等', 'GVI指標',
-        '三好一公道評等', '本益比', '淨值比', 'ROE', '殖利率',
-        '回測_年化報酬(%)', '回測_勝率(%)', '回測_盈虧比', '回測_MDD(%)',
-        '回測持股狀態', '五大守則建議', '產業'
-    ]].copy()
-
-    df_unified = df_unified.rename(columns={
-        '收盤': '收盤價',
-        '漲跌幅': '漲跌幅(%)',
-        'ROE': 'ROE(%)',
-        '殖利率': '殖利率(%)',
-        '回測_年化報酬(%)': '年化報酬率(CAGR)',
-        '回測_勝率(%)': '勝率(%)',
-        '回測_盈虧比': '盈虧比',
-        '回測_MDD(%)': '最大回撤(MDD)'
-    })
-
-    df_unified = df_unified.sort_values(by=['主力評分', '年化報酬率(CAGR)'], ascending=[False, False])
-    out_unified_path = os.path.join(public_dir, 'Stock_GVI_Unified.csv')
-    df_unified.to_csv(out_unified_path, index=False, encoding='utf-8-sig')
-    print(f"  [✓] 產出全方位整合大表: {out_unified_path}")
+    print("\n[匯出] 正在匯出相容報表...")
 
     # B. 📑 相容輸出 1: Stock_GVI_ThreeFactor.csv (73 欄詳細版)
     date_str = df_all['收盤日期'].mode()[0] if not df_all['收盤日期'].dropna().empty else ""
@@ -1304,27 +1277,6 @@ def main():
     out_tf_path = os.path.join(public_dir, 'Stock_GVI_ThreeFactor.csv')
     df_three_factor[available_tf_cols].to_csv(out_tf_path, index=False, encoding='utf-8-sig')
     print(f"  [✓] 產出三因子原始詳細清單: {out_tf_path}")
-
-    # C. ⚡ 相容輸出 2: Stock_SmartMoney_Signals.csv
-    df_smart_signals = df_all[[
-        '證券代號_純碼', '證券名稱', '收盤', '主力評分', '時機建議', '主力籌碼特徵',
-        '千張大戶比例(%)', '400張大戶比例(%)', '100張以下散戶比例(%)', '量能倍數',
-        '均線糾結度(%)', '20日乖離率(%)', 'KD_K', 'KD_D', 'GVI指標', '淨值比',
-        'ROE', '殖利率'
-    ]].copy()
-    df_smart_signals = df_smart_signals.rename(columns={
-        '證券代號_純碼': '證券代號', '證券名稱': '名稱', '收盤': '現價',
-        'GVI指標': 'GVI', '淨值比': '股價淨值比PB', 'ROE': 'ROE(%)', '殖利率': '殖利率(%)'
-    }).sort_values(by='主力評分', ascending=False)
-    out_smart_sig_path = os.path.join(public_dir, 'Stock_SmartMoney_Signals.csv')
-    df_smart_signals.to_csv(out_smart_sig_path, index=False, encoding='utf-8-sig')
-    print(f"  [✓] 產出主力籌碼訊號表: {out_smart_sig_path}")
-
-    # D. ⚡ 相容輸出 3: Stock_SmartMoney_Backtest.csv
-    df_smart_bt = pd.DataFrame(smart_money_bt_rows).sort_values(by='總報酬率(%)', ascending=False)
-    out_smart_bt_path = os.path.join(public_dir, 'Stock_SmartMoney_Backtest.csv')
-    df_smart_bt.to_csv(out_smart_bt_path, index=False, encoding='utf-8-sig')
-    print(f"  [✓] 產出主力籌碼回測表: {out_smart_bt_path}")
 
     # E. 📈 相容輸出 4: Stock_Backtest_Signals.csv
     df_bt_signals = df_all[[
@@ -1356,8 +1308,8 @@ def main():
     print("=" * 75)
 
     print("\n【🌟 全方位綜合排行榜 Top 10】")
-    preview_cols = ['證券代號', '證券名稱', '收盤價', '決策建議', '主力評分', '千張大戶比例(%)', '年化報酬率(CAGR)', '勝率(%)', '體質評等']
-    print(df_unified[preview_cols].head(10).to_string(index=False))
+    preview_cols = ['證券代號', '證券名稱', '收盤', '決策建議', '主力評分', '千張大戶比例(%)', '回測_年化報酬(%)', '回測_勝率(%)', '體質評等']
+    print(df_all.sort_values(by='主力評分', ascending=False)[preview_cols].head(10).to_string(index=False))
 
 if __name__ == '__main__':
     main()
