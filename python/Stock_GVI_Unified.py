@@ -217,8 +217,81 @@ def fetch_mops_company_info():
         print(f"[MOPS] 成功取得 {len(info_map)} 檔公司基本資料。")
     return info_map
 
-def update_and_load_tdcc_history(tdcc_df, data_dir):
-    """將最新一週 TDCC 資料累積寫入 Data/tdcc_history.csv，並回傳每檔近 5 週趨勢"""
+def backfill_tdcc_from_finmind(stock_ids, hist_df, min_weeks=8):
+    """
+    若 Data/tdcc_history.csv 中標的累積未滿 min_weeks 週，嘗試從 FinMind 公開 API 補齊近 70 天（約 2 個月）官方集保歷史。
+    失敗或離線時自動略過，不影響主流程。
+    """
+    if not stock_ids:
+        return hist_df
+
+    counts = hist_df.groupby('StockID')['集保日期'].nunique().to_dict() if not hist_df.empty else {}
+    need_ids = [str(s).split('.')[0].strip() for s in stock_ids if counts.get(str(s).split('.')[0].strip(), 0) < min_weeks]
+    if not need_ids:
+        return hist_df
+
+    start_date = (datetime.date.today() - datetime.timedelta(days=75)).strftime('%Y-%m-%d')
+    print(f"[TDCC] 偵測到 {len(need_ids)} 檔尚未滿 {min_weeks} 週歷史，嘗試從 FinMind 補齊近 2 個月集保紀錄（自 {start_date} 起）...")
+    context = ssl._create_unverified_context()
+    new_rows = []
+    fail_streak = 0
+
+    for sid in need_ids:
+        if fail_streak >= 5:
+            print("[TDCC] 連續連線失敗或觸及限流，停止本次歷史回補（後續每週排程會自動累積）。")
+            break
+        url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockHoldingSharesPer&data_id={sid}&start_date={start_date}"
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, context=context, timeout=10) as resp:
+                payload = json.loads(resp.read().decode('utf-8'))
+            rows = payload.get('data') or []
+            if not rows:
+                continue
+            fail_streak = 0
+            df_fm = pd.DataFrame(rows)
+            if 'date' not in df_fm.columns or 'HoldingSharesLevel' not in df_fm.columns:
+                continue
+            df_fm['percent'] = pd.to_numeric(df_fm['percent'], errors='coerce').fillna(0.0)
+            df_fm['people'] = pd.to_numeric(df_fm['people'], errors='coerce').fillna(0)
+            for dt_str, g in df_fm.groupby('date'):
+                dt_clean = str(dt_str).replace('-', '')
+                lv = g['HoldingSharesLevel'].astype(str)
+                # 排除 total 合計列
+                g_valid = g[~lv.str.contains('total', case=False, na=False)]
+                lv_v = g_valid['HoldingSharesLevel'].astype(str)
+
+                over1000_mask = lv_v.str.contains('more than 1,000,001', case=False, na=False)
+                under100_mask = lv_v.isin([
+                    '1-999', '1,000-5,000', '5,001-10,000', '10,001-15,000',
+                    '15,001-20,000', '20,001-30,000', '30,001-40,000',
+                    '40,001-50,000', '50,001-100,000'
+                ])
+                mid_mask = ~(over1000_mask | under100_mask)
+
+                pct_1000 = round(float(g_valid.loc[over1000_mask, 'percent'].sum()), 2)
+                holders_1000 = int(g_valid.loc[over1000_mask, 'people'].sum())
+                pct_under100 = round(float(g_valid.loc[under100_mask, 'percent'].sum()), 2)
+                pct_mid = round(float(g_valid.loc[mid_mask, 'percent'].sum()), 2)
+
+                new_rows.append({
+                    'StockID': sid,
+                    '集保日期': dt_clean,
+                    '100張以下散戶比例(%)': pct_under100,
+                    '100-1000張比例(%)': pct_mid,
+                    '千張大戶比例(%)': pct_1000,
+                    '千張大戶人數': holders_1000,
+                })
+        except Exception:
+            fail_streak += 1
+
+    if new_rows:
+        print(f"[TDCC] 成功補齊 {len(new_rows)} 筆近 2 個月歷史集保紀錄！")
+        hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
+    return hist_df
+
+def update_and_load_tdcc_history(tdcc_df, data_dir, stock_ids=None):
+    """將最新一週 TDCC 資料累積寫入 Data/tdcc_history.csv（保留近 10 週 / 約 2 個月），並回傳趨勢摘要"""
     hist_path = os.path.join(data_dir, 'tdcc_history.csv')
     os.makedirs(data_dir, exist_ok=True)
     hist_df = pd.DataFrame()
@@ -237,9 +310,17 @@ def update_and_load_tdcc_history(tdcc_df, data_dir):
         new_part['StockID'] = new_part['StockID'].astype(str).str.strip()
         new_part['集保日期'] = new_part['集保日期'].astype(str).str.strip()
         hist_df = pd.concat([hist_df, new_part], ignore_index=True)
+
+    # 若尚未滿 8 週，自動嘗試從 FinMind 補齊近 2 個月歷史
+    if stock_ids:
+        hist_df = backfill_tdcc_from_finmind(stock_ids, hist_df, min_weeks=8)
+
+    if not hist_df.empty:
+        hist_df['StockID'] = hist_df['StockID'].astype(str).str.strip()
+        hist_df['集保日期'] = hist_df['集保日期'].astype(str).str.strip()
         hist_df = hist_df.drop_duplicates(subset=['StockID', '集保日期'], keep='last')
-        # 僅保留最近 8 週日期避免檔案過大
-        recent_dates = sorted(hist_df['集保日期'].dropna().unique())[-8:]
+        # 保留最近 10 週日期（完整涵蓋近 2 個月 8~9 週）
+        recent_dates = sorted(hist_df['集保日期'].dropna().unique())[-10:]
         hist_df = hist_df[hist_df['集保日期'].isin(recent_dates)]
         try:
             hist_df.to_csv(hist_path, index=False, encoding='utf-8-sig')
@@ -248,15 +329,23 @@ def update_and_load_tdcc_history(tdcc_df, data_dir):
 
     history_map = {}
     if not hist_df.empty:
-        hist_df = hist_df.sort_values(by='集保日期', ascending=False)
+        hist_df = hist_df.sort_values(by='集保日期', ascending=True)
         for sid, g in hist_df.groupby('StockID'):
-            top5 = g.head(5)
+            recent = g.tail(9)  # 約近 2 個月（8~9 週），由舊到新排列利於繪圖
+            dates = recent['集保日期'].tolist()
+            u100 = [round(float(x), 2) for x in recent['100張以下散戶比例(%)'].fillna(0)]
+            m100 = [round(float(x), 2) for x in recent['100-1000張比例(%)'].fillna(0)]
+            o1000 = [round(float(x), 2) for x in recent['千張大戶比例(%)'].fillna(0)]
+            h1000 = [int(x) for x in recent['千張大戶人數'].fillna(0)]
             history_map[str(sid)] = {
-                'dates': top5['集保日期'].tolist(),
-                'under100': [round(float(x), 2) for x in top5['100張以下散戶比例(%)'].fillna(0)],
-                'mid100_1000': [round(float(x), 2) for x in top5['100-1000張比例(%)'].fillna(0)],
-                'over1000': [round(float(x), 2) for x in top5['千張大戶比例(%)'].fillna(0)],
-                'holders1000': [int(x) for x in top5['千張大戶人數'].fillna(0)],
+                'dates': dates,
+                'under100': u100,
+                'mid100_1000': m100,
+                'over1000': o1000,
+                'holders1000': h1000,
+                'deltaOver1000': round(o1000[-1] - o1000[0], 2) if len(o1000) >= 2 else None,
+                'deltaUnder100': round(u100[-1] - u100[0], 2) if len(u100) >= 2 else None,
+                'deltaHolders1000': int(h1000[-1] - h1000[0]) if len(h1000) >= 2 else None,
             }
     return history_map
 
@@ -529,6 +618,69 @@ def get_dividend_history_5y(ticker):
         ]
     except Exception:
         return []
+
+def classify_cyclical_or_avoid(stock_id, name='', sector='', industry=''):
+    """
+    判定是否屬於台股「四大慘業（DRAM/面板/太陽能/LED）」或「景氣循環股（鋼鐵/塑化/水泥/航運/營建/造紙/紡織/能源等）」
+    回傳: (is_excluded: bool, reason: str)
+    """
+    sid = str(stock_id).split('.')[0].strip()
+    name_s = str(name or '')
+    sec_s = str(sector or '').lower()
+    ind_s = str(industry or '').lower()
+
+    # 1. 台股四大慘業代表代號與關鍵字
+    dram_codes = {'2344', '2408', '2337', '3006', '6770', '3260', '4967', '5289', '8271'}
+    panel_codes = {'2409', '3481', '6116', '8215', '3049', '6176'}
+    solar_codes = {'3576', '6443', '6244', '3691', '6477', '4934', '2406'}
+    led_codes = {'3714', '2393', '3437', '2426', '2340', '3031', '6168'}
+
+    if sid in dram_codes or any(k in name_s for k in ['華邦電', '南亞科', '旺宏', '晶豪科', '力積電']):
+        return True, '四大慘業(DRAM)'
+    if sid in panel_codes or any(k in name_s for k in ['友達', '群創', '彩晶']):
+        return True, '四大慘業(面板)'
+    if sid in solar_codes or 'solar' in ind_s or any(k in name_s for k in ['聯合再生', '元晶', '茂迪', '安集']):
+        return True, '四大慘業(太陽能)'
+    if sid in led_codes or any(k in name_s for k in ['富采', '億光', '榮創']):
+        return True, '四大慘業(LED)'
+
+    # 2. 景氣循環股（航運、鋼鐵、塑化、水泥、能源、營建、造紙、原物料）
+    shipping_codes = {'2603', '2609', '2615', '2605', '2606', '2610', '2618', '2637', '5608'}
+    if sid in shipping_codes or any(k in ind_s for k in ['marine shipping', 'airlines', 'shipping']):
+        return True, '景氣循環(航運)'
+
+    if 'steel' in ind_s or any(k in name_s for k in ['中鋼', '中鴻', '大成鋼', '東和鋼', '豐興', '美亞', '運錩']):
+        return True, '景氣循環(鋼鐵)'
+
+    if sec_s == 'energy' or any(k in ind_s for k in ['oil & gas', 'coal', 'refining']):
+        return True, '景氣循環(能源/石化)'
+
+    if sec_s == 'basic materials' or any(k in ind_s for k in ['chemical', 'building materials', 'copper', 'aluminum', 'paper', 'lumber']):
+        return True, '景氣循環(原物料/塑化/水泥)'
+
+    if sec_s == 'real estate' or any(k in ind_s for k in ['engineering & construction', 'real estate', 'residential construction', 'homebuilding']):
+        return True, '景氣循環(營建/地產)'
+
+    if any(k in ind_s for k in ['textile', 'apparel manufacturing']):
+        return True, '景氣循環(紡織)'
+
+    return False, ''
+
+def compute_buy_priority(decision, timing_advice, is_excluded):
+    """計算選股優先序（數字越小越優先）：強烈買進 > 持有/買進 > 籌碼轉強 > 一般 > 賣出 > 四大慘業/景氣循環"""
+    if is_excluded:
+        return 9
+    dec = str(decision or '')
+    adv = str(timing_advice or '')
+    if '賣出' in dec or '分批獲利' in dec:
+        return 5
+    if '強烈買進' in dec:
+        return 1
+    if '持有/買進' in dec or '買進' in dec or '拉回買' in dec:
+        return 2
+    if '強勢買進' in adv or '分批佈局' in adv:
+        return 3
+    return 4
 
 def clean_json_value(v):
     """將 NaN / Inf / numpy 型別轉換為標準 JSON 可序列化值"""
@@ -1133,7 +1285,7 @@ def main():
     # 2. 一次性下載 TDCC 集保籌碼與 MOPS 公司基本資料
     tdcc_df = fetch_tdcc_shareholder_distribution()
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    tdcc_hist_map = update_and_load_tdcc_history(tdcc_df, os.path.join(project_root, 'Data'))
+    tdcc_hist_map = update_and_load_tdcc_history(tdcc_df, os.path.join(project_root, 'Data'), stock_ids=stock_ids)
     mops_info_map = fetch_mops_company_info()
 
     # 3. 整理 yfinance 查詢清單
@@ -1370,6 +1522,34 @@ def main():
             if pd.notna(free_cash_flow):
                 fcf_per_share = float(free_cash_flow) / float(shares_out_calc)
 
+        # 6 大獲利能力指標補強：ROA、業外損益率、業外佔稅前比、每股淨值(BVPS)、每股稅前盈餘
+        roa = np.nan
+        roa_yf = info.get('returnOnAssets', np.nan)
+        if pd.notna(roa_yf):
+            roa = float(roa_yf) * 100.0
+        elif pd.notna(roe) and pd.notna(debt_ratio):
+            # 近似推估: ROA = ROE * (1 - 負債比)
+            roa = float(roe) * max(0.0, 1.0 - float(debt_ratio) / 100.0)
+
+        non_op_margin = np.nan
+        if pd.notna(pretax_margin) and pd.notna(op_margin):
+            non_op_margin = float(pretax_margin) - float(op_margin)
+
+        non_op_ratio = np.nan
+        if pd.notna(core_ratio):
+            non_op_ratio = 100.0 - float(core_ratio)
+
+        bvps = info.get('bookValue', np.nan)
+        if pd.isna(bvps) and pd.notna(close) and pd.notna(pb) and pb > 0:
+            bvps = float(close) / float(pb)
+
+        pretax_eps = np.nan
+        try:
+            if not fin.empty and 'Pretax Income' in fin.index and shares_out_calc and shares_out_calc > 0:
+                pretax_eps = float(fin.loc['Pretax Income'].iloc[0]) / float(shares_out_calc)
+        except Exception:
+            pass
+
         # 個股詳情所需擴充資料（MA 1/5/20/60、PE 6 級距、5 年股利、MOPS 基本資料、動態出場策略）
         ma_summary = calculate_ma_summary(df_p)
         pe_bands_data = calculate_pe_bands(ticker, df_p, info, close)
@@ -1449,11 +1629,16 @@ def main():
             '最大回撤MDD(%)': smart_bt_res['最大回撤MDD(%)']
         })
 
+        # 四大慘業 / 景氣循環股判定
+        is_excl, excl_reason = classify_cyclical_or_avoid(sid, name, sector, industry)
+
         # 收集原始綜合資料列
         raw_results.append({
             '證券代號': sym,
             '證券代號_純碼': sid,
             '證券名稱': name,
+            '是否排除產業': is_excl,
+            '產業避險標籤': excl_reason if is_excl else '正常',
             '收盤': close,
             '收盤日期': close_date,
             '漲跌幅': timing_res.get('漲跌幅(%)', 0.0),
@@ -1524,6 +1709,10 @@ def main():
             'listedDate': mops_row.get('listedDate', ''),
             'sector': sector,
             'industry': industry,
+            'industryFilter': {
+                'isExcluded': is_excl,
+                'reason': excl_reason,
+            },
             'closeDate': close_date,
             'price': close,
             'changePct': timing_res.get('漲跌幅(%)', 0.0),
@@ -1570,9 +1759,14 @@ def main():
                 'unqualifiedReasons': unqualified_reasons,
                 'grossMargin': gross_margin,
                 'opMargin': op_margin,
+                'nonOpMargin': non_op_margin,
+                'nonOpRatio': non_op_ratio,
                 'roe': roe,
+                'roa': roa,
                 'pretaxMargin': pretax_margin,
                 'netMargin': net_margin,
+                'pretaxEps': pretax_eps,
+                'bvps': bvps,
                 'assetTurnover': asset_turnover,
                 'coreRatio': core_ratio,
                 'ocfPerShare': ocf_per_share,
@@ -1756,14 +1950,20 @@ def main():
 
     print("\n[匯出] 正在匯出全方位整合報表、個股詳情 JSON 與相容報表...")
 
+    # 計算選股優先序（強烈買進最優先，四大慘業/景氣循環股排最後）
+    df_all['選股優先序'] = df_all.apply(
+        lambda r: compute_buy_priority(r.get('決策建議'), r.get('時機建議'), r.get('是否排除產業', False)),
+        axis=1
+    )
+
     # A. 🌟 全方位整合大表: Stock_GVI_Unified.csv
     df_unified = df_all[[
-        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '主力評分',
+        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '產業避險標籤', '主力評分',
         '時機建議', '主力籌碼特徵', '千張大戶比例(%)', '400張大戶比例(%)',
         '100張以下散戶比例(%)', '技術時機點', '體質評等', 'GVI指標',
         '三好一公道評等', '本益比', '淨值比', 'ROE', '殖利率',
         '回測_年化報酬(%)', '回測_勝率(%)', '回測_盈虧比', '回測_MDD(%)',
-        '回測持股狀態', '五大守則建議', '產業'
+        '回測持股狀態', '五大守則建議', '產業', '選股優先序'
     ]].copy().rename(columns={
         '收盤': '收盤價',
         '漲跌幅': '漲跌幅(%)',
@@ -1773,7 +1973,7 @@ def main():
         '回測_勝率(%)': '勝率(%)',
         '回測_盈虧比': '盈虧比',
         '回測_MDD(%)': '最大回撤(MDD)'
-    }).sort_values(by=['主力評分', '年化報酬率(CAGR)'], ascending=[False, False])
+    }).sort_values(by=['選股優先序', '主力評分', '年化報酬率(CAGR)'], ascending=[True, False, False]).drop(columns=['選股優先序'])
     out_unified_path = os.path.join(public_dir, 'Stock_GVI_Unified.csv')
     df_unified.to_csv(out_unified_path, index=False, encoding='utf-8-sig')
     print(f"  [✓] 產出全方位整合大表: {out_unified_path}")
@@ -1782,6 +1982,7 @@ def main():
     for _, r in df_all.iterrows():
         sid = str(r['證券代號_純碼'])
         if sid in details_map:
+            details_map[sid]['buyPriority'] = int(r['選股優先序'])
             details_map[sid]['scores'] = {
                 'decision': r.get('決策建議', '-'),
                 'valuationStatus': r.get('估值狀態', '-'),
@@ -1797,10 +1998,18 @@ def main():
                 'threeFactorScore': r.get('三因子評分', None),
             }
 
+    sorted_details = sorted(
+        details_map.values(),
+        key=lambda x: (
+            x.get('buyPriority', 5),
+            -(x.get('chips', {}).get('smartScore') or 0),
+            -(x.get('backtest', {}).get('cagr') or -999),
+        )
+    )
     details_payload = {
         'updatedAt': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'),
-        'count': len(details_map),
-        'stocks': clean_json_value(list(details_map.values())),
+        'count': len(sorted_details),
+        'stocks': clean_json_value(sorted_details),
     }
     out_details_path = os.path.join(public_dir, 'Stock_GVI_Details.json')
     with open(out_details_path, 'w', encoding='utf-8') as f:

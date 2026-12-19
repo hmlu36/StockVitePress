@@ -32,21 +32,49 @@
       </div>
 
       <select
-        v-if="stocks.length"
+        v-if="visibleStocks.length"
         class="stock-select"
         :value="selectedCode"
         aria-label="選擇個股"
         @change="selectStock($event.target.value)"
       >
-        <option v-for="item in stocks" :key="item.code" :value="item.code">
-          {{ item.code }} {{ item.name }} (主力 {{ item.chips?.smartScore ?? '-' }})
+        <option v-for="item in visibleStocks" :key="item.code" :value="item.code">
+          {{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} ({{ item.scores?.decision || '-' }} · 主力 {{ item.chips?.smartScore ?? '-' }})
         </option>
       </select>
 
-      <div class="nav-controls" v-if="stocks.length">
+      <label class="exclude-toggle" title="自動過濾 DRAM/面板/太陽能/LED 四大慘業與鋼鐵/塑化/水泥/航運/營建等景氣循環股">
+        <input v-model="excludeCyclical" type="checkbox" />
+        <span>🛡️ 排除四大慘業/景氣循環</span>
+        <span v-if="excludedCount" class="excl-count">(已濾 {{ excludedCount }} 檔)</span>
+      </label>
+
+      <div class="nav-controls" v-if="visibleStocks.length">
         <button class="nav-btn" @click="stepStock(-1)" title="上一檔">◀ 上一檔</button>
-        <span class="nav-counter">{{ currentIndex + 1 }} / {{ stocks.length }}</span>
+        <span class="nav-counter">{{ currentIndex + 1 }} / {{ visibleStocks.length }}</span>
         <button class="nav-btn" @click="stepStock(1)" title="下一檔">下一檔 ▶</button>
+      </div>
+    </div>
+
+    <!-- 🔥 強烈買進 / 持有買進 優先快選列 -->
+    <div v-if="!hideSelector && !loading && priorityBuyStocks.length" class="quick-buy-bar">
+      <span class="qb-label">🔥 優先推薦（已排除慘業/循環股）：</span>
+      <div class="qb-chips">
+        <button
+          v-for="item in priorityBuyStocks"
+          :key="'qb-' + item.code"
+          type="button"
+          class="qb-chip"
+          :class="{
+            'qb-strong': item.buyPriority === 1,
+            'qb-active': currentStock && currentStock.code === item.code
+          }"
+          @click="selectStock(item.code)"
+        >
+          <span class="qb-tag">{{ item.buyPriority === 1 ? '★強烈買進' : '買進' }}</span>
+          <span class="qb-code">{{ item.code }}</span>
+          <span class="qb-name">{{ item.name }}</span>
+        </button>
       </div>
     </div>
 
@@ -91,6 +119,9 @@
             </span>
             <span class="badge neutral-badge">體質：{{ currentStock.financials?.qualityGrade || '-' }}</span>
             <span class="badge neutral-badge">三好一公道：{{ currentStock.scores?.threeGoodGrade || '-' }}</span>
+            <span v-if="currentStock.industryFilter?.isExcluded" class="badge excl-warn-badge">
+              ⚠️ {{ currentStock.industryFilter.reason }}
+            </span>
             <span v-if="currentStock.ma?.price?.trend === 'up'" class="badge up-badge">👍 均線多頭</span>
             <span v-else-if="currentStock.ma?.price?.trend === 'down'" class="badge down-badge">👎 均線偏弱</span>
           </div>
@@ -412,37 +443,80 @@
             <div class="kv-item full"><span>主力籌碼特徵</span><b>{{ currentStock.chips?.features || '-' }}</b></div>
           </div>
 
-          <!-- 若有近 5 週 TDCC 歷史紀錄則顯示趨勢表 -->
-          <div v-if="currentStock.chips?.history5w?.dates?.length" class="tdcc-5w-wrap">
-            <div class="sub-section-label">近 5 週集保大戶趨勢</div>
-            <table class="mini-table">
-              <thead>
-                <tr>
-                  <th>日期</th>
-                  <th>&lt;100張%</th>
-                  <th>100-1000張%</th>
-                  <th>&gt;1000張%</th>
-                  <th>千張人數</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(dt, idx) in currentStock.chips.history5w.dates" :key="dt">
-                  <td>{{ dt }}</td>
-                  <td>{{ currentStock.chips.history5w.under100[idx] }}%</td>
-                  <td>{{ currentStock.chips.history5w.mid100_1000[idx] }}%</td>
-                  <td class="num-bold">{{ currentStock.chips.history5w.over1000[idx] }}%</td>
-                  <td>{{ currentStock.chips.history5w.holders1000[idx] }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <!-- 近 2 個月（8~9 週）TDCC 大戶 vs 散戶趨勢圖與明細表 -->
+          <div v-if="tdccTrend && tdccTrend.dates.length" class="tdcc-5w-wrap">
+            <div class="tdcc-trend-header">
+              <span class="sub-section-label">📈 近 2 個月集保大戶趨勢（{{ tdccTrend.dates.length }} 週）</span>
+              <span v-if="tdccTrend.signalLabel" class="tdcc-sig-badge" :class="tdccTrend.signalClass">{{ tdccTrend.signalLabel }}</span>
+            </div>
+
+            <template v-if="tdccTrend.dates.length >= 2">
+              <div class="tdcc-delta-row">
+                <span>千張大戶：<b :class="changeClass(tdccTrend.deltaOver1000)">{{ fmtSignedPct(tdccTrend.deltaOver1000) }}</b></span>
+                <span>散戶(&lt;100張)：<b :class="changeClass(-(tdccTrend.deltaUnder100 || 0))">{{ fmtSignedPct(tdccTrend.deltaUnder100) }}</b></span>
+                <span>千張人數：<b :class="changeClass(tdccTrend.deltaHolders1000)">{{ tdccTrend.deltaHolders1000 > 0 ? '+' : '' }}{{ tdccTrend.deltaHolders1000 ?? '-' }} 人</b></span>
+              </div>
+
+              <svg class="tdcc-svg" viewBox="0 0 520 150" role="img" aria-label="近 2 個月集保大戶與散戶趨勢圖">
+                <line x1="42" x2="478" y1="22" y2="22" class="svg-grid" />
+                <line x1="42" x2="478" y1="70" y2="70" class="svg-grid" />
+                <line x1="42" x2="478" y1="118" y2="118" class="svg-grid" />
+                <text x="36" y="25" text-anchor="end" class="svg-tick tdcc-big-txt">{{ tdccTrend.bigMax }}%</text>
+                <text x="36" y="121" text-anchor="end" class="svg-tick tdcc-big-txt">{{ tdccTrend.bigMin }}%</text>
+                <text x="484" y="25" text-anchor="start" class="svg-tick tdcc-ret-txt">{{ tdccTrend.retMax }}%</text>
+                <text x="484" y="121" text-anchor="start" class="svg-tick tdcc-ret-txt">{{ tdccTrend.retMin }}%</text>
+                <path :d="tdccTrend.bigPath" class="tdcc-big-line" />
+                <path :d="tdccTrend.retPath" class="tdcc-ret-line" />
+                <g v-for="pt in tdccTrend.points" :key="'tp-' + pt.date">
+                  <circle :cx="pt.x" :cy="pt.yBig" r="3.5" fill="#ef4444">
+                    <title>{{ pt.dateLabel }} 千張大戶: {{ pt.over1000 }}% ({{ pt.holders1000 }}人)</title>
+                  </circle>
+                  <circle :cx="pt.x" :cy="pt.yRet" r="3" fill="#64748b">
+                    <title>{{ pt.dateLabel }} 散戶(&lt;100張): {{ pt.under100 }}%</title>
+                  </circle>
+                </g>
+                <text v-for="xt in tdccTrend.xLabels" :key="'tx-' + xt.label" :x="xt.x" y="140" text-anchor="middle" class="svg-tick">{{ xt.label }}</text>
+              </svg>
+              <div class="tdcc-legend">
+                <span><i class="dot dot-big"></i>千張大戶% (左軸)</span>
+                <span><i class="dot dot-retail"></i>100張以下散戶% (右軸)</span>
+              </div>
+            </template>
+
+            <div v-else class="tdcc-hint-box">
+              目前本機累積 1 週快照（{{ fmtDate(tdccTrend.dates[0]) }}）。執行 <code>python python/Stock_GVI_Unified.py</code>（或待每週六 GitHub Actions 排程執行）將自動從 FinMind 補齊近 2 個月（8~9 週）歷史，立即顯示雙折線趨勢圖！
+            </div>
+
+            <div class="tdcc-table-scroll">
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>結算日</th>
+                    <th>&lt;100張%</th>
+                    <th>100-1000張%</th>
+                    <th>&gt;1000張%</th>
+                    <th>千張人數</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in tdccTrend.rowsDesc" :key="'tr-' + row.date">
+                    <td>{{ row.dateLabel }}</td>
+                    <td>{{ row.under100 }}%</td>
+                    <td>{{ row.mid100_1000 }}%</td>
+                    <td class="num-bold">{{ row.over1000 }}%</td>
+                    <td>{{ row.holders1000 }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. 財報體質與四道關卡 -->
+      <!-- 4. 財報體質、6 大獲利能力與同業 PK 比較 -->
       <div class="info-card">
         <div class="card-header">
-          <span class="card-title">📊 獲利能力、現金流與財務健康體質</span>
+          <span class="card-title">📊 財報六大獲利能力、現金流與同業 PK</span>
           <span class="card-sub">財務健康評分：<b>{{ fmtNum(currentStock.scores?.financialHealthScore) }}</b> / 100 · CS 評等：<b>{{ currentStock.scores?.csGrade || '-' }}</b></span>
         </div>
 
@@ -453,19 +527,98 @@
           <span class="gate-pill neutral-gate">四關卡總評：{{ currentStock.scores?.fourLevelsStatus || '-' }}</span>
         </div>
 
+        <!-- 6 大獲利能力重點卡 -->
+        <div class="profit6-grid">
+          <div class="profit6-card">
+            <div class="p6-title">1️⃣ 營業毛利率</div>
+            <div class="p6-val">{{ fmtPct(currentStock.financials?.grossMargin) }}</div>
+            <div class="p6-desc">越高代表成本越低、產品具競爭優勢</div>
+          </div>
+          <div class="profit6-card">
+            <div class="p6-title">2️⃣ 營業利益率</div>
+            <div class="p6-val">{{ fmtPct(currentStock.financials?.opMargin) }}</div>
+            <div class="p6-desc">反應企業本業經營獲利能力</div>
+          </div>
+          <div class="profit6-card">
+            <div class="p6-title">3️⃣ 業外損益 / 佔比</div>
+            <div class="p6-val">
+              <template v-if="currentStock.financials?.nonOpMargin !== null && currentStock.financials?.nonOpMargin !== undefined">
+                {{ fmtPct(currentStock.financials?.nonOpMargin) }}
+              </template>
+              <template v-else>
+                {{ fmtPct(currentStock.financials?.nonOpRatio) }}
+              </template>
+            </div>
+            <div class="p6-desc">本業佔比 {{ fmtPct(currentStock.financials?.coreRatio) }}（業外越低越專注本業）</div>
+          </div>
+          <div class="profit6-card">
+            <div class="p6-title">4️⃣ 稅後淨利率</div>
+            <div class="p6-val">{{ fmtPct(currentStock.financials?.netMargin) }}</div>
+            <div class="p6-desc">最終實際獲利，宜與毛利/營益率比對</div>
+          </div>
+          <div class="profit6-card">
+            <div class="p6-title">5️⃣ 資產報酬率 (ROA)</div>
+            <div class="p6-val">{{ fmtPct(currentStock.financials?.roa) }}</div>
+            <div class="p6-desc">運用總資產創造獲利的能力</div>
+          </div>
+          <div class="profit6-card">
+            <div class="p6-title">6️⃣ 股東權益報酬率 (ROE)</div>
+            <div class="p6-val">{{ fmtPct(currentStock.financials?.roe) }}</div>
+            <div class="p6-desc">以股東淨資產創造獲利的能力</div>
+          </div>
+        </div>
+
+        <!-- 其他每股與財務安全指標 -->
         <div class="fin-grid">
-          <div class="fin-cell"><span>毛利率</span><b>{{ fmtPct(currentStock.financials?.grossMargin) }}</b></div>
-          <div class="fin-cell"><span>營業利益率</span><b>{{ fmtPct(currentStock.financials?.opMargin) }}</b></div>
-          <div class="fin-cell"><span>ROE</span><b>{{ fmtPct(currentStock.financials?.roe) }}</b></div>
           <div class="fin-cell"><span>稅前淨利率</span><b>{{ fmtPct(currentStock.financials?.pretaxMargin) }}</b></div>
-          <div class="fin-cell"><span>稅後淨利率</span><b>{{ fmtPct(currentStock.financials?.netMargin) }}</b></div>
-          <div class="fin-cell"><span>本業收益比例</span><b>{{ fmtPct(currentStock.financials?.coreRatio) }}</b></div>
+          <div class="fin-cell"><span>每股稅後盈餘 (EPS)</span><b>{{ fmtNum(currentStock.valuation?.eps) }} 元</b></div>
+          <div class="fin-cell"><span>每股稅前盈餘</span><b>{{ fmtNum(currentStock.financials?.pretaxEps) }} 元</b></div>
+          <div class="fin-cell"><span>每股淨值 (BVPS)</span><b>{{ fmtNum(currentStock.financials?.bvps) }} 元</b></div>
           <div class="fin-cell"><span>總資產週轉率</span><b>{{ fmtNum(currentStock.financials?.assetTurnover) }}</b></div>
           <div class="fin-cell"><span>每股營業現金流</span><b>{{ fmtNum(currentStock.financials?.ocfPerShare) }}</b></div>
           <div class="fin-cell"><span>每股自由現金流</span><b>{{ fmtNum(currentStock.financials?.fcfPerShare) }}</b></div>
           <div class="fin-cell"><span>負債比率</span><b>{{ fmtPct(currentStock.financials?.debtRatio) }}</b></div>
           <div class="fin-cell"><span>流動比率</span><b>{{ fmtPct(currentStock.financials?.currentRatio) }}</b></div>
           <div class="fin-cell"><span>現金流量比</span><b>{{ fmtPct(currentStock.financials?.cashFlowRatio) }}</b></div>
+        </div>
+
+        <!-- ⚖️ 同業 / 雙股獲利能力 PK 比較表 -->
+        <div v-if="stocks.length > 1" class="pk-section">
+          <div class="pk-header">
+            <span class="sub-section-label">⚖️ 同業／雙股獲利能力 PK 比較表</span>
+            <div class="pk-picker">
+              <span class="pk-picker-label">比較對象：</span>
+              <select v-model="compareCode" class="pk-select" aria-label="選擇比較個股">
+                <option value="">-- 選擇同業或任一檔個股進行 PK --</option>
+                <option v-for="peer in compareOptions" :key="'pk-' + peer.code" :value="peer.code">
+                  {{ peer.isSamePeer ? '【同業】' : '' }}{{ peer.code }} {{ peer.name }} ({{ peer.industry || peer.sector }})
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div v-if="compareStock" class="pk-table-wrap">
+            <table class="mini-table pk-table">
+              <thead>
+                <tr>
+                  <th class="pk-metric-col">獲利能力指標</th>
+                  <th>({{ currentStock.code }}) {{ currentStock.name }}</th>
+                  <th>({{ compareStock.code }}) {{ compareStock.name }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in compareRows" :key="row.label">
+                  <td class="row-label">{{ row.label }}</td>
+                  <td :class="{ 'pk-win': row.winner === 'left' }">
+                    {{ row.leftText }} <span v-if="row.winner === 'left'" class="pk-trophy">🏆</span>
+                  </td>
+                  <td :class="{ 'pk-win': row.winner === 'right' }">
+                    {{ row.rightText }} <span v-if="row.winner === 'right'" class="pk-trophy">🏆</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -558,33 +711,50 @@ export default {
       selectedCode: '',
       searchQuery: '',
       dropdownOpen: false,
+      excludeCyclical: true,
       // 河流圖與動態出場試算狀態
       chartLoading: false,
       chartCache: {},
       chartPoints: [],
       customFairPrice: null,
       trailPctInput: 10,
-      myCostPrice: null
+      myCostPrice: null,
+      compareCode: ''
     };
   },
   computed: {
+    visibleStocks() {
+      if (!this.excludeCyclical) return this.stocks;
+      return this.stocks.filter(s => !s.industryFilter?.isExcluded);
+    },
+    excludedCount() {
+      return this.stocks.filter(s => s.industryFilter?.isExcluded).length;
+    },
+    priorityBuyStocks() {
+      return this.visibleStocks.filter(s => (s.buyPriority || 9) <= 2);
+    },
     filteredStocks() {
       const q = (this.searchQuery || '').toLowerCase();
-      if (!q) return this.stocks;
-      return this.stocks.filter(s =>
+      const base = this.visibleStocks;
+      if (!q) return base;
+      return base.filter(s =>
         String(s.code).toLowerCase().includes(q) ||
         String(s.name).toLowerCase().includes(q) ||
         String(s.companyName || '').toLowerCase().includes(q)
       );
     },
     currentIndex() {
-      if (!this.stocks.length) return -1;
-      const idx = this.stocks.findIndex(s => s.code === this.selectedCode);
+      if (!this.visibleStocks.length) return -1;
+      const idx = this.visibleStocks.findIndex(s => s.code === this.selectedCode);
       return idx >= 0 ? idx : 0;
     },
     currentStock() {
       if (!this.stocks.length) return null;
-      return this.stocks[this.currentIndex] || this.stocks[0];
+      const exact = this.stocks.find(s => s.code === this.selectedCode);
+      if (exact && (!this.excludeCyclical || !exact.industryFilter?.isExcluded || this.hideSelector)) {
+        return exact;
+      }
+      return this.visibleStocks[0] || this.stocks[0];
     },
     peBands() {
       return this.currentStock?.valuation?.peBands || [];
@@ -601,9 +771,137 @@ export default {
       const c = this.currentStock?.chips;
       return c && (c.over1000Pct !== null || c.under100Pct !== null);
     },
+    tdccTrend() {
+      const h = this.currentStock?.chips?.history5w;
+      if (!h || !Array.isArray(h.dates) || !h.dates.length) return null;
+
+      // 確保由舊到新排序（相容舊版由新到舊的資料）
+      const rows = h.dates.map((dt, i) => ({
+        date: String(dt),
+        dateLabel: String(dt).length === 8 ? `${String(dt).slice(4, 6)}/${String(dt).slice(6, 8)}` : String(dt),
+        under100: Number(h.under100?.[i] ?? 0),
+        mid100_1000: Number(h.mid100_1000?.[i] ?? 0),
+        over1000: Number(h.over1000?.[i] ?? 0),
+        holders1000: Number(h.holders1000?.[i] ?? 0),
+      })).sort((a, b) => a.date.localeCompare(b.date));
+
+      const first = rows[0];
+      const last = rows[rows.length - 1];
+      const deltaOver1000 = rows.length >= 2 ? Number((last.over1000 - first.over1000).toFixed(2)) : null;
+      const deltaUnder100 = rows.length >= 2 ? Number((last.under100 - first.under100).toFixed(2)) : null;
+      const deltaHolders1000 = rows.length >= 2 ? Math.round(last.holders1000 - first.holders1000) : null;
+
+      let signalLabel = '';
+      let signalClass = 'neutral-badge';
+      if (deltaOver1000 !== null && deltaUnder100 !== null) {
+        if (deltaOver1000 >= 0.5 && deltaUnder100 <= -0.5) {
+          signalLabel = '🔥 大戶吸籌・散戶退場';
+          signalClass = 'hot-badge';
+        } else if (deltaOver1000 <= -0.5 && deltaUnder100 >= 0.5) {
+          signalLabel = '⚠️ 大戶減碼・散戶接手';
+          signalClass = 'down-badge';
+        } else if (deltaOver1000 > 0) {
+          signalLabel = '📈 大戶微幅增持';
+          signalClass = 'good-badge';
+        } else {
+          signalLabel = '➖ 籌碼結構持平';
+        }
+      }
+
+      const bigVals = rows.map(r => r.over1000);
+      const retVals = rows.map(r => r.under100);
+      const bMin = Math.min(...bigVals);
+      const bMax = Math.max(...bigVals);
+      const bPad = Math.max(0.5, (bMax - bMin) * 0.2);
+      const bigMin = Number(Math.max(0, bMin - bPad).toFixed(1));
+      const bigMax = Number(Math.min(100, bMax + bPad).toFixed(1));
+
+      const rMin = Math.min(...retVals);
+      const rMax = Math.max(...retVals);
+      const rPad = Math.max(0.5, (rMax - rMin) * 0.2);
+      const retMin = Number(Math.max(0, rMin - rPad).toFixed(1));
+      const retMax = Number(Math.min(100, rMax + rPad).toFixed(1));
+
+      const L = 42, R = 478, T = 22, B = 118;
+      const xAt = (i) => (rows.length === 1 ? (L + R) / 2 : L + ((R - L) * i) / (rows.length - 1));
+      const yBigAt = (v) => T + ((bigMax - v) / Math.max(0.1, bigMax - bigMin)) * (B - T);
+      const yRetAt = (v) => T + ((retMax - v) / Math.max(0.1, retMax - retMin)) * (B - T);
+
+      const points = rows.map((r, i) => ({
+        ...r,
+        x: Number(xAt(i).toFixed(1)),
+        yBig: Number(yBigAt(r.over1000).toFixed(1)),
+        yRet: Number(yRetAt(r.under100).toFixed(1)),
+      }));
+
+      const bigPath = 'M' + points.map(p => `${p.x},${p.yBig}`).join('L');
+      const retPath = 'M' + points.map(p => `${p.x},${p.yRet}`).join('L');
+      const xIdx = [...new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1])];
+      const xLabels = xIdx.map(i => ({ x: points[i].x, label: points[i].dateLabel }));
+
+      return {
+        dates: rows.map(r => r.date),
+        rowsDesc: [...rows].reverse(),
+        deltaOver1000,
+        deltaUnder100,
+        deltaHolders1000,
+        signalLabel,
+        signalClass,
+        bigMin, bigMax, retMin, retMax,
+        points, bigPath, retPath, xLabels,
+      };
+    },
     maxDivCash() {
       const list = this.currentStock?.dividends || [];
       return Math.max(1, ...list.map(d => Number(d.cash) || 0));
+    },
+    compareOptions() {
+      if (!this.currentStock || !this.stocks.length) return [];
+      const cur = this.currentStock;
+      return this.stocks
+        .filter(s => s.code !== cur.code)
+        .map(s => ({
+          ...s,
+          isSamePeer: Boolean(
+            (cur.industry && cur.industry !== '-' && s.industry === cur.industry) ||
+            (cur.sector && cur.sector !== '-' && s.sector === cur.sector)
+          )
+        }))
+        .sort((a, b) => Number(b.isSamePeer) - Number(a.isSamePeer));
+    },
+    compareStock() {
+      if (!this.compareCode) return null;
+      return this.stocks.find(s => s.code === this.compareCode) || null;
+    },
+    compareRows() {
+      const a = this.currentStock;
+      const b = this.compareStock;
+      if (!a || !b) return [];
+      const makeRow = (label, lv, rv, fmt, lowerBetter = false) => {
+        const ln = lv !== null && lv !== undefined && !isNaN(Number(lv)) ? Number(lv) : null;
+        const rn = rv !== null && rv !== undefined && !isNaN(Number(rv)) ? Number(rv) : null;
+        let winner = '';
+        if (ln !== null && rn !== null && ln !== rn) {
+          if (lowerBetter) {
+            winner = Math.abs(ln) < Math.abs(rn) ? 'left' : 'right';
+          } else {
+            winner = ln > rn ? 'left' : 'right';
+          }
+        }
+        return { label, leftText: fmt(lv), rightText: fmt(rv), winner };
+      };
+      return [
+        makeRow('1️⃣ 營業毛利率', a.financials?.grossMargin, b.financials?.grossMargin, this.fmtPct),
+        makeRow('2️⃣ 營業利益率', a.financials?.opMargin, b.financials?.opMargin, this.fmtPct),
+        makeRow('3️⃣ 業外佔稅前比 (越低越專注本業)', a.financials?.nonOpRatio, b.financials?.nonOpRatio, this.fmtPct, true),
+        makeRow('稅前淨利率', a.financials?.pretaxMargin, b.financials?.pretaxMargin, this.fmtPct),
+        makeRow('4️⃣ 稅後淨利率', a.financials?.netMargin, b.financials?.netMargin, this.fmtPct),
+        makeRow('每股稅前盈餘 (元)', a.financials?.pretaxEps, b.financials?.pretaxEps, this.fmtNum),
+        makeRow('每股稅後盈餘 EPS (元)', a.valuation?.eps, b.valuation?.eps, this.fmtNum),
+        makeRow('每股淨值 (元)', a.financials?.bvps, b.financials?.bvps, this.fmtNum),
+        makeRow('5️⃣ 資產報酬率 (ROA)', a.financials?.roa, b.financials?.roa, this.fmtPct),
+        makeRow('6️⃣ 股東權益報酬率 (ROE)', a.financials?.roe, b.financials?.roe, this.fmtPct),
+      ];
     },
     defaultFairPrice() {
       const de = this.currentStock?.dynamicExit;
@@ -878,9 +1176,9 @@ export default {
       }
     },
     stepStock(delta) {
-      if (!this.stocks.length) return;
-      const next = (this.currentIndex + delta + this.stocks.length) % this.stocks.length;
-      this.selectStock(this.stocks[next].code);
+      if (!this.visibleStocks.length) return;
+      const next = (this.currentIndex + delta + this.visibleStocks.length) % this.visibleStocks.length;
+      this.selectStock(this.visibleStocks[next].code);
     },
     fmtNum(v) {
       if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '-';
@@ -1756,5 +2054,265 @@ export default {
 
 .bt-compare-table {
   margin-bottom: 12px !important;
+}
+
+/* 排除開關與優先買進快選列 */
+.exclude-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-1, #0f172a);
+  cursor: pointer;
+  user-select: none;
+}
+
+.excl-count {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  font-weight: 500;
+}
+
+.excl-warn-badge {
+  background: rgba(239, 68, 68, 0.16);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.quick-buy-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.06), rgba(37, 99, 235, 0.05));
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.qb-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-text-1, #0f172a);
+  white-space: nowrap;
+}
+
+.qb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg, #ffffff);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.qb-chip:hover {
+  border-color: #2563eb;
+  transform: translateY(-1px);
+}
+
+.qb-chip.qb-strong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.qb-chip.qb-strong .qb-tag {
+  color: #dc2626;
+  font-weight: 800;
+}
+
+.qb-chip .qb-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.qb-chip .qb-code {
+  font-weight: 700;
+}
+
+.qb-chip.qb-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.qb-chip.qb-active .qb-tag {
+  color: #fde047;
+}
+
+/* TDCC 近 2 個月趨勢圖 */
+.tdcc-trend-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tdcc-sig-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.tdcc-delta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.tdcc-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 8px;
+}
+
+.tdcc-big-line { fill: none; stroke: #ef4444; stroke-width: 2.2; }
+.tdcc-ret-line { fill: none; stroke: #64748b; stroke-width: 1.8; stroke-dasharray: 4 3; }
+.tdcc-big-txt { fill: #dc2626 !important; font-weight: 600; }
+.tdcc-ret-txt { fill: #64748b !important; }
+
+.tdcc-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  margin: 6px 0 10px;
+}
+
+.tdcc-hint-box {
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border-left: 3px solid #3b82f6;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.tdcc-table-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* 6 大獲利能力重點卡 */
+.profit6-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.profit6-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), var(--vp-c-bg-soft, #f8fafc));
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-top: 3px solid #2563eb;
+}
+
+.p6-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.p6-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+  margin: 4px 0;
+}
+
+.p6-desc {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  line-height: 1.4;
+}
+
+/* 同業 PK 比較表 */
+.pk-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--vp-c-divider, #cbd5e1);
+}
+
+.pk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pk-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pk-picker-label {
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  font-weight: 600;
+}
+
+.pk-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg, #fff);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 220px;
+  cursor: pointer;
+}
+
+.pk-table-wrap {
+  overflow-x: auto;
+}
+
+.pk-metric-col {
+  text-align: left !important;
+  width: 38%;
+}
+
+.pk-win {
+  background: rgba(16, 185, 129, 0.12);
+  font-weight: 700;
+  color: #047857 !important;
+}
+
+.pk-trophy {
+  margin-left: 4px;
+  font-size: 12px;
 }
 </style>
