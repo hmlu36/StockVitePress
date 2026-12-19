@@ -347,8 +347,9 @@ def update_and_load_tdcc_history(tdcc_df, data_dir, stock_ids=None):
         hist_df = backfill_tdcc_from_norway(stock_ids, hist_df, min_weeks=8)
 
     if not hist_df.empty:
-        hist_df['StockID'] = hist_df['StockID'].astype(str).str.strip()
-        hist_df['集保日期'] = hist_df['集保日期'].astype(str).str.strip()
+        hist_df['StockID'] = hist_df['StockID'].astype(str).str.replace(r'\.0$', '', regex=True).str.strip()
+        hist_df['集保日期'] = hist_df['集保日期'].astype(str).str.replace(r'\.0$', '', regex=True).str.replace('-', '', regex=False).str.strip()
+        hist_df = hist_df[hist_df['集保日期'].str.match(r'^\d{8}$', na=False)]
         hist_df = hist_df.drop_duplicates(subset=['StockID', '集保日期'], keep='last')
         # 保留最近 10 週日期（完整涵蓋近 2 個月 8~9 週）
         recent_dates = sorted(hist_df['集保日期'].dropna().unique())[-10:]
