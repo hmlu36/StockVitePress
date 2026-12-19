@@ -132,7 +132,49 @@
         "quickRatio": 231.8,
         "cashFlowRatio": 134.01,
         "revenueGrowth": 50.9,
-        "earningsGrowth": 68.7
+        "earningsGrowth": 68.7,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -1.31,
+            "op": -1.69,
+            "net": -4.55
+          },
+          "yoyDelta": {
+            "gross": 6.96,
+            "op": 8.07,
+            "net": 5.38
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 66.41,
+              "opMargin": 58.65,
+              "netMargin": 51.07
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 67.72,
+              "opMargin": 60.34,
+              "netMargin": 55.62
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 66.25,
+              "opMargin": 58.1,
+              "netMargin": 50.48
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 62.33,
+              "opMargin": 54.0,
+              "netMargin": 46.41
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -339,7 +381,49 @@
         "quickRatio": 108.86,
         "cashFlowRatio": 154.57,
         "revenueGrowth": 18.3,
-        "earningsGrowth": 10.4
+        "earningsGrowth": 10.4,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 0.12,
+            "op": 1.09,
+            "net": 0.6
+          },
+          "yoyDelta": {
+            "gross": -0.21,
+            "op": 0.5,
+            "net": -1.16
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 46.32,
+              "opMargin": 16.12,
+              "netMargin": 16.59
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 46.2,
+              "opMargin": 15.03,
+              "netMargin": 15.99
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 46.3,
+              "opMargin": 15.35,
+              "netMargin": 16.19
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 46.13,
+              "opMargin": 14.54,
+              "netMargin": 15.26
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -546,7 +630,49 @@
         "quickRatio": 187.16,
         "cashFlowRatio": 247.43,
         "revenueGrowth": 25.6,
-        "earningsGrowth": 9.8
+        "earningsGrowth": 9.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": 1.59,
+            "op": 3.54,
+            "net": -40.67
+          },
+          "yoyDelta": {
+            "gross": 4.25,
+            "op": 6.6,
+            "net": -3.36
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 35.19,
+              "opMargin": 25.93,
+              "netMargin": 22.94
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 33.6,
+              "opMargin": 22.39,
+              "netMargin": 63.61
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 29.19,
+              "opMargin": 18.38,
+              "netMargin": 26.49
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 32.38,
+              "opMargin": 22.81,
+              "netMargin": 14.86
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -753,7 +879,49 @@
         "quickRatio": 105.73,
         "cashFlowRatio": 119.8,
         "revenueGrowth": 46.5,
-        "earningsGrowth": 33.8
+        "earningsGrowth": 33.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": -0.1,
+            "op": 0.08,
+            "net": 0.2
+          },
+          "yoyDelta": {
+            "gross": -0.33,
+            "op": 0.4,
+            "net": -0.23
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 6.02,
+              "opMargin": 3.83,
+              "netMargin": 2.57
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 6.12,
+              "opMargin": 3.75,
+              "netMargin": 2.37
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 6.18,
+              "opMargin": 3.57,
+              "netMargin": 2.36
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 5.88,
+              "opMargin": 3.28,
+              "netMargin": 1.73
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -960,7 +1128,49 @@
         "quickRatio": 326.93,
         "cashFlowRatio": 83.37,
         "revenueGrowth": 26.0,
-        "earningsGrowth": 66.3
+        "earningsGrowth": 66.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -1.53,
+            "op": 0.32,
+            "net": -2.46
+          },
+          "yoyDelta": {
+            "gross": 4.59,
+            "op": 4.44,
+            "net": 5.32
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 40.89,
+              "opMargin": 22.88,
+              "netMargin": 19.62
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 42.42,
+              "opMargin": 22.56,
+              "netMargin": 22.08
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 39.06,
+              "opMargin": 17.4,
+              "netMargin": 16.28
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 38.19,
+              "opMargin": 16.92,
+              "netMargin": 16.17
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -1167,7 +1377,49 @@
         "quickRatio": 98.36,
         "cashFlowRatio": 355.48,
         "revenueGrowth": 44.8,
-        "earningsGrowth": 142.5
+        "earningsGrowth": 142.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": 1.05,
+            "op": 2.51,
+            "net": 0.0
+          },
+          "yoyDelta": {
+            "gross": 5.02,
+            "op": 5.8,
+            "net": 4.66
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 22.35,
+              "opMargin": 13.72,
+              "netMargin": 11.18
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 21.3,
+              "opMargin": 11.21,
+              "netMargin": 11.18
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 20.07,
+              "opMargin": 10.1,
+              "netMargin": 8.15
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 18.9,
+              "opMargin": 10.05,
+              "netMargin": 7.65
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -1374,7 +1626,49 @@
         "quickRatio": 195.62,
         "cashFlowRatio": 86.64,
         "revenueGrowth": 21.0,
-        "earningsGrowth": -9.6
+        "earningsGrowth": -9.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": 0.72,
+            "op": -0.5,
+            "net": -0.29
+          },
+          "yoyDelta": {
+            "gross": -0.47,
+            "op": -2.71,
+            "net": 0.21
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 26.44,
+              "opMargin": 4.69,
+              "netMargin": 4.75
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 25.72,
+              "opMargin": 5.19,
+              "netMargin": 5.04
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 28.58,
+              "opMargin": 5.28,
+              "netMargin": 5.33
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 29.04,
+              "opMargin": 5.17,
+              "netMargin": 5.95
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -1581,7 +1875,49 @@
         "quickRatio": 104.07,
         "cashFlowRatio": 156.0,
         "revenueGrowth": 27.9,
-        "earningsGrowth": 19.4
+        "earningsGrowth": 19.4,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 0.45,
+            "op": 1.05,
+            "net": 0.81
+          },
+          "yoyDelta": {
+            "gross": -2.23,
+            "op": 0.44,
+            "net": -0.69
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 47.45,
+              "opMargin": 11.01,
+              "netMargin": 10.94
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 47.0,
+              "opMargin": 9.96,
+              "netMargin": 10.13
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 49.66,
+              "opMargin": 11.99,
+              "netMargin": 11.89
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 48.08,
+              "opMargin": 8.81,
+              "netMargin": 10.1
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -1788,7 +2124,49 @@
         "quickRatio": 103.7,
         "cashFlowRatio": -30.32,
         "revenueGrowth": 117.7,
-        "earningsGrowth": 162.9
+        "earningsGrowth": 162.9,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": -0.97,
+            "op": 1.54,
+            "net": 0.92
+          },
+          "yoyDelta": {
+            "gross": -12.74,
+            "op": -1.86,
+            "net": -0.69
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 20.58,
+              "opMargin": 13.6,
+              "netMargin": 12.11
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 21.55,
+              "opMargin": 12.06,
+              "netMargin": 11.19
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 27.2,
+              "opMargin": 15.93,
+              "netMargin": 14.38
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 19.04,
+              "opMargin": 10.13,
+              "netMargin": 9.35
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -1997,7 +2375,49 @@
         "quickRatio": 228.16,
         "cashFlowRatio": 235.29,
         "revenueGrowth": 22.5,
-        "earningsGrowth": 58.8
+        "earningsGrowth": 58.8,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 2.6,
+            "op": 2.59,
+            "net": 5.2
+          },
+          "yoyDelta": {
+            "gross": 7.09,
+            "op": 6.84,
+            "net": 19.32
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 33.69,
+              "opMargin": 20.73,
+              "netMargin": 21.69
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 31.09,
+              "opMargin": 18.14,
+              "netMargin": 16.49
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 27.97,
+              "opMargin": 13.95,
+              "netMargin": 13.99
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 28.89,
+              "opMargin": 14.31,
+              "netMargin": 16.57
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -2204,7 +2624,49 @@
         "quickRatio": 286.53,
         "cashFlowRatio": 58.91,
         "revenueGrowth": 4.8,
-        "earningsGrowth": 10.5
+        "earningsGrowth": 10.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -2.66,
+            "op": -2.6,
+            "net": -3.56
+          },
+          "yoyDelta": {
+            "gross": 1.46,
+            "op": 0.81,
+            "net": 1.19
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 54.55,
+              "opMargin": 25.64,
+              "netMargin": 23.04
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 57.21,
+              "opMargin": 28.24,
+              "netMargin": 26.6
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 57.21,
+              "opMargin": 28.74,
+              "netMargin": 26.45
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 56.66,
+              "opMargin": 24.27,
+              "netMargin": 20.14
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -2411,7 +2873,49 @@
         "quickRatio": 345.39,
         "cashFlowRatio": 84.24,
         "revenueGrowth": 11.6,
-        "earningsGrowth": 24.9
+        "earningsGrowth": 24.9,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 0.24,
+            "op": 0.33,
+            "net": 2.4
+          },
+          "yoyDelta": {
+            "gross": 5.38,
+            "op": 4.57,
+            "net": 2.09
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 40.65,
+              "opMargin": 20.51,
+              "netMargin": 19.67
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 40.41,
+              "opMargin": 20.18,
+              "netMargin": 17.27
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 39.61,
+              "opMargin": 17.55,
+              "netMargin": 18.73
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 38.12,
+              "opMargin": 16.15,
+              "netMargin": 19.77
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -2618,7 +3122,49 @@
         "quickRatio": 167.39,
         "cashFlowRatio": 301.63,
         "revenueGrowth": 26.9,
-        "earningsGrowth": 70.2
+        "earningsGrowth": 70.2,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 2.26,
+            "op": 2.39,
+            "net": 0.71
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 24.02,
+              "opMargin": 17.66,
+              "netMargin": 10.31
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 21.76,
+              "opMargin": 15.27,
+              "netMargin": 9.6
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 19.44,
+              "opMargin": 12.95,
+              "netMargin": 8.65
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 18.64,
+              "opMargin": 12.6,
+              "netMargin": 8.71
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -2827,7 +3373,49 @@
         "quickRatio": 88.47,
         "cashFlowRatio": -84.37,
         "revenueGrowth": 25.1,
-        "earningsGrowth": 92.3
+        "earningsGrowth": 92.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": 0.57,
+            "op": 1.2,
+            "net": -0.22
+          },
+          "yoyDelta": {
+            "gross": 1.83,
+            "op": 2.19,
+            "net": 0.7
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 11.94,
+              "opMargin": 3.29,
+              "netMargin": 2.33
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 11.37,
+              "opMargin": 2.09,
+              "netMargin": 2.55
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 11.16,
+              "opMargin": 1.11,
+              "netMargin": 0.97
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 11.56,
+              "opMargin": 2.51,
+              "netMargin": 1.44
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -3034,7 +3622,49 @@
         "quickRatio": 83.36,
         "cashFlowRatio": 68.07,
         "revenueGrowth": 38.0,
-        "earningsGrowth": 103.4
+        "earningsGrowth": 103.4,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -0.71,
+            "op": 0.24,
+            "net": 0.44
+          },
+          "yoyDelta": {
+            "gross": 2.13,
+            "op": 3.3,
+            "net": 2.56
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 16.46,
+              "opMargin": 8.39,
+              "netMargin": 7.83
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 17.17,
+              "opMargin": 8.15,
+              "netMargin": 7.39
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 14.86,
+              "opMargin": 5.88,
+              "netMargin": 4.7
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 15.94,
+              "opMargin": 4.71,
+              "netMargin": 5.62
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -3243,7 +3873,49 @@
         "quickRatio": 70.91,
         "cashFlowRatio": -13.82,
         "revenueGrowth": 125.2,
-        "earningsGrowth": 64.2
+        "earningsGrowth": 64.2,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.27,
+            "op": -0.41,
+            "net": -0.21
+          },
+          "yoyDelta": {
+            "gross": -2.1,
+            "op": -0.82,
+            "net": -0.77
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 4.75,
+              "opMargin": 2.89,
+              "netMargin": 2.55
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 5.02,
+              "opMargin": 3.3,
+              "netMargin": 2.76
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 4.78,
+              "opMargin": 2.85,
+              "netMargin": 2.62
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 6.33,
+              "opMargin": 3.76,
+              "netMargin": 3.48
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -3452,7 +4124,49 @@
         "quickRatio": 82.32,
         "cashFlowRatio": 160.92,
         "revenueGrowth": 54.3,
-        "earningsGrowth": -6.9
+        "earningsGrowth": -6.9,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.06,
+            "op": -0.14,
+            "net": -0.51
+          },
+          "yoyDelta": {
+            "gross": -0.87,
+            "op": -0.12,
+            "net": -0.62
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 4.17,
+              "opMargin": 1.62,
+              "netMargin": 0.93
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 4.23,
+              "opMargin": 1.76,
+              "netMargin": 1.44
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 5.08,
+              "opMargin": 1.81,
+              "netMargin": 1.21
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 5.21,
+              "opMargin": 1.48,
+              "netMargin": 1.21
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -3662,7 +4376,49 @@
         "quickRatio": 102.79,
         "cashFlowRatio": 493.75,
         "revenueGrowth": 29.7,
-        "earningsGrowth": 34.2
+        "earningsGrowth": 34.2,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.26,
+            "op": -0.27,
+            "net": -0.25
+          },
+          "yoyDelta": {
+            "gross": -1.31,
+            "op": -0.5,
+            "net": 0.02
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 4.36,
+              "opMargin": 0.93,
+              "netMargin": 1.06
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 4.62,
+              "opMargin": 1.2,
+              "netMargin": 1.31
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 5.26,
+              "opMargin": 1.31,
+              "netMargin": 0.98
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 5.82,
+              "opMargin": 1.38,
+              "netMargin": 0.74
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -3871,7 +4627,49 @@
         "quickRatio": 80.39,
         "cashFlowRatio": -386.05,
         "revenueGrowth": 102.4,
-        "earningsGrowth": 127.2
+        "earningsGrowth": 127.2,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": 0.24,
+            "op": 0.5,
+            "net": -0.06
+          },
+          "yoyDelta": {
+            "gross": -1.49,
+            "op": -0.54,
+            "net": 0.3
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 5.9,
+              "opMargin": 4.24,
+              "netMargin": 1.6
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 5.66,
+              "opMargin": 3.74,
+              "netMargin": 1.66
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 5.21,
+              "opMargin": 3.44,
+              "netMargin": 1.14
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 5.62,
+              "opMargin": 3.53,
+              "netMargin": 1.13
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -4080,7 +4878,49 @@
         "quickRatio": 109.51,
         "cashFlowRatio": 136.36,
         "revenueGrowth": 50.9,
-        "earningsGrowth": -12.4
+        "earningsGrowth": -12.4,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": 0.07,
+            "op": 0.54,
+            "net": -0.62
+          },
+          "yoyDelta": {
+            "gross": 0.27,
+            "op": 0.82,
+            "net": -0.74
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 4.5,
+              "opMargin": 2.07,
+              "netMargin": 1.02
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 4.43,
+              "opMargin": 1.53,
+              "netMargin": 1.64
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 4.42,
+              "opMargin": 1.16,
+              "netMargin": 0.64
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 4.09,
+              "opMargin": 1.39,
+              "netMargin": 1.65
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -4287,7 +5127,49 @@
         "quickRatio": 185.63,
         "cashFlowRatio": 93.49,
         "revenueGrowth": 82.5,
-        "earningsGrowth": 124.0
+        "earningsGrowth": 124.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": -1.01,
+            "op": 1.29,
+            "net": 1.88
+          },
+          "yoyDelta": {
+            "gross": -3.32,
+            "op": 3.62,
+            "net": 8.02
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 36.67,
+              "opMargin": 20.96,
+              "netMargin": 19.17
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 37.68,
+              "opMargin": 19.67,
+              "netMargin": 17.29
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 39.15,
+              "opMargin": 18.28,
+              "netMargin": 16.36
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 39.78,
+              "opMargin": 15.77,
+              "netMargin": 17.32
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -4494,7 +5376,49 @@
         "quickRatio": 496.07,
         "cashFlowRatio": 122.58,
         "revenueGrowth": -11.5,
-        "earningsGrowth": -24.9
+        "earningsGrowth": -24.9,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -7.21,
+            "op": -7.42,
+            "net": -1.07
+          },
+          "yoyDelta": {
+            "gross": -11.42,
+            "op": -11.55,
+            "net": 24.27
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 42.21,
+              "opMargin": 30.25,
+              "netMargin": 33.11
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 49.42,
+              "opMargin": 37.67,
+              "netMargin": 34.18
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 49.41,
+              "opMargin": 37.39,
+              "netMargin": 39.39
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 47.97,
+              "opMargin": 36.75,
+              "netMargin": 39.03
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -4701,7 +5625,49 @@
         "quickRatio": 92.31,
         "cashFlowRatio": 355.42,
         "revenueGrowth": 44.5,
-        "earningsGrowth": 26.1
+        "earningsGrowth": 26.1,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 0.21,
+            "op": 0.46,
+            "net": 0.32
+          },
+          "yoyDelta": {
+            "gross": -2.16,
+            "op": 0.6,
+            "net": -0.34
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 19.53,
+              "opMargin": 5.91,
+              "netMargin": 2.49
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 19.32,
+              "opMargin": 5.45,
+              "netMargin": 2.17
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 20.11,
+              "opMargin": 5.05,
+              "netMargin": 2.03
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 20.63,
+              "opMargin": 8.17,
+              "netMargin": 2.2
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -4908,7 +5874,49 @@
         "quickRatio": 137.54,
         "cashFlowRatio": 175.19,
         "revenueGrowth": 13.1,
-        "earningsGrowth": 41.8
+        "earningsGrowth": 41.8,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 2.36,
+            "op": 2.39,
+            "net": 0.71
+          },
+          "yoyDelta": {
+            "gross": 2.01,
+            "op": 1.9,
+            "net": 2.94
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 14.15,
+              "opMargin": 8.57,
+              "netMargin": 6.75
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 11.79,
+              "opMargin": 6.18,
+              "netMargin": 6.04
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 11.31,
+              "opMargin": 5.79,
+              "netMargin": 5.0
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 13.06,
+              "opMargin": 6.96,
+              "netMargin": 6.03
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -5117,7 +6125,49 @@
         "quickRatio": 218.7,
         "cashFlowRatio": 127.1,
         "revenueGrowth": 13.2,
-        "earningsGrowth": 84.5
+        "earningsGrowth": 84.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -2.08,
+            "op": 4.42,
+            "net": 1.95
+          },
+          "yoyDelta": {
+            "gross": 24.94,
+            "op": 3.15,
+            "net": 1.33
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 45.22,
+              "opMargin": 8.37,
+              "netMargin": 5.98
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 47.3,
+              "opMargin": 3.95,
+              "netMargin": 4.03
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 42.16,
+              "opMargin": 2.91,
+              "netMargin": 7.39
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": 24.18,
+              "opMargin": 0.66,
+              "netMargin": 0.57
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -5326,7 +6376,49 @@
         "quickRatio": 427.2,
         "cashFlowRatio": 280.75,
         "revenueGrowth": 611.7,
-        "earningsGrowth": 4776.0
+        "earningsGrowth": 4776.0,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 6.18,
+            "op": 6.31,
+            "net": 4.77
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 85.67,
+              "opMargin": 79.99,
+              "netMargin": 65.57
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 79.49,
+              "opMargin": 73.68,
+              "netMargin": 60.8
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 67.89,
+              "opMargin": 61.36,
+              "netMargin": 53.09
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 49.05,
+              "opMargin": 39.15,
+              "netMargin": 36.86
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -5535,7 +6627,49 @@
         "quickRatio": 101.75,
         "cashFlowRatio": 282.26,
         "revenueGrowth": 278.2,
-        "earningsGrowth": 1052.1
+        "earningsGrowth": 1052.1,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 4.32,
+            "op": 4.5,
+            "net": 2.39
+          },
+          "yoyDelta": {
+            "gross": 47.91,
+            "op": 59.51,
+            "net": 49.26
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 70.57,
+              "opMargin": 53.47,
+              "netMargin": 43.02
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 66.25,
+              "opMargin": 48.97,
+              "netMargin": 40.63
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 53.37,
+              "opMargin": 33.12,
+              "netMargin": 26.44
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 41.86,
+              "opMargin": 15.57,
+              "netMargin": 12.85
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -5742,7 +6876,49 @@
         "quickRatio": 118.4,
         "cashFlowRatio": 96.14,
         "revenueGrowth": 27.9,
-        "earningsGrowth": 59.8
+        "earningsGrowth": 59.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -1.32,
+            "op": -0.39,
+            "net": -0.56
+          },
+          "yoyDelta": {
+            "gross": 3.78,
+            "op": 5.86,
+            "net": 5.13
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 25.9,
+              "opMargin": 15.09,
+              "netMargin": 12.94
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 27.22,
+              "opMargin": 15.48,
+              "netMargin": 13.5
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 21.66,
+              "opMargin": 9.46,
+              "netMargin": 8.7
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 21.72,
+              "opMargin": 10.48,
+              "netMargin": 8.7
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -5951,7 +7127,49 @@
         "quickRatio": 78.57,
         "cashFlowRatio": 205.43,
         "revenueGrowth": 51.8,
-        "earningsGrowth": 116.1
+        "earningsGrowth": 116.1,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 1.29,
+            "op": 1.71,
+            "net": 0.09
+          },
+          "yoyDelta": {
+            "gross": 7.74,
+            "op": 7.83,
+            "net": 5.86
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 33.86,
+              "opMargin": 28.83,
+              "netMargin": 19.57
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 32.57,
+              "opMargin": 27.12,
+              "netMargin": 19.48
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 29.77,
+              "opMargin": 24.5,
+              "netMargin": 16.14
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 26.39,
+              "opMargin": 21.01,
+              "netMargin": 13.89
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -6158,7 +7376,49 @@
         "quickRatio": 123.79,
         "cashFlowRatio": 81.7,
         "revenueGrowth": 142.1,
-        "earningsGrowth": 265.7
+        "earningsGrowth": 265.7,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 3.85,
+            "op": 3.76,
+            "net": 2.94
+          },
+          "yoyDelta": {
+            "gross": 7.36,
+            "op": 10.07,
+            "net": 8.37
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 37.7,
+              "opMargin": 30.71,
+              "netMargin": 23.82
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 33.85,
+              "opMargin": 26.95,
+              "netMargin": 20.88
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 29.42,
+              "opMargin": 21.58,
+              "netMargin": 16.15
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 28.58,
+              "opMargin": 19.77,
+              "netMargin": 14.99
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -6367,7 +7627,49 @@
         "quickRatio": 115.96,
         "cashFlowRatio": 224.29,
         "revenueGrowth": 54.9,
-        "earningsGrowth": 341.8
+        "earningsGrowth": 341.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": 4.05,
+            "op": 4.49,
+            "net": -11.49
+          },
+          "yoyDelta": {
+            "gross": 15.77,
+            "op": 15.35,
+            "net": 19.0
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 28.85,
+              "opMargin": 20.0,
+              "netMargin": 19.09
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 24.8,
+              "opMargin": 15.51,
+              "netMargin": 30.58
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 17.96,
+              "opMargin": 7.36,
+              "netMargin": 13.47
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 15.77,
+              "opMargin": 6.82,
+              "netMargin": 10.19
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -6574,7 +7876,49 @@
         "quickRatio": 169.09,
         "cashFlowRatio": 23.51,
         "revenueGrowth": 67.2,
-        "earningsGrowth": 88.7
+        "earningsGrowth": 88.7,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 4.05,
+            "op": 3.18,
+            "net": 1.9
+          },
+          "yoyDelta": {
+            "gross": 3.14,
+            "op": 3.32,
+            "net": 3.34
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 38.7,
+              "opMargin": 29.6,
+              "netMargin": 21.6
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 34.65,
+              "opMargin": 26.42,
+              "netMargin": 19.7
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 34.81,
+              "opMargin": 26.87,
+              "netMargin": 18.04
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 33.66,
+              "opMargin": 24.3,
+              "netMargin": 17.86
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -6781,7 +8125,49 @@
         "quickRatio": 140.37,
         "cashFlowRatio": 163.83,
         "revenueGrowth": 31.1,
-        "earningsGrowth": 26.3
+        "earningsGrowth": 26.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -1.56,
+            "op": -0.74,
+            "net": -1.8
+          },
+          "yoyDelta": {
+            "gross": -1.43,
+            "op": 1.28,
+            "net": 0.67
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 34.08,
+              "opMargin": 16.5,
+              "netMargin": 11.92
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 35.64,
+              "opMargin": 17.24,
+              "netMargin": 13.72
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 37.0,
+              "opMargin": 17.86,
+              "netMargin": 12.9
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 34.59,
+              "opMargin": 16.39,
+              "netMargin": 10.72
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -6988,7 +8374,49 @@
         "quickRatio": 128.9,
         "cashFlowRatio": 171.89,
         "revenueGrowth": 12.6,
-        "earningsGrowth": -0.2
+        "earningsGrowth": -0.2,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 2.82,
+            "op": 2.66,
+            "net": 2.34
+          },
+          "yoyDelta": {
+            "gross": 1.38,
+            "op": -0.17,
+            "net": -1.01
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 21.33,
+              "opMargin": 12.39,
+              "netMargin": 9.74
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 18.51,
+              "opMargin": 9.73,
+              "netMargin": 7.4
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 17.98,
+              "opMargin": 9.94,
+              "netMargin": 7.69
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 18.7,
+              "opMargin": 11.01,
+              "netMargin": 10.79
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -7195,7 +8623,49 @@
         "quickRatio": 110.56,
         "cashFlowRatio": 132.31,
         "revenueGrowth": 65.5,
-        "earningsGrowth": 66.9
+        "earningsGrowth": 66.9,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -2.08,
+            "op": -1.63,
+            "net": -0.74
+          },
+          "yoyDelta": {
+            "gross": -0.31,
+            "op": -0.04,
+            "net": 2.53
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 17.62,
+              "opMargin": 13.37,
+              "netMargin": 10.83
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 19.7,
+              "opMargin": 15.0,
+              "netMargin": 11.57
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 19.55,
+              "opMargin": 14.34,
+              "netMargin": 11.9
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 17.9,
+              "opMargin": 12.63,
+              "netMargin": 11.6
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -7402,7 +8872,49 @@
         "quickRatio": 98.26,
         "cashFlowRatio": 130.59,
         "revenueGrowth": 49.7,
-        "earningsGrowth": 88.4
+        "earningsGrowth": 88.4,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 2.5,
+            "op": 3.14,
+            "net": 3.0
+          },
+          "yoyDelta": {
+            "gross": 4.81,
+            "op": 6.53,
+            "net": 4.98
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 41.0,
+              "opMargin": 29.5,
+              "netMargin": 24.19
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 38.5,
+              "opMargin": 26.36,
+              "netMargin": 21.19
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 38.1,
+              "opMargin": 25.06,
+              "netMargin": 20.96
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 37.3,
+              "opMargin": 24.3,
+              "netMargin": 18.77
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -7611,7 +9123,49 @@
         "quickRatio": 77.61,
         "cashFlowRatio": 219.85,
         "revenueGrowth": 108.6,
-        "earningsGrowth": 223.4
+        "earningsGrowth": 223.4,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -0.01,
+            "op": 0.19,
+            "net": 0.15
+          },
+          "yoyDelta": {
+            "gross": 0.39,
+            "op": 0.64,
+            "net": 0.74
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 4.42,
+              "opMargin": 2.82,
+              "netMargin": 2.04
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 4.43,
+              "opMargin": 2.63,
+              "netMargin": 1.89
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 4.49,
+              "opMargin": 2.71,
+              "netMargin": 1.75
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 4.26,
+              "opMargin": 2.06,
+              "netMargin": 1.11
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -7820,7 +9374,49 @@
         "quickRatio": 258.11,
         "cashFlowRatio": 155.49,
         "revenueGrowth": 49.3,
-        "earningsGrowth": 355.4
+        "earningsGrowth": 355.4,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 4.56,
+            "op": 5.03,
+            "net": 3.47
+          },
+          "yoyDelta": {
+            "gross": 21.29,
+            "op": 22.57,
+            "net": 22.09
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 29.31,
+              "opMargin": 26.39,
+              "netMargin": 20.13
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 24.75,
+              "opMargin": 21.36,
+              "netMargin": 16.66
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 15.85,
+              "opMargin": 12.1,
+              "netMargin": 11.71
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 12.52,
+              "opMargin": 8.63,
+              "netMargin": 10.76
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -8027,7 +9623,49 @@
         "quickRatio": 152.29,
         "cashFlowRatio": 131.12,
         "revenueGrowth": 9.3,
-        "earningsGrowth": 5.5
+        "earningsGrowth": 5.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": 0.11,
+            "op": -0.01,
+            "net": -0.88
+          },
+          "yoyDelta": {
+            "gross": -3.28,
+            "op": -2.03,
+            "net": -14.28
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 25.39,
+              "opMargin": 18.05,
+              "netMargin": 11.94
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 25.28,
+              "opMargin": 18.06,
+              "netMargin": 12.82
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 26.1,
+              "opMargin": 17.79,
+              "netMargin": 9.31
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 29.03,
+              "opMargin": 21.36,
+              "netMargin": 11.5
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -8236,7 +9874,49 @@
         "quickRatio": 100.81,
         "cashFlowRatio": -615.64,
         "revenueGrowth": 243.1,
-        "earningsGrowth": 639.6
+        "earningsGrowth": 639.6,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 0.5,
+            "op": 0.5,
+            "net": 0.45
+          },
+          "yoyDelta": {
+            "gross": 1.63,
+            "op": 2.02,
+            "net": 1.39
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 4.27,
+              "opMargin": 3.7,
+              "netMargin": 2.37
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 3.77,
+              "opMargin": 3.2,
+              "netMargin": 1.92
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 3.85,
+              "opMargin": 3.2,
+              "netMargin": 1.91
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 4.57,
+              "opMargin": 3.65,
+              "netMargin": 2.52
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -8443,7 +10123,49 @@
         "quickRatio": 151.66,
         "cashFlowRatio": 182.6,
         "revenueGrowth": 21.8,
-        "earningsGrowth": 85.7
+        "earningsGrowth": 85.7,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 1.11,
+            "op": 3.52,
+            "net": 0.23
+          },
+          "yoyDelta": {
+            "gross": 4.92,
+            "op": 8.11,
+            "net": 4.42
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 63.54,
+              "opMargin": 20.06,
+              "netMargin": 12.88
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 62.43,
+              "opMargin": 16.54,
+              "netMargin": 12.65
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 60.23,
+              "opMargin": 14.4,
+              "netMargin": 9.97
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 57.59,
+              "opMargin": 13.93,
+              "netMargin": 6.79
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -8650,7 +10372,49 @@
         "quickRatio": 148.18,
         "cashFlowRatio": 115.4,
         "revenueGrowth": 58.3,
-        "earningsGrowth": 112.7
+        "earningsGrowth": 112.7,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 4.75,
+            "op": 5.22,
+            "net": 4.76
+          },
+          "yoyDelta": {
+            "gross": 8.08,
+            "op": 9.14,
+            "net": 5.21
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 34.84,
+              "opMargin": 27.78,
+              "netMargin": 20.44
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 30.09,
+              "opMargin": 22.56,
+              "netMargin": 15.68
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 26.51,
+              "opMargin": 18.41,
+              "netMargin": 14.05
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 25.47,
+              "opMargin": 17.05,
+              "netMargin": 13.02
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -8857,7 +10621,49 @@
         "quickRatio": 118.55,
         "cashFlowRatio": 98.78,
         "revenueGrowth": -20.2,
-        "earningsGrowth": -29.6
+        "earningsGrowth": -29.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": -0.21,
+            "op": 3.68,
+            "net": -2.59
+          },
+          "yoyDelta": {
+            "gross": -5.64,
+            "op": -3.42,
+            "net": -0.99
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 13.41,
+              "opMargin": 6.18,
+              "netMargin": 7.42
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 13.62,
+              "opMargin": 2.5,
+              "netMargin": 10.01
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 16.15,
+              "opMargin": 7.61,
+              "netMargin": 6.37
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 16.76,
+              "opMargin": 6.66,
+              "netMargin": 3.27
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -9064,7 +10870,49 @@
         "quickRatio": 203.52,
         "cashFlowRatio": 108.52,
         "revenueGrowth": -33.0,
-        "earningsGrowth": -79.6
+        "earningsGrowth": -79.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -2.74,
+            "op": -8.66,
+            "net": -19.85
+          },
+          "yoyDelta": {
+            "gross": -2.59,
+            "op": -10.79,
+            "net": -16.68
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 44.68,
+              "opMargin": 13.15,
+              "netMargin": 7.58
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 47.42,
+              "opMargin": 21.81,
+              "netMargin": 27.43
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 47.63,
+              "opMargin": 24.19,
+              "netMargin": 21.86
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 49.29,
+              "opMargin": 23.06,
+              "netMargin": 25.72
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -9271,7 +11119,49 @@
         "quickRatio": 113.7,
         "cashFlowRatio": 135.18,
         "revenueGrowth": 136.1,
-        "earningsGrowth": 90.4
+        "earningsGrowth": 90.4,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 0.09,
+            "op": 0.19,
+            "net": 0.12
+          },
+          "yoyDelta": {
+            "gross": -0.62,
+            "op": 0.32,
+            "net": -0.5
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 3.49,
+              "opMargin": 2.63,
+              "netMargin": 2.06
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 3.4,
+              "opMargin": 2.44,
+              "netMargin": 1.94
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 4.3,
+              "opMargin": 2.82,
+              "netMargin": 2.34
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 4.26,
+              "opMargin": 2.78,
+              "netMargin": 2.19
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -9480,7 +11370,49 @@
         "quickRatio": 73.57,
         "cashFlowRatio": 113.65,
         "revenueGrowth": 7.0,
-        "earningsGrowth": -44.7
+        "earningsGrowth": -44.7,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -3.11,
+            "op": -2.86,
+            "net": -3.64
+          },
+          "yoyDelta": {
+            "gross": -4.56,
+            "op": -2.85,
+            "net": -3.1
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 14.74,
+              "opMargin": 2.33,
+              "netMargin": 3.29
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 17.85,
+              "opMargin": 5.19,
+              "netMargin": 6.93
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 20.15,
+              "opMargin": 6.19,
+              "netMargin": 7.89
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 17.55,
+              "opMargin": 3.53,
+              "netMargin": 7.08
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -9687,7 +11619,49 @@
         "quickRatio": 121.64,
         "cashFlowRatio": 67.11,
         "revenueGrowth": 7.9,
-        "earningsGrowth": -26.0
+        "earningsGrowth": -26.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.18,
+            "op": -0.15,
+            "net": -0.72
+          },
+          "yoyDelta": {
+            "gross": 0.68,
+            "op": 0.65,
+            "net": -1.28
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 9.13,
+              "opMargin": 4.82,
+              "netMargin": 2.81
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 9.31,
+              "opMargin": 4.97,
+              "netMargin": 3.53
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 9.16,
+              "opMargin": 4.6,
+              "netMargin": 3.57
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 8.7,
+              "opMargin": 3.89,
+              "netMargin": 3.39
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -9896,7 +11870,49 @@
         "quickRatio": 96.56,
         "cashFlowRatio": 174.96,
         "revenueGrowth": 91.1,
-        "earningsGrowth": -4.6
+        "earningsGrowth": -4.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.69,
+            "op": -0.86,
+            "net": -3.2
+          },
+          "yoyDelta": {
+            "gross": 1.76,
+            "op": 4.59,
+            "net": -5.02
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 12.76,
+              "opMargin": 7.84,
+              "netMargin": 5.29
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 13.45,
+              "opMargin": 8.7,
+              "netMargin": 8.49
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 13.57,
+              "opMargin": 7.53,
+              "netMargin": 7.78
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 10.55,
+              "opMargin": 4.47,
+              "netMargin": 5.24
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -10103,7 +12119,49 @@
         "quickRatio": null,
         "cashFlowRatio": 11.91,
         "revenueGrowth": -28.1,
-        "earningsGrowth": -76.1
+        "earningsGrowth": -76.1,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -10.74
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 21.06
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 31.8
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 274.56
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 37.79
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -10310,7 +12368,49 @@
         "quickRatio": null,
         "cashFlowRatio": 175.71,
         "revenueGrowth": 57.8,
-        "earningsGrowth": -78.8
+        "earningsGrowth": -78.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -3.85
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 20.54
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 24.39
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 52.98
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 27.55
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -10519,7 +12619,43 @@
         "quickRatio": null,
         "cashFlowRatio": -75.13,
         "revenueGrowth": -17.0,
-        "earningsGrowth": -58.8
+        "earningsGrowth": -58.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -10.28
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 26.98
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 37.26
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 24.85
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -10726,7 +12862,49 @@
         "quickRatio": null,
         "cashFlowRatio": 8.32,
         "revenueGrowth": 6.8,
-        "earningsGrowth": -24.8
+        "earningsGrowth": -24.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -7.49
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 24.57
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 32.06
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 43.82
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 30.27
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -10933,7 +13111,49 @@
         "quickRatio": null,
         "cashFlowRatio": 460.46,
         "revenueGrowth": 9.7,
-        "earningsGrowth": 14.0
+        "earningsGrowth": 14.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -10.49
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 34.78
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 45.27
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 50.21
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 43.46
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -11140,7 +13360,49 @@
         "quickRatio": null,
         "cashFlowRatio": 106.46,
         "revenueGrowth": 14.6,
-        "earningsGrowth": 15.0
+        "earningsGrowth": 15.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -4.44
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 34.04
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 38.48
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 36.92
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 41.22
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -11347,7 +13609,49 @@
         "quickRatio": 43.05,
         "cashFlowRatio": -127.47,
         "revenueGrowth": 87.8,
-        "earningsGrowth": 45.1
+        "earningsGrowth": 45.1,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.75,
+            "op": -5.18,
+            "net": -4.75
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 95.0,
+              "opMargin": 33.19,
+              "netMargin": 27.47
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": 95.75,
+              "opMargin": 38.37,
+              "netMargin": 32.22
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": 95.38,
+              "opMargin": 46.01,
+              "netMargin": 39.2
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": 95.31,
+              "opMargin": 32.24,
+              "netMargin": 26.26
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -11556,7 +13860,49 @@
         "quickRatio": null,
         "cashFlowRatio": 28.34,
         "revenueGrowth": 3.7,
-        "earningsGrowth": 16.3
+        "earningsGrowth": 16.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -4.31
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 26.59
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 30.9
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 28.61
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 28.37
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -11763,7 +14109,49 @@
         "quickRatio": null,
         "cashFlowRatio": 234.81,
         "revenueGrowth": 8.6,
-        "earningsGrowth": 3.7
+        "earningsGrowth": 3.7,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -10.15
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 25.94
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 36.09
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 38.33
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 39.92
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -11972,7 +14360,49 @@
         "quickRatio": null,
         "cashFlowRatio": 15.85,
         "revenueGrowth": 10.5,
-        "earningsGrowth": 3.5
+        "earningsGrowth": 3.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -4.32
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 37.46
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 41.78
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 40.61
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 32.12
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -12179,7 +14609,49 @@
         "quickRatio": null,
         "cashFlowRatio": 193.87,
         "revenueGrowth": 42.2,
-        "earningsGrowth": 40.9
+        "earningsGrowth": 40.9,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -9.44
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 30.96
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 40.4
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 32.19
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 39.06
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -12386,7 +14858,49 @@
         "quickRatio": null,
         "cashFlowRatio": -220.79,
         "revenueGrowth": -43.3,
-        "earningsGrowth": -64.7
+        "earningsGrowth": -64.7,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": -3.14
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": null
+          },
+          "quarters": [
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 23.96
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 27.1
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 27.49
+            },
+            {
+              "quarter": "2025Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 19.11
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -12593,7 +15107,49 @@
         "quickRatio": null,
         "cashFlowRatio": 390.71,
         "revenueGrowth": 11.6,
-        "earningsGrowth": 21.4
+        "earningsGrowth": 21.4,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": null,
+            "op": null,
+            "net": 8.96
+          },
+          "yoyDelta": {
+            "gross": null,
+            "op": null,
+            "net": 4.8
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q1",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 39.2
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 30.24
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 36.39
+            },
+            {
+              "quarter": "2025Q2",
+              "grossMargin": null,
+              "opMargin": null,
+              "netMargin": 38.06
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -12800,7 +15356,49 @@
         "quickRatio": null,
         "cashFlowRatio": 102.42,
         "revenueGrowth": 3.9,
-        "earningsGrowth": 11.2
+        "earningsGrowth": 11.2,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -2.78,
+            "op": -4.8,
+            "net": -6.05
+          },
+          "yoyDelta": {
+            "gross": -0.06,
+            "op": 8.0,
+            "net": 5.84
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 38.46,
+              "opMargin": -33.55,
+              "netMargin": 84.27
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 41.24,
+              "opMargin": -28.75,
+              "netMargin": 90.32
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 38.76,
+              "opMargin": -36.32,
+              "netMargin": 103.51
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 36.79,
+              "opMargin": -39.58,
+              "netMargin": 87.02
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -13009,7 +15607,49 @@
         "quickRatio": 487.96,
         "cashFlowRatio": 440.41,
         "revenueGrowth": 49.0,
-        "earningsGrowth": 206.3
+        "earningsGrowth": 206.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": 0.52,
+            "op": 0.75,
+            "net": -0.57
+          },
+          "yoyDelta": {
+            "gross": 17.61,
+            "op": 18.36,
+            "net": 15.95
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 14.42,
+              "opMargin": 13.25,
+              "netMargin": 10.79
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 13.9,
+              "opMargin": 12.5,
+              "netMargin": 11.36
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 16.79,
+              "opMargin": 15.19,
+              "netMargin": 12.6
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 5.67,
+              "opMargin": 3.69,
+              "netMargin": 3.55
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -13218,7 +15858,49 @@
         "quickRatio": 185.16,
         "cashFlowRatio": null,
         "revenueGrowth": 5.5,
-        "earningsGrowth": 0
+        "earningsGrowth": 0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": 2.19,
+            "op": 4.43,
+            "net": -2.33
+          },
+          "yoyDelta": {
+            "gross": -2.66,
+            "op": -2.49,
+            "net": 30.5
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 19.98,
+              "opMargin": 10.67,
+              "netMargin": 4.39
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 17.79,
+              "opMargin": 6.24,
+              "netMargin": 6.72
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 18.72,
+              "opMargin": 8.42,
+              "netMargin": 2.17
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 18.49,
+              "opMargin": 3.76,
+              "netMargin": -5.88
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -13427,7 +16109,49 @@
         "quickRatio": 147.94,
         "cashFlowRatio": 167.89,
         "revenueGrowth": -0.8,
-        "earningsGrowth": -36.3
+        "earningsGrowth": -36.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -4.28,
+            "op": -4.26,
+            "net": -15.8
+          },
+          "yoyDelta": {
+            "gross": -6.94,
+            "op": -7.38,
+            "net": -7.68
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 9.75,
+              "opMargin": 5.38,
+              "netMargin": 13.51
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 14.03,
+              "opMargin": 9.64,
+              "netMargin": 29.31
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 13.0,
+              "opMargin": 7.91,
+              "netMargin": 12.72
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 14.02,
+              "opMargin": 9.11,
+              "netMargin": 10.87
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -13637,7 +16361,49 @@
         "quickRatio": 66.14,
         "cashFlowRatio": null,
         "revenueGrowth": 20.6,
-        "earningsGrowth": 0
+        "earningsGrowth": 0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -2.29,
+            "op": -2.44,
+            "net": -1.08
+          },
+          "yoyDelta": {
+            "gross": 5.39,
+            "op": 5.79,
+            "net": 4.63
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 5.66,
+              "opMargin": 1.69,
+              "netMargin": 1.26
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 7.95,
+              "opMargin": 4.13,
+              "netMargin": 2.34
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 3.33,
+              "opMargin": -0.78,
+              "netMargin": -3.1
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 4.83,
+              "opMargin": 0.51,
+              "netMargin": -0.28
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -13844,7 +16610,49 @@
         "quickRatio": 45.82,
         "cashFlowRatio": -53.63,
         "revenueGrowth": -46.8,
-        "earningsGrowth": 32.1
+        "earningsGrowth": 32.1,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -2.82,
+            "op": -3.74,
+            "net": 8.4
+          },
+          "yoyDelta": {
+            "gross": 3.51,
+            "op": 0.59,
+            "net": 14.56
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 22.37,
+              "opMargin": 13.58,
+              "netMargin": 24.37
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 25.19,
+              "opMargin": 17.32,
+              "netMargin": 15.97
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 22.31,
+              "opMargin": 15.13,
+              "netMargin": 10.51
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 19.71,
+              "opMargin": 11.95,
+              "netMargin": 12.4
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -14054,7 +16862,49 @@
         "quickRatio": 83.66,
         "cashFlowRatio": 165.72,
         "revenueGrowth": 12.5,
-        "earningsGrowth": 690.1
+        "earningsGrowth": 690.1,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -2.36,
+            "op": -2.67,
+            "net": -1.1
+          },
+          "yoyDelta": {
+            "gross": 0.44,
+            "op": 0.35,
+            "net": 14.68
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 5.2,
+              "opMargin": -1.21,
+              "netMargin": 17.11
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 7.56,
+              "opMargin": 1.46,
+              "netMargin": 18.21
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 7.77,
+              "opMargin": 1.33,
+              "netMargin": 8.73
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 4.9,
+              "opMargin": -1.88,
+              "netMargin": 2.42
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -14263,7 +17113,49 @@
         "quickRatio": 81.57,
         "cashFlowRatio": 125.35,
         "revenueGrowth": 7.4,
-        "earningsGrowth": 20.7
+        "earningsGrowth": 20.7,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -0.49,
+            "op": -2.63,
+            "net": -2.33
+          },
+          "yoyDelta": {
+            "gross": 1.88,
+            "op": 1.08,
+            "net": 1.12
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 21.68,
+              "opMargin": 10.58,
+              "netMargin": 9.92
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 22.17,
+              "opMargin": 13.21,
+              "netMargin": 12.25
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 23.77,
+              "opMargin": 16.06,
+              "netMargin": 12.58
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 17.2,
+              "opMargin": 7.15,
+              "netMargin": 4.36
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -14470,7 +17362,49 @@
         "quickRatio": 59.94,
         "cashFlowRatio": 297.78,
         "revenueGrowth": 7.9,
-        "earningsGrowth": 13.4
+        "earningsGrowth": 13.4,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": -0.84,
+            "op": -1.37,
+            "net": 0.78
+          },
+          "yoyDelta": {
+            "gross": 1.73,
+            "op": -0.65,
+            "net": 0.85
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 27.6,
+              "opMargin": 18.71,
+              "netMargin": 17.61
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 28.44,
+              "opMargin": 20.08,
+              "netMargin": 16.83
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 25.98,
+              "opMargin": 18.42,
+              "netMargin": 14.74
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 27.0,
+              "opMargin": 17.6,
+              "netMargin": 14.5
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -14677,7 +17611,49 @@
         "quickRatio": 101.49,
         "cashFlowRatio": 134.89,
         "revenueGrowth": 2.8,
-        "earningsGrowth": 44.7
+        "earningsGrowth": 44.7,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 1.5,
+            "op": 8.42,
+            "net": 7.64
+          },
+          "yoyDelta": {
+            "gross": 3.31,
+            "op": 9.64,
+            "net": 7.66
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 45.0,
+              "opMargin": 30.52,
+              "netMargin": 26.36
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 43.5,
+              "opMargin": 22.1,
+              "netMargin": 18.72
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 43.61,
+              "opMargin": 21.04,
+              "netMargin": 21.83
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 42.2,
+              "opMargin": 20.05,
+              "netMargin": 20.73
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -14886,7 +17862,49 @@
         "quickRatio": 64.48,
         "cashFlowRatio": 384.07,
         "revenueGrowth": 6.1,
-        "earningsGrowth": 7.6
+        "earningsGrowth": 7.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -1.35,
+            "op": -0.23,
+            "net": -1.13
+          },
+          "yoyDelta": {
+            "gross": -1.17,
+            "op": -0.44,
+            "net": 0.2
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 32.63,
+              "opMargin": 5.62,
+              "netMargin": 3.45
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 33.98,
+              "opMargin": 5.85,
+              "netMargin": 4.58
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 33.78,
+              "opMargin": 5.88,
+              "netMargin": 3.74
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 31.73,
+              "opMargin": 2.59,
+              "netMargin": 1.88
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -15095,7 +18113,49 @@
         "quickRatio": 56.25,
         "cashFlowRatio": 325.68,
         "revenueGrowth": 7.0,
-        "earningsGrowth": 2.5
+        "earningsGrowth": 2.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.24,
+            "op": -0.26,
+            "net": -0.26
+          },
+          "yoyDelta": {
+            "gross": -0.08,
+            "op": -0.52,
+            "net": -0.3
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 34.35,
+              "opMargin": 3.91,
+              "netMargin": 3.18
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 34.59,
+              "opMargin": 4.17,
+              "netMargin": 3.44
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 34.58,
+              "opMargin": 4.26,
+              "netMargin": 3.49
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 34.07,
+              "opMargin": 2.95,
+              "netMargin": 2.57
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -15304,7 +18364,49 @@
         "quickRatio": 158.54,
         "cashFlowRatio": 257.86,
         "revenueGrowth": -5.5,
-        "earningsGrowth": -80.8
+        "earningsGrowth": -80.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -1.31,
+            "op": -2.06,
+            "net": -1.69
+          },
+          "yoyDelta": {
+            "gross": -5.01,
+            "op": -5.1,
+            "net": -3.19
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 9.53,
+              "opMargin": 2.71,
+              "netMargin": 0.98
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 10.84,
+              "opMargin": 4.77,
+              "netMargin": 2.67
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 10.71,
+              "opMargin": 3.81,
+              "netMargin": 2.52
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 11.76,
+              "opMargin": 4.38,
+              "netMargin": 3.9
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -15511,7 +18613,49 @@
         "quickRatio": 141.22,
         "cashFlowRatio": 178.92,
         "revenueGrowth": -11.5,
-        "earningsGrowth": -28.6
+        "earningsGrowth": -28.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": -1.8,
+            "op": 1.5,
+            "net": 0.23
+          },
+          "yoyDelta": {
+            "gross": -2.28,
+            "op": -3.7,
+            "net": -2.35
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 71.35,
+              "opMargin": 18.66,
+              "netMargin": 9.85
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 73.15,
+              "opMargin": 17.16,
+              "netMargin": 9.62
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 69.67,
+              "opMargin": 14.69,
+              "netMargin": 7.67
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 76.47,
+              "opMargin": 24.76,
+              "netMargin": 14.82
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -15720,7 +18864,49 @@
         "quickRatio": 121.66,
         "cashFlowRatio": 194.69,
         "revenueGrowth": 7.2,
-        "earningsGrowth": 0
+        "earningsGrowth": 0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -1.39,
+            "op": -1.21,
+            "net": -1.92
+          },
+          "yoyDelta": {
+            "gross": -0.65,
+            "op": -1.4,
+            "net": -2.03
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 23.09,
+              "opMargin": 0.19,
+              "netMargin": -1.4
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 24.48,
+              "opMargin": 1.4,
+              "netMargin": 0.52
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 24.11,
+              "opMargin": 1.14,
+              "netMargin": 0.53
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 24.82,
+              "opMargin": 2.11,
+              "netMargin": 1.16
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -15927,7 +19113,49 @@
         "quickRatio": 95.42,
         "cashFlowRatio": 122.69,
         "revenueGrowth": 14.8,
-        "earningsGrowth": -45.8
+        "earningsGrowth": -45.8,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -1.45,
+            "op": -1.72,
+            "net": -1.25
+          },
+          "yoyDelta": {
+            "gross": -4.06,
+            "op": -2.77,
+            "net": -2.91
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 13.4,
+              "opMargin": 2.02,
+              "netMargin": 2.12
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 14.85,
+              "opMargin": 3.74,
+              "netMargin": 3.37
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 15.9,
+              "opMargin": 4.38,
+              "netMargin": 3.77
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 17.61,
+              "opMargin": 4.04,
+              "netMargin": 2.96
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -16134,7 +19362,49 @@
         "quickRatio": 152.95,
         "cashFlowRatio": 250.84,
         "revenueGrowth": 8.0,
-        "earningsGrowth": 52.2
+        "earningsGrowth": 52.2,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 4.8,
+            "op": 5.02,
+            "net": 6.74
+          },
+          "yoyDelta": {
+            "gross": 7.27,
+            "op": 10.06,
+            "net": 10.62
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 49.8,
+              "opMargin": 33.16,
+              "netMargin": 23.8
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 45.0,
+              "opMargin": 28.14,
+              "netMargin": 17.06
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 49.32,
+              "opMargin": 31.14,
+              "netMargin": 17.89
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 41.38,
+              "opMargin": 22.97,
+              "netMargin": 11.0
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -16341,7 +19611,49 @@
         "quickRatio": 161.62,
         "cashFlowRatio": 162.1,
         "revenueGrowth": -11.6,
-        "earningsGrowth": -10.0
+        "earningsGrowth": -10.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -8.95,
+            "op": -9.86,
+            "net": -7.44
+          },
+          "yoyDelta": {
+            "gross": 1.21,
+            "op": -0.36,
+            "net": 0.13
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 9.54,
+              "opMargin": 6.5,
+              "netMargin": 6.5
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 18.49,
+              "opMargin": 16.36,
+              "netMargin": 13.94
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 7.76,
+              "opMargin": 5.33,
+              "netMargin": 4.36
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 9.56,
+              "opMargin": 7.58,
+              "netMargin": 6.61
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -16550,7 +19862,49 @@
         "quickRatio": 102.86,
         "cashFlowRatio": 1541.23,
         "revenueGrowth": 6.2,
-        "earningsGrowth": -4.5
+        "earningsGrowth": -4.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -0.36,
+            "op": -3.05,
+            "net": -1.79
+          },
+          "yoyDelta": {
+            "gross": 2.42,
+            "op": 0.34,
+            "net": -0.26
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 23.88,
+              "opMargin": 2.91,
+              "netMargin": 2.02
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 24.24,
+              "opMargin": 5.96,
+              "netMargin": 3.81
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 19.63,
+              "opMargin": -1.36,
+              "netMargin": -1.6
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 19.72,
+              "opMargin": -2.63,
+              "netMargin": -1.5
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -16757,7 +20111,49 @@
         "quickRatio": 125.88,
         "cashFlowRatio": 200.09,
         "revenueGrowth": 16.7,
-        "earningsGrowth": 29.4
+        "earningsGrowth": 29.4,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 0.82,
+            "op": 1.11,
+            "net": 0.73
+          },
+          "yoyDelta": {
+            "gross": 1.19,
+            "op": 1.85,
+            "net": 1.79
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 38.16,
+              "opMargin": 22.96,
+              "netMargin": 18.26
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 37.34,
+              "opMargin": 21.85,
+              "netMargin": 17.53
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 37.78,
+              "opMargin": 22.07,
+              "netMargin": 17.03
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 33.44,
+              "opMargin": 17.68,
+              "netMargin": 14.3
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -16964,7 +20360,49 @@
         "quickRatio": 54.83,
         "cashFlowRatio": 259.75,
         "revenueGrowth": 8.7,
-        "earningsGrowth": 15.9
+        "earningsGrowth": 15.9,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -0.6,
+            "op": -0.69,
+            "net": -0.71
+          },
+          "yoyDelta": {
+            "gross": 0.25,
+            "op": 0.59,
+            "net": 0.68
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 21.56,
+              "opMargin": 11.85,
+              "netMargin": 8.47
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 22.16,
+              "opMargin": 12.54,
+              "netMargin": 9.18
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 21.56,
+              "opMargin": 12.04,
+              "netMargin": 8.33
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 19.71,
+              "opMargin": 10.71,
+              "netMargin": 6.84
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -17171,7 +20609,49 @@
         "quickRatio": 95.23,
         "cashFlowRatio": 239.27,
         "revenueGrowth": 8.8,
-        "earningsGrowth": 6.6
+        "earningsGrowth": 6.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": -1.31,
+            "op": -0.44,
+            "net": 0.65
+          },
+          "yoyDelta": {
+            "gross": -0.71,
+            "op": 0.92,
+            "net": 1.07
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 31.71,
+              "opMargin": 17.72,
+              "netMargin": 13.99
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 33.02,
+              "opMargin": 18.16,
+              "netMargin": 13.34
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 27.1,
+              "opMargin": 14.4,
+              "netMargin": 11.22
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": 31.0,
+              "opMargin": 16.13,
+              "netMargin": 13.06
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -17378,7 +20858,49 @@
         "quickRatio": 147.24,
         "cashFlowRatio": 91.3,
         "revenueGrowth": -4.6,
-        "earningsGrowth": -37.3
+        "earningsGrowth": -37.3,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -6.48,
+            "op": -8.07,
+            "net": -9.85
+          },
+          "yoyDelta": {
+            "gross": -3.73,
+            "op": -8.32,
+            "net": -13.9
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 52.24,
+              "opMargin": 26.6,
+              "netMargin": 26.69
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 58.72,
+              "opMargin": 34.67,
+              "netMargin": 36.54
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 59.65,
+              "opMargin": 32.59,
+              "netMargin": 32.25
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 48.32,
+              "opMargin": 9.8,
+              "netMargin": 15.94
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -17585,7 +21107,49 @@
         "quickRatio": 332.65,
         "cashFlowRatio": 114.46,
         "revenueGrowth": 105.4,
-        "earningsGrowth": 50.0
+        "earningsGrowth": 50.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -2.52,
+            "op": -1.72,
+            "net": -5.73
+          },
+          "yoyDelta": {
+            "gross": 0.22,
+            "op": -0.69,
+            "net": -10.29
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 69.48,
+              "opMargin": 52.16,
+              "netMargin": 41.82
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 72.0,
+              "opMargin": 53.88,
+              "netMargin": 47.55
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 69.18,
+              "opMargin": 52.72,
+              "netMargin": 44.94
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 68.45,
+              "opMargin": 49.84,
+              "netMargin": 49.02
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -17792,7 +21356,49 @@
         "quickRatio": 129.95,
         "cashFlowRatio": 18.28,
         "revenueGrowth": 374.6,
-        "earningsGrowth": 1133.5
+        "earningsGrowth": 1133.5,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (年增 YoY)",
+          "qoqDelta": {
+            "gross": -5.5,
+            "op": -0.34,
+            "net": -3.13
+          },
+          "yoyDelta": {
+            "gross": 27.24,
+            "op": 30.14,
+            "net": 23.22
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 59.85,
+              "opMargin": 38.54,
+              "netMargin": 35.49
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 65.35,
+              "opMargin": 38.88,
+              "netMargin": 38.62
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 61.82,
+              "opMargin": 36.73,
+              "netMargin": 37.04
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 41.88,
+              "opMargin": 14.48,
+              "netMargin": 20.3
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -18001,7 +21607,49 @@
         "quickRatio": 140.88,
         "cashFlowRatio": 174.3,
         "revenueGrowth": 2.6,
-        "earningsGrowth": -24.0
+        "earningsGrowth": -24.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": -0.67,
+            "op": 0.44,
+            "net": -14.74
+          },
+          "yoyDelta": {
+            "gross": -5.79,
+            "op": -5.41,
+            "net": -0.41
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 19.97,
+              "opMargin": 9.79,
+              "netMargin": 10.1
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 20.64,
+              "opMargin": 9.35,
+              "netMargin": 24.84
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 20.83,
+              "opMargin": 10.55,
+              "netMargin": 13.56
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 25.7,
+              "opMargin": 16.37,
+              "netMargin": 15.2
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -18210,7 +21858,49 @@
         "quickRatio": 136.46,
         "cashFlowRatio": 386.35,
         "revenueGrowth": 9.4,
-        "earningsGrowth": -7.6
+        "earningsGrowth": -7.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "➖ 三率一升 (季增)",
+          "qoqDelta": {
+            "gross": -0.63,
+            "op": 0.08,
+            "net": -4.63
+          },
+          "yoyDelta": {
+            "gross": 1.81,
+            "op": 1.94,
+            "net": -0.85
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 22.02,
+              "opMargin": 10.72,
+              "netMargin": 4.64
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 22.65,
+              "opMargin": 10.64,
+              "netMargin": 9.27
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 23.24,
+              "opMargin": 11.88,
+              "netMargin": 5.81
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 28.32,
+              "opMargin": 17.23,
+              "netMargin": 8.3
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -18419,7 +22109,49 @@
         "quickRatio": 159.05,
         "cashFlowRatio": 292.42,
         "revenueGrowth": 30.6,
-        "earningsGrowth": 80.6
+        "earningsGrowth": 80.6,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 9.15,
+            "op": 10.06,
+            "net": 14.35
+          },
+          "yoyDelta": {
+            "gross": 10.53,
+            "op": 15.58,
+            "net": 9.09
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 37.39,
+              "opMargin": 24.17,
+              "netMargin": 32.94
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 28.24,
+              "opMargin": 14.11,
+              "netMargin": 18.59
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 26.34,
+              "opMargin": 9.34,
+              "netMargin": 11.62
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 31.8,
+              "opMargin": 13.91,
+              "netMargin": 21.46
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -18626,7 +22358,49 @@
         "quickRatio": 170.62,
         "cashFlowRatio": 17.48,
         "revenueGrowth": 122.6,
-        "earningsGrowth": 269.3
+        "earningsGrowth": 269.3,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 4.57,
+            "op": 5.3,
+            "net": 3.84
+          },
+          "yoyDelta": {
+            "gross": 8.55,
+            "op": 10.92,
+            "net": 6.76
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 29.72,
+              "opMargin": 23.49,
+              "netMargin": 16.37
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 25.15,
+              "opMargin": 18.19,
+              "netMargin": 12.53
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 22.08,
+              "opMargin": 14.12,
+              "netMargin": 11.87
+            },
+            {
+              "quarter": "2025Q3",
+              "grossMargin": 23.75,
+              "opMargin": 15.72,
+              "netMargin": 12.43
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -18835,7 +22609,49 @@
         "quickRatio": 259.71,
         "cashFlowRatio": 127.86,
         "revenueGrowth": 36.8,
-        "earningsGrowth": 109.3
+        "earningsGrowth": 109.3,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 0.78,
+            "op": 2.6,
+            "net": 9.83
+          },
+          "yoyDelta": {
+            "gross": 10.61,
+            "op": 10.95,
+            "net": 16.52
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 31.08,
+              "opMargin": 21.87,
+              "netMargin": 24.16
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 30.3,
+              "opMargin": 19.27,
+              "netMargin": 14.33
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 23.46,
+              "opMargin": 13.69,
+              "netMargin": 7.6
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 21.16,
+              "opMargin": 9.48,
+              "netMargin": 15.4
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -19042,7 +22858,49 @@
         "quickRatio": 109.73,
         "cashFlowRatio": 64.16,
         "revenueGrowth": 72.9,
-        "earningsGrowth": 111.3
+        "earningsGrowth": 111.3,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": true,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增+年增)",
+          "qoqDelta": {
+            "gross": 3.31,
+            "op": 3.84,
+            "net": 2.72
+          },
+          "yoyDelta": {
+            "gross": 8.3,
+            "op": 12.58,
+            "net": 6.16
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 61.68,
+              "opMargin": 38.62,
+              "netMargin": 31.84
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 58.37,
+              "opMargin": 34.78,
+              "netMargin": 29.12
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 59.45,
+              "opMargin": 33.03,
+              "netMargin": 31.21
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 53.78,
+              "opMargin": 25.02,
+              "netMargin": 24.71
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -19249,7 +23107,49 @@
         "quickRatio": 100.06,
         "cashFlowRatio": -22.2,
         "revenueGrowth": 64.3,
-        "earningsGrowth": 6.4
+        "earningsGrowth": 6.4,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📉 三率走弱 (季減)",
+          "qoqDelta": {
+            "gross": -2.77,
+            "op": -2.05,
+            "net": -0.1
+          },
+          "yoyDelta": {
+            "gross": -0.48,
+            "op": 1.99,
+            "net": 8.06
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 25.65,
+              "opMargin": 13.93,
+              "netMargin": 11.04
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 28.42,
+              "opMargin": 15.98,
+              "netMargin": 11.14
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 29.66,
+              "opMargin": 17.78,
+              "netMargin": 13.61
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 26.37,
+              "opMargin": 14.08,
+              "netMargin": 12.23
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -19456,7 +23356,49 @@
         "quickRatio": 431.64,
         "cashFlowRatio": 118.33,
         "revenueGrowth": 47.2,
-        "earningsGrowth": 47.0
+        "earningsGrowth": 47.0,
+        "threeRates": {
+          "isThreeUpQoQ": true,
+          "isThreeUpYoY": false,
+          "isThreeUp": true,
+          "statusLabel": "🚀 三率三升 (季增 QoQ)",
+          "qoqDelta": {
+            "gross": 0.8,
+            "op": 2.44,
+            "net": 2.33
+          },
+          "yoyDelta": {
+            "gross": 1.71,
+            "op": 3.76,
+            "net": -0.37
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 51.38,
+              "opMargin": 38.9,
+              "netMargin": 33.2
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 50.58,
+              "opMargin": 36.46,
+              "netMargin": 30.87
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 50.11,
+              "opMargin": 35.57,
+              "netMargin": 30.4
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 50.16,
+              "opMargin": 35.95,
+              "netMargin": 31.29
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -19665,7 +23607,49 @@
         "quickRatio": 251.31,
         "cashFlowRatio": 122.07,
         "revenueGrowth": 9.4,
-        "earningsGrowth": -11.6
+        "earningsGrowth": -11.6,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": 2.28,
+            "op": 3.4,
+            "net": -2.56
+          },
+          "yoyDelta": {
+            "gross": -1.67,
+            "op": 0.22,
+            "net": -3.2
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 31.51,
+              "opMargin": 14.37,
+              "netMargin": 13.62
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 29.23,
+              "opMargin": 10.97,
+              "netMargin": 16.18
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 31.17,
+              "opMargin": 9.04,
+              "netMargin": 10.31
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 30.6,
+              "opMargin": 8.78,
+              "netMargin": 16.68
+            }
+          ]
+        }
       },
       "dividends": [
         {
@@ -19874,7 +23858,49 @@
         "quickRatio": 30.66,
         "cashFlowRatio": 612.96,
         "revenueGrowth": 3.7,
-        "earningsGrowth": 15.0
+        "earningsGrowth": 15.0,
+        "threeRates": {
+          "isThreeUpQoQ": false,
+          "isThreeUpYoY": false,
+          "isThreeUp": false,
+          "statusLabel": "📈 三率二升 (季增)",
+          "qoqDelta": {
+            "gross": 0.65,
+            "op": 0.21,
+            "net": -0.08
+          },
+          "yoyDelta": {
+            "gross": -0.38,
+            "op": -0.06,
+            "net": 0.52
+          },
+          "quarters": [
+            {
+              "quarter": "2026Q3",
+              "grossMargin": 36.46,
+              "opMargin": 2.15,
+              "netMargin": 1.8
+            },
+            {
+              "quarter": "2026Q2",
+              "grossMargin": 35.81,
+              "opMargin": 1.94,
+              "netMargin": 1.88
+            },
+            {
+              "quarter": "2026Q1",
+              "grossMargin": 34.69,
+              "opMargin": 1.03,
+              "netMargin": 0.99
+            },
+            {
+              "quarter": "2025Q4",
+              "grossMargin": 35.84,
+              "opMargin": 1.39,
+              "netMargin": 1.61
+            }
+          ]
+        }
       },
       "dividends": [
         {

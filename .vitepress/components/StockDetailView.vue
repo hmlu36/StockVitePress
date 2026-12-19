@@ -45,8 +45,14 @@
 
       <label class="exclude-toggle" title="自動過濾 DRAM/面板/太陽能/LED 四大慘業與鋼鐵/塑化/水泥/航運/營建等景氣循環股">
         <input v-model="excludeCyclical" type="checkbox" />
-        <span>🛡️ 排除四大慘業/景氣循環</span>
-        <span v-if="excludedCount" class="excl-count">(已濾 {{ excludedCount }} 檔)</span>
+        <span>🛡️ 排除慘業/循環</span>
+        <span v-if="excludedCount" class="excl-count">({{ excludedCount }})</span>
+      </label>
+
+      <label class="exclude-toggle three-up-toggle" title="僅篩選毛利率/營益率/淨利率「三率三升」(QoQ 或 YoY) 之基本面回升股">
+        <input v-model="onlyThreeUp" type="checkbox" />
+        <span>🚀 僅看三率三升</span>
+        <span class="excl-count">({{ threeUpCount }})</span>
       </label>
 
       <div class="nav-controls" v-if="visibleStocks.length">
@@ -75,6 +81,7 @@
           <span class="qb-code">{{ item.code }}</span>
           <span class="qb-name">{{ item.name }}</span>
           <span class="qb-gvi">GVI {{ fmtNum(item.valuation?.gvi) }}</span>
+          <span v-if="item.financials?.threeRates?.isThreeUp" class="qb-3up" :title="item.financials.threeRates.statusLabel">🚀三率三升</span>
         </button>
       </div>
     </div>
@@ -120,6 +127,9 @@
             </span>
             <span class="badge neutral-badge">體質：{{ currentStock.financials?.qualityGrade || '-' }}</span>
             <span class="badge neutral-badge">三好一公道：{{ currentStock.scores?.threeGoodGrade || '-' }}</span>
+            <span v-if="currentStock.financials?.threeRates?.isThreeUp" class="badge three-up-badge">
+              {{ currentStock.financials.threeRates.statusLabel }}
+            </span>
             <span v-if="currentStock.industryFilter?.isExcluded" class="badge excl-warn-badge">
               ⚠️ {{ currentStock.industryFilter.reason }}
             </span>
@@ -583,6 +593,67 @@
           <div class="fin-cell"><span>現金流量比</span><b>{{ fmtPct(currentStock.financials?.cashFlowRatio) }}</b></div>
         </div>
 
+        <!-- 📈 基本面回升檢視：三率三升 (毛利率 / 營益率 / 淨利率 近 4 季) -->
+        <div v-if="currentStock.financials?.threeRates?.quarters?.length" class="three-rates-box">
+          <div class="tr-header">
+            <span class="sub-section-label">📈 基本面回升檢視：三率趨勢（毛利率 / 營益率 / 淨利率）</span>
+            <span
+              class="badge"
+              :class="currentStock.financials.threeRates.isThreeUp ? 'three-up-badge' : 'neutral-badge'"
+            >
+              {{ currentStock.financials.threeRates.statusLabel }}
+            </span>
+          </div>
+
+          <div class="tr-delta-grid">
+            <div class="tr-delta-pill">
+              <span class="m-label">毛利率 季增 / 年增</span>
+              <div class="tr-delta-vals">
+                <b :class="changeClass(currentStock.financials.threeRates.qoqDelta?.gross)">QoQ {{ fmtDeltaPt(currentStock.financials.threeRates.qoqDelta?.gross) }}</b>
+                <span class="tr-sep">/</span>
+                <b :class="changeClass(currentStock.financials.threeRates.yoyDelta?.gross)">YoY {{ fmtDeltaPt(currentStock.financials.threeRates.yoyDelta?.gross) }}</b>
+              </div>
+            </div>
+            <div class="tr-delta-pill">
+              <span class="m-label">營益率 季增 / 年增</span>
+              <div class="tr-delta-vals">
+                <b :class="changeClass(currentStock.financials.threeRates.qoqDelta?.op)">QoQ {{ fmtDeltaPt(currentStock.financials.threeRates.qoqDelta?.op) }}</b>
+                <span class="tr-sep">/</span>
+                <b :class="changeClass(currentStock.financials.threeRates.yoyDelta?.op)">YoY {{ fmtDeltaPt(currentStock.financials.threeRates.yoyDelta?.op) }}</b>
+              </div>
+            </div>
+            <div class="tr-delta-pill">
+              <span class="m-label">淨利率 季增 / 年增</span>
+              <div class="tr-delta-vals">
+                <b :class="changeClass(currentStock.financials.threeRates.qoqDelta?.net)">QoQ {{ fmtDeltaPt(currentStock.financials.threeRates.qoqDelta?.net) }}</b>
+                <span class="tr-sep">/</span>
+                <b :class="changeClass(currentStock.financials.threeRates.yoyDelta?.net)">YoY {{ fmtDeltaPt(currentStock.financials.threeRates.yoyDelta?.net) }}</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="pe-bands-table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>季度</th>
+                  <th>毛利率 (%)</th>
+                  <th>營益率 (%)</th>
+                  <th>稅後淨利率 (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(q, qi) in currentStock.financials.threeRates.quarters" :key="'trq-' + q.quarter">
+                  <td class="row-label">{{ q.quarter }}<span v-if="qi === 0" class="latest-q-tag">最新</span></td>
+                  <td :class="{ 'num-bold': qi === 0 }">{{ fmtPct(q.grossMargin) }}</td>
+                  <td :class="{ 'num-bold': qi === 0 }">{{ fmtPct(q.opMargin) }}</td>
+                  <td :class="{ 'num-bold': qi === 0 }">{{ fmtPct(q.netMargin) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- ⚖️ 同業 / 雙股獲利能力 PK 比較表 -->
         <div v-if="stocks.length > 1" class="pk-section">
           <div class="pk-header">
@@ -713,6 +784,7 @@ export default {
       searchQuery: '',
       dropdownOpen: false,
       excludeCyclical: true,
+      onlyThreeUp: false,
       // 河流圖與動態出場試算狀態
       chartLoading: false,
       chartCache: {},
@@ -725,11 +797,23 @@ export default {
   },
   computed: {
     visibleStocks() {
-      if (!this.excludeCyclical) return this.stocks;
-      return this.stocks.filter(s => !s.industryFilter?.isExcluded);
+      let list = this.stocks;
+      if (this.excludeCyclical) {
+        list = list.filter(s => !s.industryFilter?.isExcluded);
+      }
+      if (this.onlyThreeUp) {
+        list = list.filter(s => s.financials?.threeRates?.isThreeUp);
+      }
+      return list;
     },
     excludedCount() {
       return this.stocks.filter(s => s.industryFilter?.isExcluded).length;
+    },
+    threeUpCount() {
+      const base = this.excludeCyclical
+        ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
+        : this.stocks;
+      return base.filter(s => s.financials?.threeRates?.isThreeUp).length;
     },
     priorityBuyStocks() {
       return this.visibleStocks.filter(s => (s.buyPriority || 9) <= 2);
@@ -1197,6 +1281,12 @@ export default {
       if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '-';
       const n = Number(v);
       return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+    },
+    fmtDeltaPt(v) {
+      if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      const arrow = n > 0 ? '▲' : (n < 0 ? '▼' : '');
+      return `${arrow}${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
     },
     fmtCapital(v) {
       const n = Number(v);
@@ -2329,5 +2419,85 @@ export default {
 .pk-trophy {
   margin-left: 4px;
   font-size: 12px;
+}
+
+/* 三率三升樣式 */
+.three-up-toggle {
+  border-color: rgba(234, 88, 12, 0.45);
+}
+
+.three-up-badge {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(245, 158, 11, 0.18));
+  color: #c2410c;
+  border: 1px solid rgba(234, 88, 12, 0.35);
+}
+
+.qb-3up {
+  font-size: 10px;
+  font-weight: 700;
+  color: #c2410c;
+  background: rgba(251, 146, 60, 0.18);
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+
+.qb-chip.qb-active .qb-3up {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fef08a;
+}
+
+.three-rates-box {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.tr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tr-delta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tr-delta-pill {
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 8px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tr-delta-vals {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.tr-sep {
+  color: var(--vp-c-text-3, #94a3b8);
+}
+
+.latest-q-tag {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
 }
 </style>

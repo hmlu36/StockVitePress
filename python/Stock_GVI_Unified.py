@@ -633,6 +633,114 @@ def run_dynamic_exit_backtest(df_p, fair_price=None, trail_pct=0.10):
     except Exception:
         return res
 
+def calculate_three_rates_trend(ticker):
+    """
+    從 yfinance 季報 (quarterly_financials) 計算近 4~5 季的「毛利率 / 營益率 / 淨利率」走勢，
+    並判定是否達成「基本面回升：三率三升」（季增 QoQ 或年增 YoY）。
+    """
+    empty = {
+        'isThreeUpQoQ': False,
+        'isThreeUpYoY': False,
+        'isThreeUp': False,
+        'statusLabel': '資料不足',
+        'qoqDelta': {'gross': None, 'op': None, 'net': None},
+        'yoyDelta': {'gross': None, 'op': None, 'net': None},
+        'quarters': [],
+    }
+    try:
+        qf = ticker.quarterly_financials
+        if qf is None or qf.empty:
+            return empty
+
+        rev_key = next((k for k in ['Total Revenue', 'Operating Revenue'] if k in qf.index), None)
+        if not rev_key:
+            return empty
+
+        # 依日期由新到舊排序欄位
+        cols = sorted(qf.columns, reverse=True)
+        records = []
+        for col in cols[:5]:
+            rev = parse_float(qf.loc[rev_key, col])
+            if pd.isna(rev) or rev <= 0:
+                continue
+            gp = parse_float(qf.loc['Gross Profit', col]) if 'Gross Profit' in qf.index else np.nan
+            op = parse_float(qf.loc['Operating Income', col]) if 'Operating Income' in qf.index else np.nan
+            ni = parse_float(qf.loc['Net Income', col]) if 'Net Income' in qf.index else np.nan
+
+            gm = round((gp / rev) * 100.0, 2) if pd.notna(gp) else None
+            om = round((op / rev) * 100.0, 2) if pd.notna(op) else None
+            nm = round((ni / rev) * 100.0, 2) if pd.notna(ni) else None
+
+            if hasattr(col, 'year'):
+                q_num = (col.month - 1) // 3 + 1
+                q_label = f"{col.year}Q{q_num}"
+            else:
+                q_label = str(col)[:10]
+
+            records.append({
+                'quarter': q_label,
+                'grossMargin': gm,
+                'opMargin': om,
+                'netMargin': nm,
+            })
+
+        if len(records) < 2:
+            return empty
+
+        cur = records[0]
+        prev = records[1]
+
+        def diff(a, b):
+            if a is None or b is None:
+                return None
+            return round(a - b, 2)
+
+        qoq = {
+            'gross': diff(cur['grossMargin'], prev['grossMargin']),
+            'op': diff(cur['opMargin'], prev['opMargin']),
+            'net': diff(cur['netMargin'], prev['netMargin']),
+        }
+        is_qoq_up = all(v is not None and v > 0 for v in qoq.values())
+
+        yoy = {'gross': None, 'op': None, 'net': None}
+        is_yoy_up = False
+        if len(records) >= 5:
+            prev_y = records[4]
+            yoy = {
+                'gross': diff(cur['grossMargin'], prev_y['grossMargin']),
+                'op': diff(cur['opMargin'], prev_y['opMargin']),
+                'net': diff(cur['netMargin'], prev_y['netMargin']),
+            }
+            is_yoy_up = all(v is not None and v > 0 for v in yoy.values())
+
+        is_three_up = is_qoq_up or is_yoy_up
+        if is_qoq_up and is_yoy_up:
+            status = '🚀 三率三升 (季增+年增)'
+        elif is_qoq_up:
+            status = '🚀 三率三升 (季增 QoQ)'
+        elif is_yoy_up:
+            status = '🚀 三率三升 (年增 YoY)'
+        else:
+            up_cnt = sum(1 for v in qoq.values() if v is not None and v > 0)
+            if up_cnt == 2:
+                status = '📈 三率二升 (季增)'
+            elif up_cnt == 1:
+                status = '➖ 三率一升 (季增)'
+            else:
+                status = '📉 三率走弱 (季減)'
+
+        return {
+            'isThreeUpQoQ': is_qoq_up,
+            'isThreeUpYoY': is_yoy_up,
+            'isThreeUp': is_three_up,
+            'statusLabel': status,
+            'qoqDelta': qoq,
+            'yoyDelta': yoy,
+            'quarters': records[:4],
+        }
+    except Exception:
+        return empty
+
 def get_dividend_history_5y(ticker):
     """從 yfinance 取得近 5 年年度現金股利"""
     try:
@@ -1589,13 +1697,14 @@ def main():
         except Exception:
             pass
 
-        # 個股詳情所需擴充資料（MA 1/5/20/60、PE 6 級距、5 年股利、MOPS 基本資料、動態出場策略）
+        # 個股詳情所需擴充資料（MA 1/5/20/60、PE 6 級距、5 年股利、MOPS 基本資料、動態出場策略、三率三升）
         ma_summary = calculate_ma_summary(df_p)
         pe_bands_data = calculate_pe_bands(ticker, df_p, info, close)
         bands_list = pe_bands_data.get('bands', [])
         fair_price_est = round((bands_list[2]['price'] + bands_list[3]['price']) / 2.0, 2) if len(bands_list) >= 4 else None
         dynamic_exit = calculate_dynamic_exit(df_p, fair_price_est, trail_pct=0.10)
         dynamic_bt = run_dynamic_exit_backtest(df_p, fair_price_est, trail_pct=0.10)
+        three_rates = calculate_three_rates_trend(ticker)
         div_history = get_dividend_history_5y(ticker)
         mops_row = mops_info_map.get(sid, {})
         tdcc_hist = tdcc_hist_map.get(sid, None)
@@ -1678,6 +1787,8 @@ def main():
             '證券名稱': name,
             '是否排除產業': is_excl,
             '產業避險標籤': excl_reason if is_excl else '正常',
+            '三率三升': three_rates.get('statusLabel', '資料不足'),
+            '是否三率三升': three_rates.get('isThreeUp', False),
             '收盤': close,
             '收盤日期': close_date,
             '漲跌幅': timing_res.get('漲跌幅(%)', 0.0),
@@ -1816,6 +1927,7 @@ def main():
                 'cashFlowRatio': cash_flow_ratio,
                 'revenueGrowth': revenue_growth,
                 'earningsGrowth': earnings_growth,
+                'threeRates': three_rates,
             },
             'dividends': div_history,
             'dynamicExit': dynamic_exit,
@@ -2005,7 +2117,7 @@ def main():
 
     # A. 🌟 全方位整合大表: Stock_GVI_Unified.csv
     df_unified = df_all[[
-        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '四關卡_基本面', 'GVI指標', '產業避險標籤', '主力評分',
+        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '四關卡_基本面', '三率三升', 'GVI指標', '產業避險標籤', '主力評分',
         '時機建議', '主力籌碼特徵', '千張大戶比例(%)', '400張大戶比例(%)',
         '100張以下散戶比例(%)', '技術時機點', '體質評等',
         '三好一公道評等', '本益比', '淨值比', 'ROE', '殖利率',
