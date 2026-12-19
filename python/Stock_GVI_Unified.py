@@ -6,6 +6,7 @@ Stock_GVI_Unified.py - 全方位 GVI 估值 × TDCC 主力籌碼 × 波段量化
 
 import os
 import sys
+import json
 import datetime
 import warnings
 import ssl
@@ -141,6 +142,10 @@ def fetch_tdcc_shareholder_distribution():
             level_400plus = g[(g[level_col] >= 12) & (g[level_col] <= 15)]
             pct_over_400 = level_400plus[ratio_col].sum() if not level_400plus.empty else 0.0
 
+            # 100~1000張中實戶: 分級 10~14
+            level_mid = g[(g[level_col] >= 10) & (g[level_col] <= 14)]
+            pct_100_1000 = level_mid[ratio_col].sum() if not level_mid.empty else 0.0
+
             # 散戶: 分級 1~9
             level_retail = g[(g[level_col] >= 1) & (g[level_col] <= 9)]
             pct_under_100 = level_retail[ratio_col].sum() if not level_retail.empty else 0.0
@@ -162,6 +167,7 @@ def fetch_tdcc_shareholder_distribution():
                 '千張大戶比例(%)': round(float(pct_over_1000), 2),
                 '千張大戶人數': holders_over_1000,
                 '400張大戶比例(%)': round(float(pct_over_400), 2),
+                '100-1000張比例(%)': round(float(pct_100_1000), 2),
                 '100張以下散戶比例(%)': round(float(pct_under_100), 2),
                 '散戶人數': retail_holders,
                 '籌碼集中等級': concentration_tier
@@ -171,6 +177,214 @@ def fetch_tdcc_shareholder_distribution():
     except Exception as e:
         print(f"[錯誤] TDCC 集保資料抓取失敗: {e}")
         return pd.DataFrame()
+
+def fetch_mops_company_info():
+    """從 TWSE MOPS OpenData 抓取上市/上櫃公司基本資料（全名、實收資本額、成立日、上市日）"""
+    urls = [
+        ("上市", "https://mopsfin.twse.com.tw/opendata/t187ap03_L.csv"),
+        ("上櫃", "https://mopsfin.twse.com.tw/opendata/t187ap03_O.csv"),
+    ]
+    info_map = {}
+    context = ssl._create_unverified_context()
+    for market, url in urls:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, context=context, timeout=15) as resp:
+                df = pd.read_csv(resp, dtype=str)
+            df.columns = [c.strip() for c in df.columns]
+            code_col = next((c for c in df.columns if '公司代號' in c), None)
+            name_col = next((c for c in df.columns if '公司名稱' in c), None)
+            cap_col = next((c for c in df.columns if '實收資本額' in c), None)
+            est_col = next((c for c in df.columns if '成立日期' in c), None)
+            list_col = next((c for c in df.columns if '上市日期' in c or '上櫃日期' in c), None)
+            if not code_col:
+                continue
+            for _, row in df.iterrows():
+                code = str(row[code_col]).strip()
+                if not code:
+                    continue
+                cap_val = parse_float(row[cap_col]) if cap_col else np.nan
+                info_map[code] = {
+                    'companyName': str(row[name_col]).strip() if name_col and pd.notna(row[name_col]) else '',
+                    'capital': int(cap_val) if pd.notna(cap_val) else None,
+                    'foundedDate': str(row[est_col]).strip() if est_col and pd.notna(row[est_col]) else '',
+                    'listedDate': str(row[list_col]).strip() if list_col and pd.notna(row[list_col]) else '',
+                    'market': market,
+                }
+        except Exception as e:
+            print(f"[提示] 取得 MOPS {market} 公司基本資料失敗（略過）: {e}")
+    if info_map:
+        print(f"[MOPS] 成功取得 {len(info_map)} 檔公司基本資料。")
+    return info_map
+
+def update_and_load_tdcc_history(tdcc_df, data_dir):
+    """將最新一週 TDCC 資料累積寫入 Data/tdcc_history.csv，並回傳每檔近 5 週趨勢"""
+    hist_path = os.path.join(data_dir, 'tdcc_history.csv')
+    os.makedirs(data_dir, exist_ok=True)
+    hist_df = pd.DataFrame()
+
+    if os.path.exists(hist_path):
+        try:
+            hist_df = pd.read_csv(hist_path, dtype={'StockID': str, '集保日期': str})
+        except Exception:
+            hist_df = pd.DataFrame()
+
+    if tdcc_df is not None and not tdcc_df.empty:
+        new_part = tdcc_df.reset_index()[[
+            'StockID', '集保日期', '100張以下散戶比例(%)',
+            '100-1000張比例(%)', '千張大戶比例(%)', '千張大戶人數'
+        ]].copy()
+        new_part['StockID'] = new_part['StockID'].astype(str).str.strip()
+        new_part['集保日期'] = new_part['集保日期'].astype(str).str.strip()
+        hist_df = pd.concat([hist_df, new_part], ignore_index=True)
+        hist_df = hist_df.drop_duplicates(subset=['StockID', '集保日期'], keep='last')
+        # 僅保留最近 8 週日期避免檔案過大
+        recent_dates = sorted(hist_df['集保日期'].dropna().unique())[-8:]
+        hist_df = hist_df[hist_df['集保日期'].isin(recent_dates)]
+        try:
+            hist_df.to_csv(hist_path, index=False, encoding='utf-8-sig')
+        except Exception:
+            pass
+
+    history_map = {}
+    if not hist_df.empty:
+        hist_df = hist_df.sort_values(by='集保日期', ascending=False)
+        for sid, g in hist_df.groupby('StockID'):
+            top5 = g.head(5)
+            history_map[str(sid)] = {
+                'dates': top5['集保日期'].tolist(),
+                'under100': [round(float(x), 2) for x in top5['100張以下散戶比例(%)'].fillna(0)],
+                'mid100_1000': [round(float(x), 2) for x in top5['100-1000張比例(%)'].fillna(0)],
+                'over1000': [round(float(x), 2) for x in top5['千張大戶比例(%)'].fillna(0)],
+                'holders1000': [int(x) for x in top5['千張大戶人數'].fillna(0)],
+            }
+    return history_map
+
+def calculate_ma_summary(df_p):
+    """計算收盤價與成交張數的 1MA / 5MA / 20MA / 60MA 與均線多空排列狀態"""
+    empty = {
+        'price': {'ma1': None, 'ma5': None, 'ma20': None, 'ma60': None, 'trend': 'neutral'},
+        'volumeLots': {'ma1': None, 'ma5': None, 'ma20': None, 'ma60': None},
+    }
+    if df_p is None or df_p.empty:
+        return empty
+    try:
+        closes = pd.to_numeric(df_p['Close'], errors='coerce').dropna()
+        vols = pd.to_numeric(df_p['Volume'], errors='coerce').dropna() / 1000.0  # 轉成張數
+        if closes.empty:
+            return empty
+
+        p1 = round(float(closes.iloc[-1]), 2)
+        p5 = round(float(closes.tail(5).mean()), 2) if len(closes) >= 5 else p1
+        p20 = round(float(closes.tail(20).mean()), 2) if len(closes) >= 20 else p5
+        p60 = round(float(closes.tail(60).mean()), 2) if len(closes) >= 60 else p20
+
+        if p1 > p5 and p5 > p20:
+            trend = 'up'
+        elif p1 < p5 and p5 < p20:
+            trend = 'down'
+        else:
+            trend = 'neutral'
+
+        v1 = round(float(vols.iloc[-1]), 1) if not vols.empty else None
+        v5 = round(float(vols.tail(5).mean()), 1) if len(vols) >= 5 else v1
+        v20 = round(float(vols.tail(20).mean()), 1) if len(vols) >= 20 else v5
+        v60 = round(float(vols.tail(60).mean()), 1) if len(vols) >= 60 else v20
+
+        return {
+            'price': {'ma1': p1, 'ma5': p5, 'ma20': p20, 'ma60': p60, 'trend': trend},
+            'volumeLots': {'ma1': v1, 'ma5': v5, 'ma20': v20, 'ma60': v60},
+        }
+    except Exception:
+        return empty
+
+def calculate_pe_bands(ticker, df_p, info, close):
+    """計算本益比 6 級距（倍數與對應價格），供前端繪製本益比估價尺"""
+    try:
+        eps = info.get('trailingEps', np.nan)
+        if pd.isna(eps) or not eps or eps <= 0:
+            return {'eps': None, 'currentPe': None, 'bands': []}
+
+        min_pe, max_pe = None, None
+        try:
+            fin = ticker.financials
+            if not fin.empty and 'Basic EPS' in fin.index and df_p is not None and not df_p.empty:
+                eps_series = pd.to_numeric(fin.loc['Basic EPS'], errors='coerce').dropna()
+                df_idx = pd.to_datetime(df_p.index)
+                pe_lows, pe_highs = [], []
+                for dt, yr_eps in eps_series.items():
+                    if yr_eps and yr_eps > 0:
+                        yr_p = df_p.loc[df_idx.year == dt.year]['Close'].dropna()
+                        if not yr_p.empty:
+                            pe_lows.append(float(yr_p.min()) / float(yr_eps))
+                            pe_highs.append(float(yr_p.max()) / float(yr_eps))
+                if pe_lows and pe_highs:
+                    min_pe = max(3.0, min(pe_lows))
+                    max_pe = min(60.0, max(pe_highs))
+        except Exception:
+            pass
+
+        # 若無歷史財報 EPS，以近 1 年股價 / trailingEps 估算上下緣
+        if min_pe is None or max_pe is None or max_pe <= min_pe:
+            if df_p is not None and not df_p.empty:
+                recent = df_p['Close'].tail(250).dropna()
+                if not recent.empty:
+                    min_pe = max(3.0, float(recent.min()) / float(eps))
+                    max_pe = min(60.0, float(recent.max()) / float(eps))
+
+        if min_pe is None or max_pe is None or max_pe <= min_pe:
+            cur_pe = float(close) / float(eps) if (close and not pd.isna(close)) else 12.0
+            min_pe = max(5.0, round(cur_pe * 0.65, 1))
+            max_pe = round(cur_pe * 1.45, 1)
+
+        step = (max_pe - min_pe) / 5.0
+        bands = []
+        for i in range(6):
+            mult = round(min_pe + step * i, 1)
+            price = round(mult * float(eps), 2)
+            bands.append({'level': i + 1, 'multiple': mult, 'price': price})
+
+        current_pe = round(float(close) / float(eps), 2) if (close and not pd.isna(close)) else None
+        return {'eps': round(float(eps), 2), 'currentPe': current_pe, 'bands': bands}
+    except Exception:
+        return {'eps': None, 'currentPe': None, 'bands': []}
+
+def get_dividend_history_5y(ticker):
+    """從 yfinance 取得近 5 年年度現金股利"""
+    try:
+        divs = ticker.dividends
+        if divs is None or divs.empty:
+            return []
+        divs_df = divs.reset_index()
+        divs_df.columns = ['Date', 'Cash']
+        divs_df['Year'] = pd.to_datetime(divs_df['Date']).dt.year
+        by_year = divs_df.groupby('Year')['Cash'].sum().sort_index(ascending=False).head(5)
+        return [
+            {'year': int(yr), 'cash': round(float(val), 2), 'stock': 0.0}
+            for yr, val in by_year.items()
+        ]
+    except Exception:
+        return []
+
+def clean_json_value(v):
+    """將 NaN / Inf / numpy 型別轉換為標準 JSON 可序列化值"""
+    if v is None:
+        return None
+    if isinstance(v, (np.bool_, bool)):
+        return bool(v)
+    if isinstance(v, (np.integer, int)):
+        return int(v)
+    if isinstance(v, (np.floating, float)):
+        if np.isnan(v) or np.isinf(v):
+            return None
+        return round(float(v), 2)
+    if isinstance(v, dict):
+        return {k: clean_json_value(val) for k, val in v.items()}
+    if isinstance(v, list):
+        return [clean_json_value(item) for item in v]
+    if pd.isna(v):
+        return None
+    return v
 
 # -------------------------------------------------------------
 # 3. 演算法模組：成交量分析、五大守則、最低PE
@@ -750,8 +964,11 @@ def main():
 
     ref_df = load_reference_data()
 
-    # 2. 一次性下載 TDCC 集保籌碼
+    # 2. 一次性下載 TDCC 集保籌碼與 MOPS 公司基本資料
     tdcc_df = fetch_tdcc_shareholder_distribution()
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tdcc_hist_map = update_and_load_tdcc_history(tdcc_df, os.path.join(project_root, 'Data'))
+    mops_info_map = fetch_mops_company_info()
 
     # 3. 整理 yfinance 查詢清單
     symbols = []
@@ -781,6 +998,7 @@ def main():
     raw_results = []
     backtest_perf_rows = []
     smart_money_bt_rows = []
+    details_map = {}
 
     for idx, sym in enumerate(symbols, 1):
         sid = symbol_to_id[sym]
@@ -922,6 +1140,11 @@ def main():
         current_ratio = np.nan
         quick_ratio = np.nan
         cash_flow_ratio = np.nan
+        asset_turnover = np.nan
+        ocf_per_share = np.nan
+        fcf_per_share = np.nan
+        total_assets_val = np.nan
+        total_rev_val = np.nan
         sector = info.get('sector', '-')
         industry = info.get('industry', '-')
 
@@ -936,6 +1159,7 @@ def main():
             bs = ticker.balance_sheet
             if not bs.empty:
                 total_assets = bs.loc['Total Assets'].iloc[0] if 'Total Assets' in bs.index else np.nan
+                total_assets_val = total_assets
                 total_liab = bs.loc['Total Liabilities Net Minority Interest'].iloc[0] if 'Total Liabilities Net Minority Interest' in bs.index else np.nan
                 current_assets = bs.loc['Current Assets'].iloc[0] if 'Current Assets' in bs.index else np.nan
                 current_liab = bs.loc['Current Liabilities'].iloc[0] if 'Current Liabilities' in bs.index else np.nan
@@ -948,10 +1172,13 @@ def main():
                     quick_ratio = ((current_assets - inventory) / current_liab) * 100
 
             income_stmt = ticker.financials
-            if not income_stmt.empty and not pd.isna(operating_cash_flow):
-                net_inc = income_stmt.loc['Net Income'].iloc[0] if 'Net Income' in income_stmt.index else np.nan
-                if not pd.isna(net_inc) and net_inc > 0:
-                    cash_flow_ratio = (operating_cash_flow / net_inc) * 100
+            if not income_stmt.empty:
+                if 'Total Revenue' in income_stmt.index:
+                    total_rev_val = income_stmt.loc['Total Revenue'].iloc[0]
+                if not pd.isna(operating_cash_flow):
+                    net_inc = income_stmt.loc['Net Income'].iloc[0] if 'Net Income' in income_stmt.index else np.nan
+                    if not pd.isna(net_inc) and net_inc > 0:
+                        cash_flow_ratio = (operating_cash_flow / net_inc) * 100
         except Exception:
             pass
 
@@ -965,6 +1192,24 @@ def main():
                 current_ratio = cr * 100
         if pd.isna(free_cash_flow):
             free_cash_flow = info.get('freeCashflow', np.nan)
+        if pd.isna(operating_cash_flow):
+            operating_cash_flow = info.get('operatingCashflow', np.nan)
+
+        shares_out_calc = info.get('sharesOutstanding', None)
+        if pd.notna(total_rev_val) and pd.notna(total_assets_val) and total_assets_val > 0:
+            asset_turnover = float(total_rev_val) / float(total_assets_val)
+        if shares_out_calc and shares_out_calc > 0:
+            if pd.notna(operating_cash_flow):
+                ocf_per_share = float(operating_cash_flow) / float(shares_out_calc)
+            if pd.notna(free_cash_flow):
+                fcf_per_share = float(free_cash_flow) / float(shares_out_calc)
+
+        # 個股詳情所需擴充資料（MA 1/5/20/60、PE 6 級距、5 年股利、MOPS 基本資料）
+        ma_summary = calculate_ma_summary(df_p)
+        pe_bands_data = calculate_pe_bands(ticker, df_p, info, close)
+        div_history = get_dividend_history_5y(ticker)
+        mops_row = mops_info_map.get(sid, {})
+        tdcc_hist = tdcc_hist_map.get(sid, None)
 
         # 體質評等
         is_financial = 'Financial' in str(sector) or '金控' in str(info.get('longName', ''))
@@ -1096,6 +1341,93 @@ def main():
             '回測_累積報酬(%)': bt_res['累積報酬率(%)'],
             '回測持股狀態': bt_res['當前持股狀態'],
         })
+
+        # 暫存個股詳細資訊（評分計算完畢後補齊評分欄位再匯出 JSON）
+        details_map[sid] = {
+            'code': sid,
+            'symbol': sym,
+            'name': name,
+            'companyName': mops_row.get('companyName') or info.get('longName') or name,
+            'market': mops_row.get('market') or ('上櫃' if '.TWO' in sym else '上市'),
+            'capital': mops_row.get('capital'),
+            'foundedDate': mops_row.get('foundedDate', ''),
+            'listedDate': mops_row.get('listedDate', ''),
+            'sector': sector,
+            'industry': industry,
+            'closeDate': close_date,
+            'price': close,
+            'changePct': timing_res.get('漲跌幅(%)', 0.0),
+            'valuation': {
+                'dividendYield': div_yield,
+                'pe': pe,
+                'pb': pb,
+                'gvi': gvi,
+                'peMin5y': pe_min_5y,
+                'peRangeStr': pe_range_str,
+                'eps': pe_bands_data.get('eps'),
+                'peBands': pe_bands_data.get('bands', []),
+            },
+            'ma': ma_summary,
+            'chips': {
+                'smartScore': smart_res['主力評分'],
+                'timingAdvice': smart_res['時機建議'],
+                'features': smart_res['主力特徵'],
+                'over1000Pct': smart_res['千張大戶比例(%)'],
+                'over400Pct': smart_res['400張大戶比例(%)'],
+                'mid100_1000Pct': float(tdcc_row['100-1000張比例(%)']) if (tdcc_row is not None and '100-1000張比例(%)' in tdcc_row) else round(max(0.0, 100.0 - smart_res['千張大戶比例(%)'] - smart_res['100張以下散戶比例(%)']), 2),
+                'under100Pct': smart_res['100張以下散戶比例(%)'],
+                'holders1000': int(tdcc_row['千張大戶人數']) if (tdcc_row is not None and '千張大戶人數' in tdcc_row) else None,
+                'totalHolders': int(tdcc_row['總股東人數']) if (tdcc_row is not None and '總股東人數' in tdcc_row) else None,
+                'concentrationTier': str(tdcc_row['籌碼集中等級']) if (tdcc_row is not None and '籌碼集中等級' in tdcc_row) else '-',
+                'tdccDate': str(tdcc_row['集保日期']) if (tdcc_row is not None and '集保日期' in tdcc_row) else '',
+                'foreignPct': info.get('heldPercentInstitutions', 0) * 100 if info.get('heldPercentInstitutions') else None,
+                'history5w': tdcc_hist,
+            },
+            'technical': {
+                'timingSignal': timing_res.get('技術時機訊號', '-'),
+                'volSignal': vol_analysis['vol_signal'],
+                'volRatio': smart_res['量能倍數'],
+                'maBand': smart_res['均線糾結度(%)'],
+                'bias20': smart_res['20日乖離率(%)'],
+                'kdK': smart_res['KD_K'],
+                'kdD': smart_res['KD_D'],
+                'turnover': rules_res.get('換手率', np.nan),
+                'liquidity': timing_res.get('流動性狀態', '充足'),
+                'fiveRules': rules_res.get('五大守則建議', '-'),
+            },
+            'financials': {
+                'qualityGrade': quality_grade,
+                'unqualifiedReasons': unqualified_reasons,
+                'grossMargin': gross_margin,
+                'opMargin': op_margin,
+                'roe': roe,
+                'pretaxMargin': pretax_margin,
+                'netMargin': net_margin,
+                'assetTurnover': asset_turnover,
+                'coreRatio': core_ratio,
+                'ocfPerShare': ocf_per_share,
+                'fcfPerShare': fcf_per_share,
+                'debtRatio': debt_ratio,
+                'currentRatio': current_ratio,
+                'quickRatio': quick_ratio,
+                'cashFlowRatio': cash_flow_ratio,
+                'revenueGrowth': revenue_growth,
+                'earningsGrowth': earnings_growth,
+            },
+            'dividends': div_history,
+            'backtest': {
+                'cagr': bt_res['年化報酬率(%)'],
+                'cumReturn': bt_res['累積報酬率(%)'],
+                'winRate': bt_res['勝率(%)'],
+                'profitFactor': bt_res['盈虧比'],
+                'mdd': bt_res['最大回撤(MDD %)'],
+                'trades': bt_res['總交易次數'],
+                'buyHoldReturn': bt_res['買進持有報酬(%)'],
+                'status': bt_res['當前持股狀態'],
+                'currentPnl': bt_res['當前持股損益(%)'],
+                'entryDate': bt_res['持股進場日'],
+            },
+        }
 
         if idx % 15 == 0 or idx == len(symbols):
             print(f"  > 進度: [{idx}/{len(symbols)}] 已完成 {name} ({sym})")
@@ -1250,7 +1582,73 @@ def main():
     public_dir = os.path.join(os.path.dirname(current_dir), 'public')
     os.makedirs(public_dir, exist_ok=True)
 
-    print("\n[匯出] 正在匯出相容報表...")
+    print("\n[匯出] 正在匯出全方位整合報表、個股詳情 JSON 與相容報表...")
+
+    # A. 🌟 全方位整合大表: Stock_GVI_Unified.csv
+    df_unified = df_all[[
+        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '主力評分',
+        '時機建議', '主力籌碼特徵', '千張大戶比例(%)', '400張大戶比例(%)',
+        '100張以下散戶比例(%)', '技術時機點', '體質評等', 'GVI指標',
+        '三好一公道評等', '本益比', '淨值比', 'ROE', '殖利率',
+        '回測_年化報酬(%)', '回測_勝率(%)', '回測_盈虧比', '回測_MDD(%)',
+        '回測持股狀態', '五大守則建議', '產業'
+    ]].copy().rename(columns={
+        '收盤': '收盤價',
+        '漲跌幅': '漲跌幅(%)',
+        'ROE': 'ROE(%)',
+        '殖利率': '殖利率(%)',
+        '回測_年化報酬(%)': '年化報酬率(CAGR)',
+        '回測_勝率(%)': '勝率(%)',
+        '回測_盈虧比': '盈虧比',
+        '回測_MDD(%)': '最大回撤(MDD)'
+    }).sort_values(by=['主力評分', '年化報酬率(CAGR)'], ascending=[False, False])
+    out_unified_path = os.path.join(public_dir, 'Stock_GVI_Unified.csv')
+    df_unified.to_csv(out_unified_path, index=False, encoding='utf-8-sig')
+    print(f"  [✓] 產出全方位整合大表: {out_unified_path}")
+
+    # A2. 🔍 個股詳細資訊 JSON: Stock_GVI_Details.json
+    for _, r in df_all.iterrows():
+        sid = str(r['證券代號_純碼'])
+        if sid in details_map:
+            details_map[sid]['scores'] = {
+                'decision': r.get('決策建議', '-'),
+                'valuationStatus': r.get('估值狀態', '-'),
+                'threeGoodGrade': r.get('三好一公道評等', '-'),
+                'threeGoodScore': r.get('三好一公道分數', 0),
+                'fourLevelsStatus': r.get('四關卡_基本面', '-'),
+                'l1Profit': r.get('L1_獲利能力', '-'),
+                'l2Safety': r.get('L2_財務安全', '-'),
+                'l3Growth': r.get('L3_成長動能', '-'),
+                'csGrade': r.get('CS選股評等', '-'),
+                'csScore': r.get('CS_總得分', 0),
+                'financialHealthScore': r.get('財務健康評分', 0),
+                'threeFactorScore': r.get('三因子評分', None),
+            }
+
+    details_payload = {
+        'updatedAt': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'),
+        'count': len(details_map),
+        'stocks': clean_json_value(list(details_map.values())),
+    }
+    out_details_path = os.path.join(public_dir, 'Stock_GVI_Details.json')
+    with open(out_details_path, 'w', encoding='utf-8') as f:
+        json.dump(details_payload, f, ensure_ascii=False, indent=2)
+    print(f"  [✓] 產出個股詳細資訊 JSON: {out_details_path}")
+
+    # C. ⚡ 相容輸出: Stock_SmartMoney_Signals.csv & Stock_SmartMoney_Backtest.csv
+    df_smart_signals = df_all[[
+        '證券代號_純碼', '證券名稱', '收盤', '主力評分', '時機建議', '主力籌碼特徵',
+        '千張大戶比例(%)', '400張大戶比例(%)', '100張以下散戶比例(%)', '量能倍數',
+        '均線糾結度(%)', '20日乖離率(%)', 'KD_K', 'KD_D', 'GVI指標', '淨值比',
+        'ROE', '殖利率'
+    ]].copy().rename(columns={
+        '證券代號_純碼': '證券代號', '證券名稱': '名稱', '收盤': '現價',
+        'GVI指標': 'GVI', '淨值比': '股價淨值比PB', 'ROE': 'ROE(%)', '殖利率': '殖利率(%)'
+    }).sort_values(by='主力評分', ascending=False)
+    df_smart_signals.to_csv(os.path.join(public_dir, 'Stock_SmartMoney_Signals.csv'), index=False, encoding='utf-8-sig')
+    pd.DataFrame(smart_money_bt_rows).sort_values(by='總報酬率(%)', ascending=False).to_csv(
+        os.path.join(public_dir, 'Stock_SmartMoney_Backtest.csv'), index=False, encoding='utf-8-sig'
+    )
 
     # B. 📑 相容輸出 1: Stock_GVI_ThreeFactor.csv (73 欄詳細版)
     date_str = df_all['收盤日期'].mode()[0] if not df_all['收盤日期'].dropna().empty else ""

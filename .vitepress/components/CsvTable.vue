@@ -43,6 +43,7 @@
                     <button type="button" class="stock-modal-close" aria-label="關閉" @click="closeStockDetail">×</button>
                 </div>
                 <div class="stock-modal-tabs">
+                    <button type="button" :class="{ active: chartTab === 'detail' }" @click="chartTab = 'detail'">📋 全方位健檢</button>
                     <button type="button" :class="{ active: chartTab === 'kline' }" @click="chartTab = 'kline'">本站 K 線圖</button>
                     <button type="button" :class="{ active: chartTab === 'river' }" @click="chartTab = 'river'">本站本益比河流圖</button>
                     <button type="button" :class="{ active: chartTab === 'local' }" @click="chartTab = 'local'">持股結構 / 基本面</button>
@@ -54,7 +55,11 @@
                     <a class="stock-ext-link" :href="holderUrl" target="_blank" rel="noopener noreferrer">持股結構 · 大戶變化(周) ↗</a>
                 </div>
 
-                <div v-if="chartTab === 'kline'" class="stock-chart-wrap">
+                <div v-if="chartTab === 'detail'" class="stock-detail-modal-pane">
+                    <StockDetailView :initialCode="selectedStock.code" :hideSelector="true" />
+                </div>
+
+                <div v-else-if="chartTab === 'kline'" class="stock-chart-wrap">
                     <div class="chart-range">
                         <button v-for="r in chartRanges" :key="r.value" type="button" :class="{ active: chartRange === r.value }" @click="chartRange = r.value">{{ r.label }}</button>
                     </div>
@@ -139,8 +144,12 @@
 
 <script>
 import Papa from 'papaparse';
+import StockDetailView from './StockDetailView.vue';
 
 export default {
+    components: {
+        StockDetailView
+    },
     props: {
         csvFilePath: {
             type: String,
@@ -385,7 +394,7 @@ export default {
                 name: nameIdx >= 0 ? String(row[nameIdx] ?? '').trim() : '',
                 row: [...row]
             };
-            this.chartTab = 'kline';
+            this.chartTab = 'detail';
             this.chartRange = 180;
             window.addEventListener('keydown', this.onModalKeydown);
             this.loadChart(this.selectedStock.code);
@@ -707,6 +716,12 @@ export default {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+}
+
+.stock-detail-modal-pane {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
 }
 
 .stock-modal-header {
