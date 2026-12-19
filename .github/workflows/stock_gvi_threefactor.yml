@@ -1,9 +1,7 @@
 name: Stock GVI ThreeFactor
 
 on:
-  schedule:
-    - cron: '0 1 * * 5'  # 每週五 01:00 UTC (台灣時間 09:00) 運行
-
+  # 排程已移轉至 stock_gvi_unified.yml（每季執行一次），此處僅保留手動觸發
   workflow_dispatch:
 
 permissions:

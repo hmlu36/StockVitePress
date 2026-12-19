@@ -1,11 +1,37 @@
+---
+aside: false
+pageClass: wide-detail-page
+---
+
 <script setup>
 import StockDetailView from '/.vitepress/components/StockDetailView.vue';
 </script>
 
 # 🔍 個股全方位健檢總覽
 
-> 參考 **彙整清單_整理版** 的完整檢視邏輯，將單一檔股票的 **公司基本資料、本益比 6 級距估價尺、價量多週期均線 (1/5/20/60MA)、TDCC 集保大戶籌碼結構、獲利與現金流財報、近 5 年股利政策、近 3 年波段回測績效** 濃縮在同一畫面。
->
-> 💡 **小技巧**：除了在下方搜尋框直接輸入股票代號或名稱查詢外，您也可以在「GVI 回測儀表板」或「三因子原始清單」中**點擊任一檔股票代號／名稱**，直接跳出相同視窗並一鍵切換 K 線圖與本益比河流圖！
+> 參考 **彙整清單_整理版** 的完整檢視邏輯，將單一檔股票的 **公司基本資料、本益比 6 級距與河流圖、動態出場試算、價量多週期均線 (1/5/20/60MA)、TDCC 集保大戶籌碼、獲利與現金流財報、近 5 年股利政策、近 3 年回測對比** 濃縮在同一寬版畫面。
 
 <StockDetailView />
+
+<style>
+.wide-detail-page .VPDoc {
+  padding: 24px 24px 64px !important;
+}
+
+.wide-detail-page .VPDoc .container,
+.wide-detail-page .VPDoc .content,
+.wide-detail-page .VPDoc .content-container {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.wide-detail-page .VPDoc .content {
+  padding: 0 12px !important;
+}
+
+@media (min-width: 960px) {
+  .wide-detail-page .VPDoc.has-aside .content-container {
+    max-width: 100% !important;
+  }
+}
+</style>

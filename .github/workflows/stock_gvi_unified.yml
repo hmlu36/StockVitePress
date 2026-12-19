@@ -1,0 +1,44 @@
+name: Stock GVI Unified (Weekly)
+
+on:
+  schedule:
+    # 每週六 01:00 UTC（台灣時間 09:00）執行：同步更新週五最新收盤價、TDCC 集保大戶、動態出場警戒與最新財報
+    - cron: '0 1 * * 6'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r python/requirements.txt
+
+      - name: Execute Stock GVI Unified script
+        run: |
+          python python/Stock_GVI_Unified.py
+
+      - name: Commit and Push changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git pull origin main --rebase || true
+          git add public/
+          if [ -f Data/tdcc_history.csv ]; then git add Data/tdcc_history.csv; fi
+          git diff --cached --quiet || git commit -m "Update Stock GVI Unified weekly data"
+          git push origin main
