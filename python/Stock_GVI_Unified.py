@@ -6,8 +6,10 @@ Stock_GVI_Unified.py - 全方位 GVI 估值 × TDCC 主力籌碼 × 波段量化
 
 import os
 import sys
+import io
 import json
 import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import warnings
 import ssl
 import urllib.request
@@ -217,10 +219,77 @@ def fetch_mops_company_info():
         print(f"[MOPS] 成功取得 {len(info_map)} 檔公司基本資料。")
     return info_map
 
-def backfill_tdcc_from_finmind(stock_ids, hist_df, min_weeks=8):
+def _fetch_single_norway_tdcc(sid, max_weeks=9):
+    """從神秘金字塔 (norway.twsthr.info) 抓取單一個股近 max_weeks 週官方集保分級歷史"""
+    url = f"https://norway.twsthr.info/StockHolders.aspx?stock={sid}"
+    context = ssl._create_unverified_context()
+    req = urllib.request.Request(url, headers={
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    })
+    with urllib.request.urlopen(req, context=context, timeout=15) as resp:
+        html = resp.read().decode('utf-8', errors='ignore')
+
+    tables = pd.read_html(io.StringIO(html))
+    t_holders = None
+    t_levels = None
+
+    for t in tables:
+        if t.shape[0] < 3 or t.shape[1] < 10:
+            continue
+        hdr = [str(x).strip() for x in t.iloc[0].tolist()]
+        if '資料日期' in hdr and any('1000張人數' in h for h in hdr):
+            t_holders = t
+        elif '資料日期' in hdr and any('小於 1張' in h for h in hdr) and any('1000張' in h for h in hdr):
+            t_levels = t
+
+    if t_levels is None:
+        return []
+
+    # 解析千張大戶人數 (date -> holders)
+    holders_map = {}
+    if t_holders is not None:
+        hdr_h = [str(x).strip() for x in t_holders.iloc[0].tolist()]
+        idx_dt = hdr_h.index('資料日期')
+        idx_cnt = next((i for i, h in enumerate(hdr_h) if '1000張人數' in h), None)
+        if idx_cnt is not None:
+            for _, row in t_holders.iloc[1:].iterrows():
+                dt = str(row.iloc[idx_dt]).strip()
+                if dt.isdigit() and len(dt) == 8:
+                    val = parse_float(row.iloc[idx_cnt], 0.0)
+                    holders_map[dt] = int(val) if pd.notna(val) else 0
+
+    hdr_l = [str(x).strip() for x in t_levels.iloc[0].tolist()]
+    idx_dt = hdr_l.index('資料日期')
+    under100_keys = ['小於 1張', '1 ~5', '5 ~10', '10 ~15', '15 ~20', '20 ~30', '30 ~40', '40 ~50', '50 ~100']
+    mid_keys = ['100 ~200', '200 ~400', '400 ~600', '600 ~800', '800 ~1000']
+    u100_idxs = [i for i, h in enumerate(hdr_l) if h in under100_keys]
+    mid_idxs = [i for i, h in enumerate(hdr_l) if h in mid_keys]
+    o1000_idx = next((i for i, h in enumerate(hdr_l) if '1000張' in h), None)
+
+    rows = []
+    for _, row in t_levels.iloc[1:].iterrows():
+        dt = str(row.iloc[idx_dt]).strip()
+        if not (dt.isdigit() and len(dt) == 8):
+            continue
+        pct_u100 = round(sum(parse_float(row.iloc[i], 0.0) for i in u100_idxs), 2)
+        pct_mid = round(sum(parse_float(row.iloc[i], 0.0) for i in mid_idxs), 2)
+        pct_1000 = round(parse_float(row.iloc[o1000_idx], 0.0), 2) if o1000_idx is not None else round(max(0.0, 100.0 - pct_u100 - pct_mid), 2)
+        rows.append({
+            'StockID': sid,
+            '集保日期': dt,
+            '100張以下散戶比例(%)': pct_u100,
+            '100-1000張比例(%)': pct_mid,
+            '千張大戶比例(%)': pct_1000,
+            '千張大戶人數': holders_map.get(dt, 0),
+        })
+        if len(rows) >= max_weeks:
+            break
+    return rows
+
+def backfill_tdcc_from_norway(stock_ids, hist_df, min_weeks=8):
     """
-    若 Data/tdcc_history.csv 中標的累積未滿 min_weeks 週，嘗試從 FinMind 公開 API 補齊近 70 天（約 2 個月）官方集保歷史。
-    失敗或離線時自動略過，不影響主流程。
+    若 Data/tdcc_history.csv 中標的累積未滿 min_weeks 週，自動從神秘金字塔 (norway.twsthr.info)
+    補齊近 2 個月（9 週）官方集保歷史分級。失敗或離線時自動略過，不影響主流程。
     """
     if not stock_ids:
         return hist_df
@@ -230,64 +299,26 @@ def backfill_tdcc_from_finmind(stock_ids, hist_df, min_weeks=8):
     if not need_ids:
         return hist_df
 
-    start_date = (datetime.date.today() - datetime.timedelta(days=75)).strftime('%Y-%m-%d')
-    print(f"[TDCC] 偵測到 {len(need_ids)} 檔尚未滿 {min_weeks} 週歷史，嘗試從 FinMind 補齊近 2 個月集保紀錄（自 {start_date} 起）...")
-    context = ssl._create_unverified_context()
+    print(f"[TDCC] 偵測到 {len(need_ids)} 檔尚未滿 {min_weeks} 週歷史，正在從神秘金字塔補齊近 2 個月集保紀錄...")
     new_rows = []
-    fail_streak = 0
+    ok_stocks = 0
 
-    for sid in need_ids:
-        if fail_streak >= 5:
-            print("[TDCC] 連續連線失敗或觸及限流，停止本次歷史回補（後續每週排程會自動累積）。")
-            break
-        url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockHoldingSharesPer&data_id={sid}&start_date={start_date}"
-        try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, context=context, timeout=10) as resp:
-                payload = json.loads(resp.read().decode('utf-8'))
-            rows = payload.get('data') or []
-            if not rows:
-                continue
-            fail_streak = 0
-            df_fm = pd.DataFrame(rows)
-            if 'date' not in df_fm.columns or 'HoldingSharesLevel' not in df_fm.columns:
-                continue
-            df_fm['percent'] = pd.to_numeric(df_fm['percent'], errors='coerce').fillna(0.0)
-            df_fm['people'] = pd.to_numeric(df_fm['people'], errors='coerce').fillna(0)
-            for dt_str, g in df_fm.groupby('date'):
-                dt_clean = str(dt_str).replace('-', '')
-                lv = g['HoldingSharesLevel'].astype(str)
-                # 排除 total 合計列
-                g_valid = g[~lv.str.contains('total', case=False, na=False)]
-                lv_v = g_valid['HoldingSharesLevel'].astype(str)
-
-                over1000_mask = lv_v.str.contains('more than 1,000,001', case=False, na=False)
-                under100_mask = lv_v.isin([
-                    '1-999', '1,000-5,000', '5,001-10,000', '10,001-15,000',
-                    '15,001-20,000', '20,001-30,000', '30,001-40,000',
-                    '40,001-50,000', '50,001-100,000'
-                ])
-                mid_mask = ~(over1000_mask | under100_mask)
-
-                pct_1000 = round(float(g_valid.loc[over1000_mask, 'percent'].sum()), 2)
-                holders_1000 = int(g_valid.loc[over1000_mask, 'people'].sum())
-                pct_under100 = round(float(g_valid.loc[under100_mask, 'percent'].sum()), 2)
-                pct_mid = round(float(g_valid.loc[mid_mask, 'percent'].sum()), 2)
-
-                new_rows.append({
-                    'StockID': sid,
-                    '集保日期': dt_clean,
-                    '100張以下散戶比例(%)': pct_under100,
-                    '100-1000張比例(%)': pct_mid,
-                    '千張大戶比例(%)': pct_1000,
-                    '千張大戶人數': holders_1000,
-                })
-        except Exception:
-            fail_streak += 1
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        fut_map = {ex.submit(_fetch_single_norway_tdcc, sid, 9): sid for sid in need_ids}
+        for fut in as_completed(fut_map):
+            try:
+                rows = fut.result()
+                if rows:
+                    new_rows.extend(rows)
+                    ok_stocks += 1
+            except Exception:
+                pass
 
     if new_rows:
-        print(f"[TDCC] 成功補齊 {len(new_rows)} 筆近 2 個月歷史集保紀錄！")
+        print(f"[TDCC] 成功補齊 {ok_stocks}/{len(need_ids)} 檔（共 {len(new_rows)} 筆）近 2 個月集保歷史！")
         hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
+    else:
+        print("[TDCC] 本次無法連線神秘金字塔（略過歷史回補，後續每週排程會自動累積）。")
     return hist_df
 
 def update_and_load_tdcc_history(tdcc_df, data_dir, stock_ids=None):
@@ -311,9 +342,9 @@ def update_and_load_tdcc_history(tdcc_df, data_dir, stock_ids=None):
         new_part['集保日期'] = new_part['集保日期'].astype(str).str.strip()
         hist_df = pd.concat([hist_df, new_part], ignore_index=True)
 
-    # 若尚未滿 8 週，自動嘗試從 FinMind 補齊近 2 個月歷史
+    # 若尚未滿 8 週，自動嘗試從神秘金字塔補齊近 2 個月歷史
     if stock_ids:
-        hist_df = backfill_tdcc_from_finmind(stock_ids, hist_df, min_weeks=8)
+        hist_df = backfill_tdcc_from_norway(stock_ids, hist_df, min_weeks=8)
 
     if not hist_df.empty:
         hist_df['StockID'] = hist_df['StockID'].astype(str).str.strip()
@@ -666,20 +697,28 @@ def classify_cyclical_or_avoid(stock_id, name='', sector='', industry=''):
 
     return False, ''
 
-def compute_buy_priority(decision, timing_advice, is_excluded):
-    """計算選股優先序（數字越小越優先）：強烈買進 > 持有/買進 > 籌碼轉強 > 一般 > 賣出 > 四大慘業/景氣循環"""
+def compute_buy_priority(decision, timing_advice, is_excluded, l1='Fail', l2='Fail', l3='Fail', four_levels='未達標'):
+    """
+    計算選股優先序（數字越小越優先）：
+    1: 四關卡全過 (L1+L2+L3 Pass, 優良) + 強烈買進 (便宜)
+    2: 四關卡全過 (L1+L2+L3 Pass, 優良) + 持有/買進 (合理)
+    3: 四關卡全過 (L1+L2+L3 Pass, 優良) + 分批獲利 (昂貴，基本面極佳待拉回)
+    4: 一般非排除產業（未全過四關卡，再依 GVI 排序）
+    5: 賣出 (貴且差)
+    9: 四大慘業 / 景氣循環股
+    """
     if is_excluded:
         return 9
     dec = str(decision or '')
-    adv = str(timing_advice or '')
-    if '賣出' in dec or '分批獲利' in dec:
-        return 5
-    if '強烈買進' in dec:
-        return 1
-    if '持有/買進' in dec or '買進' in dec or '拉回買' in dec:
+    all_pass = (str(l1) == 'Pass' and str(l2) == 'Pass' and str(l3) == 'Pass') or (str(four_levels) == '優良')
+    if all_pass:
+        if '強烈買進' in dec:
+            return 1
+        if '賣出' in dec or '分批獲利' in dec:
+            return 3
         return 2
-    if '強勢買進' in adv or '分批佈局' in adv:
-        return 3
+    if '賣出' in dec:
+        return 5
     return 4
 
 def clean_json_value(v):
@@ -1950,17 +1989,25 @@ def main():
 
     print("\n[匯出] 正在匯出全方位整合報表、個股詳情 JSON 與相容報表...")
 
-    # 計算選股優先序（強烈買進最優先，四大慘業/景氣循環股排最後）
+    # 計算選股優先序（四關卡 L1+L2+L3 全 Pass 優良 + GVI 優先，四大慘業/景氣循環股排最後）
     df_all['選股優先序'] = df_all.apply(
-        lambda r: compute_buy_priority(r.get('決策建議'), r.get('時機建議'), r.get('是否排除產業', False)),
+        lambda r: compute_buy_priority(
+            r.get('決策建議'),
+            r.get('時機建議'),
+            r.get('是否排除產業', False),
+            r.get('L1_獲利能力', 'Fail'),
+            r.get('L2_財務安全', 'Fail'),
+            r.get('L3_成長動能', 'Fail'),
+            r.get('四關卡_基本面', '未達標'),
+        ),
         axis=1
     )
 
     # A. 🌟 全方位整合大表: Stock_GVI_Unified.csv
     df_unified = df_all[[
-        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '產業避險標籤', '主力評分',
+        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '四關卡_基本面', 'GVI指標', '產業避險標籤', '主力評分',
         '時機建議', '主力籌碼特徵', '千張大戶比例(%)', '400張大戶比例(%)',
-        '100張以下散戶比例(%)', '技術時機點', '體質評等', 'GVI指標',
+        '100張以下散戶比例(%)', '技術時機點', '體質評等',
         '三好一公道評等', '本益比', '淨值比', 'ROE', '殖利率',
         '回測_年化報酬(%)', '回測_勝率(%)', '回測_盈虧比', '回測_MDD(%)',
         '回測持股狀態', '五大守則建議', '產業', '選股優先序'
@@ -1973,7 +2020,7 @@ def main():
         '回測_勝率(%)': '勝率(%)',
         '回測_盈虧比': '盈虧比',
         '回測_MDD(%)': '最大回撤(MDD)'
-    }).sort_values(by=['選股優先序', '主力評分', '年化報酬率(CAGR)'], ascending=[True, False, False]).drop(columns=['選股優先序'])
+    }).sort_values(by=['選股優先序', 'GVI指標', '主力評分'], ascending=[True, False, False], na_position='last').drop(columns=['選股優先序'])
     out_unified_path = os.path.join(public_dir, 'Stock_GVI_Unified.csv')
     df_unified.to_csv(out_unified_path, index=False, encoding='utf-8-sig')
     print(f"  [✓] 產出全方位整合大表: {out_unified_path}")
@@ -2002,8 +2049,8 @@ def main():
         details_map.values(),
         key=lambda x: (
             x.get('buyPriority', 5),
+            -(x.get('valuation', {}).get('gvi') if x.get('valuation', {}).get('gvi') is not None else -999),
             -(x.get('chips', {}).get('smartScore') or 0),
-            -(x.get('backtest', {}).get('cagr') or -999),
         )
     )
     details_payload = {

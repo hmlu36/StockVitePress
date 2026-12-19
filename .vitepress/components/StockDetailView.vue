@@ -39,7 +39,7 @@
         @change="selectStock($event.target.value)"
       >
         <option v-for="item in visibleStocks" :key="item.code" :value="item.code">
-          {{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} ({{ item.scores?.decision || '-' }} · 主力 {{ item.chips?.smartScore ?? '-' }})
+          {{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} (GVI {{ fmtNum(item.valuation?.gvi) }} · {{ item.scores?.fourLevelsStatus || '-' }} · {{ item.scores?.decision || '-' }})
         </option>
       </select>
 
@@ -56,9 +56,9 @@
       </div>
     </div>
 
-    <!-- 🔥 強烈買進 / 持有買進 優先快選列 -->
+    <!-- 🔥 四關卡全過 (L1+L2+L3 Pass) × GVI 優先快選列 -->
     <div v-if="!hideSelector && !loading && priorityBuyStocks.length" class="quick-buy-bar">
-      <span class="qb-label">🔥 優先推薦（已排除慘業/循環股）：</span>
+      <span class="qb-label">🔥 四關卡優良 (L1~L3 Pass) × GVI 優先推薦：</span>
       <div class="qb-chips">
         <button
           v-for="item in priorityBuyStocks"
@@ -71,9 +71,10 @@
           }"
           @click="selectStock(item.code)"
         >
-          <span class="qb-tag">{{ item.buyPriority === 1 ? '★強烈買進' : '買進' }}</span>
+          <span class="qb-tag">{{ item.buyPriority === 1 ? '★強烈買進' : '四關卡優良' }}</span>
           <span class="qb-code">{{ item.code }}</span>
           <span class="qb-name">{{ item.name }}</span>
+          <span class="qb-gvi">GVI {{ fmtNum(item.valuation?.gvi) }}</span>
         </button>
       </div>
     </div>
@@ -484,7 +485,7 @@
             </template>
 
             <div v-else class="tdcc-hint-box">
-              目前本機累積 1 週快照（{{ fmtDate(tdccTrend.dates[0]) }}）。執行 <code>python python/Stock_GVI_Unified.py</code>（或待每週六 GitHub Actions 排程執行）將自動從 FinMind 補齊近 2 個月（8~9 週）歷史，立即顯示雙折線趨勢圖！
+              目前本機累積 1 週快照（{{ fmtDate(tdccTrend.dates[0]) }}）。執行 <code>python python/Stock_GVI_Unified.py</code>（或待每週六 GitHub Actions 排程執行）將自動從神秘金字塔補齊近 2 個月（9 週）歷史，立即顯示雙折線趨勢圖！
             </div>
 
             <div class="tdcc-table-scroll">
@@ -2145,6 +2146,20 @@ export default {
 
 .qb-chip .qb-code {
   font-weight: 700;
+}
+
+.qb-chip .qb-gvi {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vp-c-text-2, #475569);
+  background: var(--vp-c-bg-soft, #f1f5f9);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.qb-chip.qb-active .qb-gvi {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 .qb-chip.qb-active {
