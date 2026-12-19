@@ -349,6 +349,170 @@ def calculate_pe_bands(ticker, df_p, info, close):
     except Exception:
         return {'eps': None, 'currentPe': None, 'bands': []}
 
+def calculate_dynamic_exit(df_p, fair_price=None, trail_pct=0.10):
+    """
+    估值分層 × 週收盤最高價移動停利 × 60 週線長線防守：
+    1. 日線轉週線 (W-FRI)
+    2. 計算近 52 週最高週收盤價與移動警戒價 (WeeklyHigh * (1 - trail_pct))
+    3. 計算 60 週移動平均線 (60WMA)
+    4. 依現價 vs 合理估價 (fair_price) 判定低估區(不賣) / 溢價區(啟動移動停利) / 跌破 60 週線(分批出場)
+    """
+    empty = {
+        'fairPrice': fair_price,
+        'premiumPct': None,
+        'weeklyClose': None,
+        'weeklyHigh52w': None,
+        'trailStopPrice': None,
+        'drawdownFromHighPct': None,
+        'wma60': None,
+        'wma60Weeks': 0,
+        'biasWma60Pct': None,
+        'zone': 'unknown',
+        'statusLabel': '資料不足',
+        'actionAdvice': '尚無足夠週線資料',
+    }
+    if df_p is None or df_p.empty or len(df_p) < 20:
+        return empty
+    try:
+        df = df_p.copy()
+        df.index = pd.to_datetime(df.index)
+        closes = pd.to_numeric(df['Close'], errors='coerce').dropna()
+        if closes.empty:
+            return empty
+
+        weekly = closes.resample('W-FRI').last().dropna()
+        if len(weekly) < 5:
+            return empty
+
+        curr_w = float(weekly.iloc[-1])
+        high_52w = float(weekly.tail(52).max())
+        trail_stop = round(high_52w * (1.0 - trail_pct), 2)
+        dd_from_high = ((curr_w - high_52w) / high_52w * 100.0) if high_52w > 0 else 0.0
+
+        wma_win = min(60, len(weekly))
+        wma60 = float(weekly.tail(wma_win).mean())
+        bias_wma60 = ((curr_w - wma60) / wma60 * 100.0) if wma60 > 0 else 0.0
+
+        premium_pct = None
+        if fair_price and fair_price > 0:
+            premium_pct = ((curr_w - fair_price) / fair_price) * 100.0
+
+        is_undervalued = (premium_pct is not None and premium_pct <= 0)
+        is_below_wma60 = curr_w < wma60
+        is_trail_triggered = curr_w <= trail_stop
+
+        if is_undervalued:
+            zone = 'undervalued'
+            status_label = '🟢 低估續抱區'
+            action_advice = '仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。'
+        elif is_below_wma60:
+            zone = 'below_wma60'
+            status_label = '🔴 跌破 60 週線'
+            action_advice = '長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。'
+        elif is_trail_triggered:
+            zone = 'trail_triggered'
+            status_label = f'🟠 觸發 -{int(trail_pct * 100)}% 警戒'
+            action_advice = f'溢價區自高點回落已破警戒價 {trail_stop}，建議先減碼 1/4（25%），剩餘以 60 週線續抱。'
+        else:
+            zone = 'tracking_safe'
+            status_label = '🟡 溢價動態追蹤中'
+            action_advice = f'高於合理價但尚未跌破警戒價 {trail_stop}，可繼續陪好公司走，隨創高上調警戒價。'
+
+        return {
+            'fairPrice': round(float(fair_price), 2) if fair_price else None,
+            'premiumPct': round(float(premium_pct), 2) if premium_pct is not None else None,
+            'weeklyClose': round(curr_w, 2),
+            'weeklyHigh52w': round(high_52w, 2),
+            'trailStopPrice': trail_stop,
+            'drawdownFromHighPct': round(dd_from_high, 2),
+            'wma60': round(wma60, 2),
+            'wma60Weeks': wma_win,
+            'biasWma60Pct': round(bias_wma60, 2),
+            'zone': zone,
+            'statusLabel': status_label,
+            'actionAdvice': action_advice,
+        }
+    except Exception:
+        return empty
+
+def run_dynamic_exit_backtest(df_p, fair_price=None, trail_pct=0.10):
+    """
+    動態出場策略 3 年週線回測：
+    - 進場：站上 20 週線或處於低估區且週收盤轉強
+    - 分批減碼：
+      1. 若仍在低估區 (Close <= fair_price)，不啟動移動停利
+      2. 若高於合理價且自持倉最高週收盤回落達 trail_pct (-10%)，先減碼 1/4 (25%)
+      3. 若週收盤跌破 60 週線 (60WMA)，出清剩餘持股
+    """
+    res = {'cagr': 0.0, 'cumReturn': 0.0, 'mdd': 0.0, 'partialExits': 0, 'fullExits': 0}
+    if df_p is None or df_p.empty or len(df_p) < 60:
+        return res
+    try:
+        df = df_p.copy()
+        df.index = pd.to_datetime(df.index)
+        closes = pd.to_numeric(df['Close'], errors='coerce').dropna()
+        weekly = closes.resample('W-FRI').last().dropna()
+        if len(weekly) < 30:
+            return res
+
+        wma20 = weekly.rolling(20).mean()
+        wma60 = weekly.rolling(min(60, max(25, len(weekly) // 2))).mean()
+
+        cash = 1.0
+        shares = 0.0
+        peak_close = 0.0
+        trimmed = False
+        equity = [1.0]
+        partial_exits = 0
+        full_exits = 0
+
+        start_idx = 20
+        for i in range(start_idx, len(weekly)):
+            c = float(weekly.iloc[i])
+            m20 = float(wma20.iloc[i]) if pd.notna(wma20.iloc[i]) else c
+            m60 = float(wma60.iloc[i]) if pd.notna(wma60.iloc[i]) else m20
+
+            if shares == 0:
+                if c >= m20 and c >= m60:
+                    shares = cash / c
+                    cash = 0.0
+                    peak_close = c
+                    trimmed = False
+            else:
+                if c > peak_close:
+                    peak_close = c
+                is_overvalued = (fair_price is None) or (c > fair_price)
+                if c < m60:
+                    cash += shares * c
+                    shares = 0.0
+                    full_exits += 1
+                elif is_overvalued and (not trimmed) and c <= peak_close * (1.0 - trail_pct):
+                    sell_shares = shares * 0.25
+                    cash += sell_shares * c
+                    shares -= sell_shares
+                    trimmed = True
+                    partial_exits += 1
+
+            equity.append(cash + shares * c)
+
+        final_eq = equity[-1]
+        cum_ret = (final_eq - 1.0) * 100.0
+        years = max((len(weekly) - start_idx) / 52.0, 0.5)
+        cagr = ((final_eq ** (1.0 / years)) - 1.0) * 100.0 if final_eq > 0 else -100.0
+        eq_s = pd.Series(equity)
+        dd = (eq_s - eq_s.cummax()) / eq_s.cummax()
+        mdd = abs(float(dd.min())) * 100.0
+
+        return {
+            'cagr': round(cagr, 2),
+            'cumReturn': round(cum_ret, 2),
+            'mdd': round(mdd, 2),
+            'partialExits': partial_exits,
+            'fullExits': full_exits,
+        }
+    except Exception:
+        return res
+
 def get_dividend_history_5y(ticker):
     """從 yfinance 取得近 5 年年度現金股利"""
     try:
@@ -382,6 +546,8 @@ def clean_json_value(v):
         return {k: clean_json_value(val) for k, val in v.items()}
     if isinstance(v, list):
         return [clean_json_value(item) for item in v]
+    if isinstance(v, str) and v.strip().lower() == 'nan':
+        return None
     if pd.isna(v):
         return None
     return v
@@ -1204,9 +1370,13 @@ def main():
             if pd.notna(free_cash_flow):
                 fcf_per_share = float(free_cash_flow) / float(shares_out_calc)
 
-        # 個股詳情所需擴充資料（MA 1/5/20/60、PE 6 級距、5 年股利、MOPS 基本資料）
+        # 個股詳情所需擴充資料（MA 1/5/20/60、PE 6 級距、5 年股利、MOPS 基本資料、動態出場策略）
         ma_summary = calculate_ma_summary(df_p)
         pe_bands_data = calculate_pe_bands(ticker, df_p, info, close)
+        bands_list = pe_bands_data.get('bands', [])
+        fair_price_est = round((bands_list[2]['price'] + bands_list[3]['price']) / 2.0, 2) if len(bands_list) >= 4 else None
+        dynamic_exit = calculate_dynamic_exit(df_p, fair_price_est, trail_pct=0.10)
+        dynamic_bt = run_dynamic_exit_backtest(df_p, fair_price_est, trail_pct=0.10)
         div_history = get_dividend_history_5y(ticker)
         mops_row = mops_info_map.get(sid, {})
         tdcc_hist = tdcc_hist_map.get(sid, None)
@@ -1415,6 +1585,8 @@ def main():
                 'earningsGrowth': earnings_growth,
             },
             'dividends': div_history,
+            'dynamicExit': dynamic_exit,
+            'dynamicBacktest': dynamic_bt,
             'backtest': {
                 'cagr': bt_res['年化報酬率(%)'],
                 'cumReturn': bt_res['累積報酬率(%)'],
@@ -1632,7 +1804,7 @@ def main():
     }
     out_details_path = os.path.join(public_dir, 'Stock_GVI_Details.json')
     with open(out_details_path, 'w', encoding='utf-8') as f:
-        json.dump(details_payload, f, ensure_ascii=False, indent=2)
+        json.dump(details_payload, f, ensure_ascii=False, indent=2, allow_nan=False)
     print(f"  [✓] 產出個股詳細資訊 JSON: {out_details_path}")
 
     # C. ⚡ 相容輸出: Stock_SmartMoney_Signals.csv & Stock_SmartMoney_Backtest.csv

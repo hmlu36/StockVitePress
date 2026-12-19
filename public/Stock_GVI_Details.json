@@ -29,16 +29,16 @@
       "ma": {
         "price": {
           "ma1": 101.0,
-          "ma5": null,
-          "ma20": 108.64,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 109.2,
+          "ma20": 107.56,
+          "ma60": 140.78,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 53919.0,
-          "ma5": 62457.1,
-          "ma20": 68801.4,
-          "ma60": null
+          "ma1": 53633.1,
+          "ma5": 60526.2,
+          "ma20": 69174.3,
+          "ma60": 69098.0
         }
       },
       "chips": {
@@ -110,7 +110,7 @@
       },
       "scores": {
         "decision": "基本面未標",
-        "valuationStatus": NaN,
+        "valuationStatus": null,
         "threeGoodGrade": "觀察",
         "threeGoodScore": 50.0,
         "fourLevelsStatus": "未達標",
@@ -121,6 +121,27 @@
         "csScore": 3.0,
         "financialHealthScore": 70.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 101.0,
+        "premiumPct": 0.0,
+        "weeklyClose": 101.0,
+        "weeklyHigh52w": 214.55,
+        "trailStopPrice": 193.1,
+        "drawdownFromHighPct": -52.92,
+        "wma60": 120.38,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -16.1,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 72.78,
+        "cumReturn": 313.62,
+        "mdd": 50.36,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -181,16 +202,16 @@
       "ma": {
         "price": {
           "ma1": 2285.0,
-          "ma5": null,
-          "ma20": 2682.0,
-          "ma60": null,
+          "ma5": 2510.0,
+          "ma20": 2644.25,
+          "ma60": 3010.5,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 2197.0,
-          "ma5": 2747.9,
-          "ma20": 3777.8,
-          "ma60": null
+          "ma1": 1959.4,
+          "ma5": 2602.2,
+          "ma20": 3694.8,
+          "ma60": 3156.6
         }
       },
       "chips": {
@@ -274,6 +295,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 39.48
+      },
+      "dynamicExit": {
+        "fairPrice": 1770.11,
+        "premiumPct": 29.09,
+        "weeklyClose": 2285.0,
+        "weeklyHigh52w": 3570.0,
+        "trailStopPrice": 3213.0,
+        "drawdownFromHighPct": -35.99,
+        "wma60": 2281.12,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 0.17,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 3213.0，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 56.97,
+        "cumReturn": 222.37,
+        "mdd": 31.16,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -303,16 +345,16 @@
       "ma": {
         "price": {
           "ma1": 303.0,
-          "ma5": null,
-          "ma20": 325.3,
-          "ma60": null,
+          "ma5": 321.0,
+          "ma20": 321.6,
+          "ma60": 413.89,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 32172.0,
-          "ma5": 37657.8,
-          "ma20": 43531.1,
-          "ma60": null
+          "ma1": 31742.3,
+          "ma5": 35147.2,
+          "ma20": 42651.7,
+          "ma60": 44625.5
         }
       },
       "chips": {
@@ -384,7 +426,7 @@
       },
       "scores": {
         "decision": "基本面未標",
-        "valuationStatus": NaN,
+        "valuationStatus": null,
         "threeGoodGrade": "觀察",
         "threeGoodScore": 50.0,
         "fourLevelsStatus": "未達標",
@@ -395,6 +437,27 @@
         "csScore": 2.0,
         "financialHealthScore": 70.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 303.0,
+        "premiumPct": 0.0,
+        "weeklyClose": 303.0,
+        "weeklyHigh52w": 540.0,
+        "trailStopPrice": 486.0,
+        "drawdownFromHighPct": -43.89,
+        "wma60": 315.48,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -3.96,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 86.29,
+        "cumReturn": 402.86,
+        "mdd": 40.75,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -455,16 +518,16 @@
       "ma": {
         "price": {
           "ma1": 5915.0,
-          "ma5": null,
-          "ma20": 6264.5,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 6406.0,
+          "ma20": 6129.75,
+          "ma60": 7135.92,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 368.0,
-          "ma5": 2714.3,
-          "ma20": 2473.0,
-          "ma60": null
+          "ma1": 284.1,
+          "ma5": 2050.1,
+          "ma20": 2362.5,
+          "ma60": 2072.3
         }
       },
       "chips": {
@@ -547,6 +610,27 @@
         "csScore": 5.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 31.98
+      },
+      "dynamicExit": {
+        "fairPrice": 4539.1,
+        "premiumPct": 30.31,
+        "weeklyClose": 5915.0,
+        "weeklyHigh52w": 8610.0,
+        "trailStopPrice": 7749.0,
+        "drawdownFromHighPct": -31.3,
+        "wma60": 4201.49,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 40.78,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 7749.0，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 54.34,
+        "cumReturn": 208.56,
+        "mdd": 38.71,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -607,16 +691,16 @@
       "ma": {
         "price": {
           "ma1": 553.0,
-          "ma5": null,
-          "ma20": 733.85,
-          "ma60": null,
+          "ma5": 630.8,
+          "ma20": 712.65,
+          "ma60": 1057.28,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 5078.0,
-          "ma5": 13117.2,
-          "ma20": 15181.9,
-          "ma60": null
+          "ma1": 4740.5,
+          "ma5": 11267.5,
+          "ma20": 14824.9,
+          "ma60": 11749.6
         }
       },
       "chips": {
@@ -699,6 +783,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 11.75
+      },
+      "dynamicExit": {
+        "fairPrice": 416.01,
+        "premiumPct": 32.93,
+        "weeklyClose": 553.0,
+        "weeklyHigh52w": 1475.0,
+        "trailStopPrice": 1327.5,
+        "drawdownFromHighPct": -62.51,
+        "wma60": 747.6,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -26.03,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 73.42,
+        "cumReturn": 317.57,
+        "mdd": 51.86,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -759,16 +864,16 @@
       "ma": {
         "price": {
           "ma1": 597.0,
-          "ma5": null,
-          "ma20": 765.15,
-          "ma60": null,
+          "ma5": 670.0,
+          "ma20": 746.3,
+          "ma60": 1180.68,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 4147.0,
-          "ma5": 14896.7,
-          "ma20": 15888.0,
-          "ma60": null
+          "ma1": 3663.5,
+          "ma5": 10965.8,
+          "ma20": 15532.2,
+          "ma60": 12563.5
         }
       },
       "chips": {
@@ -851,6 +956,27 @@
         "csScore": 5.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 29.0
+      },
+      "dynamicExit": {
+        "fairPrice": 409.32,
+        "premiumPct": 45.85,
+        "weeklyClose": 597.0,
+        "weeklyHigh52w": 1835.0,
+        "trailStopPrice": 1651.5,
+        "drawdownFromHighPct": -67.47,
+        "wma60": 969.91,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -38.45,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 83.32,
+        "cumReturn": 382.34,
+        "mdd": 40.19,
+        "partialExits": 1,
+        "fullExits": 7
       }
     },
     {
@@ -911,16 +1037,16 @@
       "ma": {
         "price": {
           "ma1": 3895.0,
-          "ma5": null,
-          "ma20": 4333.75,
-          "ma60": null,
+          "ma5": 4159.0,
+          "ma20": 4263.0,
+          "ma60": 5428.58,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 1105.0,
-          "ma5": 1291.5,
-          "ma20": 2038.4,
-          "ma60": null
+          "ma1": 987.5,
+          "ma5": 1226.4,
+          "ma20": 1991.0,
+          "ma60": 2259.2
         }
       },
       "chips": {
@@ -1001,6 +1127,27 @@
         "csScore": 5.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 41.6
+      },
+      "dynamicExit": {
+        "fairPrice": 4184.59,
+        "premiumPct": -6.92,
+        "weeklyClose": 3895.0,
+        "weeklyHigh52w": 7400.0,
+        "trailStopPrice": 6660.0,
+        "drawdownFromHighPct": -47.36,
+        "wma60": 3651.52,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 6.67,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 13.01,
+        "cumReturn": 37.38,
+        "mdd": 42.4,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -1061,16 +1208,16 @@
       "ma": {
         "price": {
           "ma1": 3485.0,
-          "ma5": null,
-          "ma20": 3817.75,
-          "ma60": null,
+          "ma5": 3677.0,
+          "ma20": 3786.0,
+          "ma60": 4172.58,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 10121.0,
-          "ma5": 8129.2,
-          "ma20": 11952.8,
-          "ma60": null
+          "ma1": 8784.5,
+          "ma5": 7743.3,
+          "ma20": 11711.3,
+          "ma60": 9732.9
         }
       },
       "chips": {
@@ -1151,6 +1298,27 @@
         "csScore": 5.0,
         "financialHealthScore": 70.0,
         "threeFactorScore": 52.48
+      },
+      "dynamicExit": {
+        "fairPrice": 4057.0,
+        "premiumPct": -14.1,
+        "weeklyClose": 3485.0,
+        "weeklyHigh52w": 5285.0,
+        "trailStopPrice": 4756.5,
+        "drawdownFromHighPct": -34.06,
+        "wma60": 2884.29,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 20.83,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 41.74,
+        "cumReturn": 147.34,
+        "mdd": 38.42,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -1211,16 +1379,16 @@
       "ma": {
         "price": {
           "ma1": 955.0,
-          "ma5": null,
-          "ma20": 1094.0,
-          "ma60": null,
+          "ma5": 1039.0,
+          "ma20": 1079.75,
+          "ma60": 1438.92,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 17498.0,
-          "ma5": 15364.2,
-          "ma20": 18943.1,
-          "ma60": null
+          "ma1": 15898.3,
+          "ma5": 13560.4,
+          "ma20": 19063.7,
+          "ma60": 14884.7
         }
       },
       "chips": {
@@ -1303,6 +1471,27 @@
         "csScore": 5.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 34.42
+      },
+      "dynamicExit": {
+        "fairPrice": 723.22,
+        "premiumPct": 32.05,
+        "weeklyClose": 955.0,
+        "weeklyHigh52w": 2432.28,
+        "trailStopPrice": 2189.05,
+        "drawdownFromHighPct": -60.74,
+        "wma60": 1502.02,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -36.42,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 53.1,
+        "cumReturn": 202.15,
+        "mdd": 40.21,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -1363,16 +1552,16 @@
       "ma": {
         "price": {
           "ma1": 331.0,
-          "ma5": null,
-          "ma20": 355.98,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 354.6,
+          "ma20": 351.98,
+          "ma60": 471.77,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 22199.0,
-          "ma5": 32168.8,
-          "ma20": 43165.9,
-          "ma60": null
+          "ma1": 20924.3,
+          "ma5": 28711.4,
+          "ma20": 42386.0,
+          "ma60": 41218.8
         }
       },
       "chips": {
@@ -1455,6 +1644,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 39.02
+      },
+      "dynamicExit": {
+        "fairPrice": 256.68,
+        "premiumPct": 28.95,
+        "weeklyClose": 331.0,
+        "weeklyHigh52w": 1080.0,
+        "trailStopPrice": 972.0,
+        "drawdownFromHighPct": -69.35,
+        "wma60": 438.95,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -24.59,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 46.35,
+        "cumReturn": 168.76,
+        "mdd": 60.46,
+        "partialExits": 1,
+        "fullExits": 4
       }
     },
     {
@@ -1515,16 +1725,16 @@
       "ma": {
         "price": {
           "ma1": 127.0,
-          "ma5": null,
-          "ma20": 137.52,
-          "ma60": null,
+          "ma5": 130.1,
+          "ma20": 135.3,
+          "ma60": 180.29,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 21339.0,
-          "ma5": 13194.2,
-          "ma20": 16324.8,
-          "ma60": null
+          "ma1": 21211.6,
+          "ma5": 14205.6,
+          "ma20": 16474.1,
+          "ma60": 26781.9
         }
       },
       "chips": {
@@ -1605,6 +1815,27 @@
         "csScore": 6.0,
         "financialHealthScore": 80.0,
         "threeFactorScore": 40.53
+      },
+      "dynamicExit": {
+        "fairPrice": 139.14,
+        "premiumPct": -8.73,
+        "weeklyClose": 127.0,
+        "weeklyHigh52w": 301.74,
+        "trailStopPrice": 271.57,
+        "drawdownFromHighPct": -57.91,
+        "wma60": 133.14,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -4.61,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 33.55,
+        "cumReturn": 111.94,
+        "mdd": 49.07,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -1665,16 +1896,16 @@
       "ma": {
         "price": {
           "ma1": 206.0,
-          "ma5": null,
-          "ma20": 219.65,
-          "ma60": null,
+          "ma5": 213.1,
+          "ma20": 217.9,
+          "ma60": 236.75,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 33429.0,
-          "ma5": 26041.6,
-          "ma20": 44175.0,
-          "ma60": null
+          "ma1": 32616.6,
+          "ma5": 28038.3,
+          "ma20": 43793.0,
+          "ma60": 40040.4
         }
       },
       "chips": {
@@ -1757,6 +1988,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 42.29
+      },
+      "dynamicExit": {
+        "fairPrice": 171.31,
+        "premiumPct": 20.25,
+        "weeklyClose": 206.0,
+        "weeklyHigh52w": 280.64,
+        "trailStopPrice": 252.58,
+        "drawdownFromHighPct": -26.6,
+        "wma60": 232.02,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -11.22,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 11.64,
+        "cumReturn": 33.09,
+        "mdd": 23.48,
+        "partialExits": 4,
+        "fullExits": 5
       }
     },
     {
@@ -1817,16 +2069,16 @@
       "ma": {
         "price": {
           "ma1": 1540.0,
-          "ma5": null,
-          "ma20": 1618.75,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 1652.0,
+          "ma20": 1613.75,
+          "ma60": 1823.75,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 2012.0,
-          "ma5": 2702.3,
-          "ma20": 4502.4,
-          "ma60": null
+          "ma1": 1850.2,
+          "ma5": 2632.0,
+          "ma20": 4441.8,
+          "ma60": 3537.3
         }
       },
       "chips": {
@@ -1909,6 +2161,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 54.06
+      },
+      "dynamicExit": {
+        "fairPrice": 1291.68,
+        "premiumPct": 19.22,
+        "weeklyClose": 1540.0,
+        "weeklyHigh52w": 2630.79,
+        "trailStopPrice": 2367.71,
+        "drawdownFromHighPct": -41.46,
+        "wma60": 1785.95,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -13.77,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 29.93,
+        "cumReturn": 97.32,
+        "mdd": 40.29,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -1969,16 +2242,16 @@
       "ma": {
         "price": {
           "ma1": 2010.0,
-          "ma5": null,
-          "ma20": 2177.64,
-          "ma60": null,
+          "ma5": 2097.78,
+          "ma20": 2161.02,
+          "ma60": 2326.49,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 37535.0,
-          "ma5": 28644.3,
-          "ma20": 41033.9,
-          "ma60": null
+          "ma1": 32852.4,
+          "ma5": 29842.0,
+          "ma20": 41234.3,
+          "ma60": 31686.6
         }
       },
       "chips": {
@@ -2061,6 +2334,27 @@
         "csScore": 5.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 49.37
+      },
+      "dynamicExit": {
+        "fairPrice": 1668.36,
+        "premiumPct": 20.48,
+        "weeklyClose": 2010.0,
+        "weeklyHigh52w": 2541.58,
+        "trailStopPrice": 2287.42,
+        "drawdownFromHighPct": -20.92,
+        "wma60": 2031.0,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -1.03,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 40.84,
+        "cumReturn": 143.28,
+        "mdd": 21.31,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -2121,16 +2415,16 @@
       "ma": {
         "price": {
           "ma1": 189.5,
-          "ma5": null,
-          "ma20": 210.32,
-          "ma60": null,
+          "ma5": 200.3,
+          "ma20": 207.22,
+          "ma60": 248.74,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 8858.0,
-          "ma5": 5188.7,
-          "ma20": 6927.0,
-          "ma60": null
+          "ma1": 8701.6,
+          "ma5": 5858.3,
+          "ma20": 6798.6,
+          "ma60": 10741.5
         }
       },
       "chips": {
@@ -2205,6 +2499,27 @@
         "csScore": 5.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 39.05
+      },
+      "dynamicExit": {
+        "fairPrice": 261.15,
+        "premiumPct": -27.44,
+        "weeklyClose": 189.5,
+        "weeklyHigh52w": 371.68,
+        "trailStopPrice": 334.51,
+        "drawdownFromHighPct": -49.02,
+        "wma60": 235.81,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -19.64,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 14.42,
+        "cumReturn": 41.88,
+        "mdd": 36.64,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -2265,16 +2580,16 @@
       "ma": {
         "price": {
           "ma1": 1535.0,
-          "ma5": null,
-          "ma20": 1506.58,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 1569.0,
+          "ma20": 1507.33,
+          "ma60": 1698.94,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 5258.0,
-          "ma5": 6474.7,
-          "ma20": 6156.5,
-          "ma60": null
+          "ma1": 5124.2,
+          "ma5": 6507.1,
+          "ma20": 6172.3,
+          "ma60": 4815.5
         }
       },
       "chips": {
@@ -2357,6 +2672,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 69.01
+      },
+      "dynamicExit": {
+        "fairPrice": 1356.99,
+        "premiumPct": 13.12,
+        "weeklyClose": 1535.0,
+        "weeklyHigh52w": 2713.6,
+        "trailStopPrice": 2442.24,
+        "drawdownFromHighPct": -43.43,
+        "wma60": 1707.42,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -10.1,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 38.94,
+        "cumReturn": 134.86,
+        "mdd": 36.26,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -2417,16 +2753,16 @@
       "ma": {
         "price": {
           "ma1": 3590.0,
-          "ma5": null,
-          "ma20": 3765.0,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 3896.0,
+          "ma20": 3733.75,
+          "ma60": 4548.92,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 2845.0,
-          "ma5": 4485.7,
-          "ma20": 5168.3,
-          "ma60": null
+          "ma1": 2526.4,
+          "ma5": 3732.2,
+          "ma20": 5127.0,
+          "ma60": 3722.6
         }
       },
       "chips": {
@@ -2509,6 +2845,27 @@
         "csScore": 5.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 57.05
+      },
+      "dynamicExit": {
+        "fairPrice": 2636.7,
+        "premiumPct": 36.16,
+        "weeklyClose": 3590.0,
+        "weeklyHigh52w": 6136.98,
+        "trailStopPrice": 5523.28,
+        "drawdownFromHighPct": -41.5,
+        "wma60": 3613.86,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -0.66,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 109.13,
+        "cumReturn": 578.93,
+        "mdd": 43.41,
+        "partialExits": 1,
+        "fullExits": 4
       }
     },
     {
@@ -2569,16 +2926,16 @@
       "ma": {
         "price": {
           "ma1": 3980.0,
-          "ma5": null,
-          "ma20": 4274.5,
-          "ma60": null,
+          "ma5": 4221.0,
+          "ma20": 4240.0,
+          "ma60": 4773.83,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 521.0,
-          "ma5": 934.2,
-          "ma20": 1040.9,
-          "ma60": null
+          "ma1": 473.2,
+          "ma5": 810.6,
+          "ma20": 984.1,
+          "ma60": 977.4
         }
       },
       "chips": {
@@ -2661,6 +3018,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 54.9
+      },
+      "dynamicExit": {
+        "fairPrice": 2843.89,
+        "premiumPct": 39.95,
+        "weeklyClose": 3980.0,
+        "weeklyHigh52w": 7354.87,
+        "trailStopPrice": 6619.38,
+        "drawdownFromHighPct": -45.89,
+        "wma60": 4239.86,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -6.13,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 110.35,
+        "cumReturn": 589.3,
+        "mdd": 43.93,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -2721,16 +3099,16 @@
       "ma": {
         "price": {
           "ma1": 83.4,
-          "ma5": null,
-          "ma20": 90.79,
-          "ma60": null,
+          "ma5": 86.8,
+          "ma20": 89.89,
+          "ma60": 117.71,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 68106.0,
-          "ma5": 73490.7,
-          "ma20": 128419.8,
-          "ma60": null
+          "ma1": 67044.4,
+          "ma5": 68492.7,
+          "ma20": 126634.6,
+          "ma60": 143142.7
         }
       },
       "chips": {
@@ -2811,6 +3189,27 @@
         "csScore": 7.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 41.8
+      },
+      "dynamicExit": {
+        "fairPrice": 79.63,
+        "premiumPct": 4.73,
+        "weeklyClose": 83.4,
+        "weeklyHigh52w": 167.63,
+        "trailStopPrice": 150.87,
+        "drawdownFromHighPct": -50.25,
+        "wma60": 92.65,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -9.99,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 36.87,
+        "cumReturn": 125.87,
+        "mdd": 42.6,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -2871,16 +3270,16 @@
       "ma": {
         "price": {
           "ma1": 28.2,
-          "ma5": null,
-          "ma20": 31.07,
-          "ma60": null,
+          "ma5": 28.84,
+          "ma20": 30.67,
+          "ma60": 35.32,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 34917.0,
-          "ma5": 33899.4,
-          "ma20": 44617.4,
-          "ma60": null
+          "ma1": 34795.4,
+          "ma5": 31688.5,
+          "ma20": 44631.0,
+          "ma60": 44965.2
         }
       },
       "chips": {
@@ -2963,6 +3362,27 @@
         "csScore": 5.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 38.82
+      },
+      "dynamicExit": {
+        "fairPrice": 28.55,
+        "premiumPct": -1.23,
+        "weeklyClose": 28.2,
+        "weeklyHigh52w": 39.3,
+        "trailStopPrice": 35.37,
+        "drawdownFromHighPct": -28.24,
+        "wma60": 24.96,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 12.96,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 27.47,
+        "cumReturn": 87.8,
+        "mdd": 29.9,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -3023,16 +3443,16 @@
       "ma": {
         "price": {
           "ma1": 490.0,
-          "ma5": null,
-          "ma20": 535.5,
-          "ma60": null,
+          "ma5": 526.6,
+          "ma20": 530.1,
+          "ma60": 619.48,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 19311.0,
-          "ma5": 15478.7,
-          "ma20": 23400.7,
-          "ma60": null
+          "ma1": 18389.2,
+          "ma5": 14258.5,
+          "ma20": 23333.4,
+          "ma60": 19939.4
         }
       },
       "chips": {
@@ -3115,6 +3535,27 @@
         "csScore": 5.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 37.23
+      },
+      "dynamicExit": {
+        "fairPrice": 425.18,
+        "premiumPct": 15.25,
+        "weeklyClose": 490.0,
+        "weeklyHigh52w": 744.0,
+        "trailStopPrice": 669.6,
+        "drawdownFromHighPct": -34.14,
+        "wma60": 462.41,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 5.97,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 669.6，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 49.21,
+        "cumReturn": 182.61,
+        "mdd": 34.38,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -3175,16 +3616,16 @@
       "ma": {
         "price": {
           "ma1": 118.5,
-          "ma5": null,
-          "ma20": 138.28,
-          "ma60": null,
+          "ma5": 123.1,
+          "ma20": 136.12,
+          "ma60": 149.18,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 25325.0,
-          "ma5": 18220.9,
-          "ma20": 25734.4,
-          "ma60": null
+          "ma1": 24935.5,
+          "ma5": 18283.5,
+          "ma20": 25948.0,
+          "ma60": 20367.8
         }
       },
       "chips": {
@@ -3267,6 +3708,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 39.48
+      },
+      "dynamicExit": {
+        "fairPrice": 107.88,
+        "premiumPct": 9.84,
+        "weeklyClose": 118.5,
+        "weeklyHigh52w": 161.5,
+        "trailStopPrice": 145.35,
+        "drawdownFromHighPct": -26.63,
+        "wma60": 112.46,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 5.37,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 145.35，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 26.89,
+        "cumReturn": 85.59,
+        "mdd": 23.84,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -3327,16 +3789,16 @@
       "ma": {
         "price": {
           "ma1": 93.1,
-          "ma5": null,
-          "ma20": 101.92,
-          "ma60": null,
+          "ma5": 94.3,
+          "ma20": 100.85,
+          "ma60": 108.62,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 21995.0,
-          "ma5": 26543.6,
-          "ma20": 46602.4,
-          "ma60": null
+          "ma1": 21869.5,
+          "ma5": 21258.7,
+          "ma20": 46483.3,
+          "ma60": 30292.2
         }
       },
       "chips": {
@@ -3419,6 +3881,27 @@
         "csScore": 7.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 43.18
+      },
+      "dynamicExit": {
+        "fairPrice": 83.63,
+        "premiumPct": 11.32,
+        "weeklyClose": 93.1,
+        "weeklyHigh52w": 116.0,
+        "trailStopPrice": 104.4,
+        "drawdownFromHighPct": -19.74,
+        "wma60": 86.27,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 7.92,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 104.4，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 12.51,
+        "cumReturn": 35.81,
+        "mdd": 37.95,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -3479,16 +3962,16 @@
       "ma": {
         "price": {
           "ma1": 649.0,
-          "ma5": null,
-          "ma20": 599.6,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 651.0,
+          "ma20": 601.65,
+          "ma60": 652.6,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 2772.0,
-          "ma5": 3124.5,
-          "ma20": 2527.0,
-          "ma60": null
+          "ma1": 2696.8,
+          "ma5": 3307.6,
+          "ma20": 2578.4,
+          "ma60": 2467.1
         }
       },
       "chips": {
@@ -3571,6 +4054,27 @@
         "csScore": 5.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 63.51
+      },
+      "dynamicExit": {
+        "fairPrice": 792.53,
+        "premiumPct": -18.11,
+        "weeklyClose": 649.0,
+        "weeklyHigh52w": 727.0,
+        "trailStopPrice": 654.3,
+        "drawdownFromHighPct": -10.73,
+        "wma60": 458.11,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 41.67,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 16.32,
+        "cumReturn": 48.05,
+        "mdd": 28.5,
+        "partialExits": 0,
+        "fullExits": 6
       }
     },
     {
@@ -3631,16 +4135,16 @@
       "ma": {
         "price": {
           "ma1": 482.0,
-          "ma5": null,
-          "ma20": 487.68,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 499.3,
+          "ma20": 485.12,
+          "ma60": 516.84,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 5566.0,
-          "ma5": 5800.4,
-          "ma20": 5602.3,
-          "ma60": null
+          "ma1": 5026.1,
+          "ma5": 6322.4,
+          "ma20": 5389.0,
+          "ma60": 4012.8
         }
       },
       "chips": {
@@ -3715,6 +4219,27 @@
         "csScore": 5.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 64.2
+      },
+      "dynamicExit": {
+        "fairPrice": 446.2,
+        "premiumPct": 8.02,
+        "weeklyClose": 482.0,
+        "weeklyHigh52w": 584.0,
+        "trailStopPrice": 525.6,
+        "drawdownFromHighPct": -17.47,
+        "wma60": 418.52,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 15.17,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 525.6，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 22.53,
+        "cumReturn": 69.47,
+        "mdd": 28.2,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -3775,16 +4300,16 @@
       "ma": {
         "price": {
           "ma1": 57.0,
-          "ma5": null,
-          "ma20": 68.03,
-          "ma60": null,
+          "ma5": 60.18,
+          "ma20": 66.95,
+          "ma60": 70.33,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 94779.0,
-          "ma5": 39384.1,
-          "ma20": 63005.5,
-          "ma60": null
+          "ma1": 93507.6,
+          "ma5": 49136.8,
+          "ma20": 64535.8,
+          "ma60": 46928.3
         }
       },
       "chips": {
@@ -3867,6 +4392,27 @@
         "csScore": 7.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 38.23
+      },
+      "dynamicExit": {
+        "fairPrice": 49.59,
+        "premiumPct": 14.94,
+        "weeklyClose": 57.0,
+        "weeklyHigh52w": 78.7,
+        "trailStopPrice": 70.83,
+        "drawdownFromHighPct": -27.57,
+        "wma60": 57.37,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -0.64,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 25.66,
+        "cumReturn": 80.95,
+        "mdd": 21.83,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -3927,16 +4473,16 @@
       "ma": {
         "price": {
           "ma1": 155.5,
-          "ma5": null,
-          "ma20": 161.52,
-          "ma60": null,
+          "ma5": 159.5,
+          "ma20": 160.8,
+          "ma60": 180.08,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 592.0,
-          "ma5": 450.8,
-          "ma20": 1007.7,
-          "ma60": null
+          "ma1": 574.5,
+          "ma5": 436.9,
+          "ma20": 988.4,
+          "ma60": 979.4
         }
       },
       "chips": {
@@ -4019,6 +4565,27 @@
         "csScore": 4.0,
         "financialHealthScore": 70.0,
         "threeFactorScore": 48.7
+      },
+      "dynamicExit": {
+        "fairPrice": 157.64,
+        "premiumPct": -1.36,
+        "weeklyClose": 155.5,
+        "weeklyHigh52w": 235.79,
+        "trailStopPrice": 212.21,
+        "drawdownFromHighPct": -34.05,
+        "wma60": 191.03,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -18.6,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -11.42,
+        "cumReturn": -27.01,
+        "mdd": 30.69,
+        "partialExits": 3,
+        "fullExits": 5
       }
     },
     {
@@ -4079,16 +4646,16 @@
       "ma": {
         "price": {
           "ma1": 39.1,
-          "ma5": null,
-          "ma20": 40.85,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 38.93,
+          "ma20": 40.39,
+          "ma60": 44.91,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 25630.0,
-          "ma5": 28921.3,
-          "ma20": 44897.5,
-          "ma60": null
+          "ma1": 25445.9,
+          "ma5": 25074.0,
+          "ma20": 44540.4,
+          "ma60": 35060.4
         }
       },
       "chips": {
@@ -4171,6 +4738,27 @@
         "csScore": 4.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 36.51
+      },
+      "dynamicExit": {
+        "fairPrice": 38.3,
+        "premiumPct": 2.09,
+        "weeklyClose": 39.1,
+        "weeklyHigh52w": 49.75,
+        "trailStopPrice": 44.77,
+        "drawdownFromHighPct": -21.41,
+        "wma60": 35.5,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 10.14,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 44.77，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 16.43,
+        "cumReturn": 48.44,
+        "mdd": 21.16,
+        "partialExits": 1,
+        "fullExits": 4
       }
     },
     {
@@ -4231,16 +4819,16 @@
       "ma": {
         "price": {
           "ma1": 59.4,
-          "ma5": null,
-          "ma20": 63.96,
-          "ma60": null,
+          "ma5": 61.2,
+          "ma20": 63.3,
+          "ma60": 67.98,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 16600.0,
-          "ma5": 17777.5,
-          "ma20": 31723.7,
-          "ma60": null
+          "ma1": 16287.1,
+          "ma5": 16129.8,
+          "ma20": 31005.1,
+          "ma60": 26356.6
         }
       },
       "chips": {
@@ -4323,6 +4911,27 @@
         "csScore": 6.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 45.09
+      },
+      "dynamicExit": {
+        "fairPrice": 51.41,
+        "premiumPct": 15.54,
+        "weeklyClose": 59.4,
+        "weeklyHigh52w": 72.9,
+        "trailStopPrice": 65.61,
+        "drawdownFromHighPct": -18.52,
+        "wma60": 52.33,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 13.51,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 65.61，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 29.92,
+        "cumReturn": 97.31,
+        "mdd": 20.32,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -4383,16 +4992,16 @@
       "ma": {
         "price": {
           "ma1": 313.0,
-          "ma5": null,
-          "ma20": 345.4,
-          "ma60": null,
+          "ma5": 337.1,
+          "ma20": 341.2,
+          "ma60": 483.07,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 806.0,
-          "ma5": 904.7,
-          "ma20": 1292.3,
-          "ma60": null
+          "ma1": 766.1,
+          "ma5": 845.1,
+          "ma20": 1256.6,
+          "ma60": 1350.2
         }
       },
       "chips": {
@@ -4469,6 +5078,27 @@
         "csScore": 6.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 47.32
+      },
+      "dynamicExit": {
+        "fairPrice": 452.5,
+        "premiumPct": -30.83,
+        "weeklyClose": 313.0,
+        "weeklyHigh52w": 674.0,
+        "trailStopPrice": 606.6,
+        "drawdownFromHighPct": -53.56,
+        "wma60": 391.79,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -20.11,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 28.49,
+        "cumReturn": 91.71,
+        "mdd": 45.09,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -4529,16 +5159,16 @@
       "ma": {
         "price": {
           "ma1": 604.0,
-          "ma5": null,
-          "ma20": 678.05,
-          "ma60": null,
+          "ma5": 666.4,
+          "ma20": 669.0,
+          "ma60": 925.45,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 11745.0,
-          "ma5": 28692.3,
-          "ma20": 29920.5,
-          "ma60": null
+          "ma1": 10714.4,
+          "ma5": 23337.4,
+          "ma20": 29044.2,
+          "ma60": 22238.0
         }
       },
       "chips": {
@@ -4621,6 +5251,27 @@
         "csScore": 4.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 24.17
+      },
+      "dynamicExit": {
+        "fairPrice": 470.3,
+        "premiumPct": 28.43,
+        "weeklyClose": 604.0,
+        "weeklyHigh52w": 1305.0,
+        "trailStopPrice": 1174.5,
+        "drawdownFromHighPct": -53.72,
+        "wma60": 664.02,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -9.04,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 59.46,
+        "cumReturn": 235.81,
+        "mdd": 47.54,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -4681,16 +5332,16 @@
       "ma": {
         "price": {
           "ma1": 648.0,
-          "ma5": null,
-          "ma20": 871.45,
-          "ma60": null,
+          "ma5": 736.0,
+          "ma20": 852.35,
+          "ma60": 1012.05,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 6322.0,
-          "ma5": 13075.6,
-          "ma20": 12033.5,
-          "ma60": null
+          "ma1": 5760.6,
+          "ma5": 11341.5,
+          "ma20": 11677.5,
+          "ma60": 10885.9
         }
       },
       "chips": {
@@ -4773,6 +5424,27 @@
         "csScore": 5.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 34.51
+      },
+      "dynamicExit": {
+        "fairPrice": 421.72,
+        "premiumPct": 53.66,
+        "weeklyClose": 648.0,
+        "weeklyHigh52w": 1380.23,
+        "trailStopPrice": 1242.21,
+        "drawdownFromHighPct": -53.05,
+        "wma60": 926.16,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -30.03,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 44.01,
+        "cumReturn": 157.77,
+        "mdd": 38.49,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -4833,16 +5505,16 @@
       "ma": {
         "price": {
           "ma1": 168.5,
-          "ma5": null,
-          "ma20": 182.68,
-          "ma60": null,
+          "ma5": 176.8,
+          "ma20": 179.55,
+          "ma60": 219.54,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 3520.0,
-          "ma5": 6429.6,
-          "ma20": 7125.6,
-          "ma60": null
+          "ma1": 3458.3,
+          "ma5": 5951.0,
+          "ma20": 6602.2,
+          "ma60": 12276.3
         }
       },
       "chips": {
@@ -4917,6 +5589,27 @@
         "csScore": 5.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 37.55
+      },
+      "dynamicExit": {
+        "fairPrice": 202.61,
+        "premiumPct": -16.84,
+        "weeklyClose": 168.5,
+        "weeklyHigh52w": 298.5,
+        "trailStopPrice": 268.65,
+        "drawdownFromHighPct": -43.55,
+        "wma60": 155.07,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 8.66,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 3.01,
+        "cumReturn": 8.0,
+        "mdd": 48.67,
+        "partialExits": 1,
+        "fullExits": 9
       }
     },
     {
@@ -4977,16 +5670,16 @@
       "ma": {
         "price": {
           "ma1": 36.15,
-          "ma5": null,
-          "ma20": 38.28,
-          "ma60": null,
+          "ma5": 36.99,
+          "ma20": 37.9,
+          "ma60": 42.38,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 22761.0,
-          "ma5": 47255.0,
-          "ma20": 73202.0,
-          "ma60": null
+          "ma1": 22571.5,
+          "ma5": 33554.2,
+          "ma20": 73276.1,
+          "ma60": 41351.2
         }
       },
       "chips": {
@@ -5069,6 +5762,27 @@
         "csScore": 5.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 39.46
+      },
+      "dynamicExit": {
+        "fairPrice": 30.38,
+        "premiumPct": 18.99,
+        "weeklyClose": 36.15,
+        "weeklyHigh52w": 46.5,
+        "trailStopPrice": 41.85,
+        "drawdownFromHighPct": -22.26,
+        "wma60": 33.8,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 6.95,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 41.85，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 25.83,
+        "cumReturn": 81.59,
+        "mdd": 21.05,
+        "partialExits": 1,
+        "fullExits": 4
       }
     },
     {
@@ -5129,16 +5843,16 @@
       "ma": {
         "price": {
           "ma1": 30.85,
-          "ma5": null,
-          "ma20": 34.83,
-          "ma60": null,
+          "ma5": 31.71,
+          "ma20": 34.34,
+          "ma60": 39.32,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 77591.0,
-          "ma5": 42257.6,
-          "ma20": 76542.9,
-          "ma60": null
+          "ma1": 77326.1,
+          "ma5": 49613.1,
+          "ma20": 77535.5,
+          "ma60": 61625.5
         }
       },
       "chips": {
@@ -5221,6 +5935,27 @@
         "csScore": 3.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 38.61
+      },
+      "dynamicExit": {
+        "fairPrice": 27.93,
+        "premiumPct": 10.45,
+        "weeklyClose": 30.85,
+        "weeklyHigh52w": 44.4,
+        "trailStopPrice": 39.96,
+        "drawdownFromHighPct": -30.52,
+        "wma60": 28.5,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 8.25,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 39.96，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 26.38,
+        "cumReturn": 83.65,
+        "mdd": 26.24,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -5281,16 +6016,16 @@
       "ma": {
         "price": {
           "ma1": 816.0,
-          "ma5": null,
-          "ma20": 897.05,
-          "ma60": null,
+          "ma5": 866.0,
+          "ma20": 880.85,
+          "ma60": 1230.87,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 1124.0,
-          "ma5": 4526.3,
-          "ma20": 4809.7,
-          "ma60": null
+          "ma1": 1028.9,
+          "ma5": 3854.3,
+          "ma20": 4480.7,
+          "ma60": 4325.4
         }
       },
       "chips": {
@@ -5365,6 +6100,27 @@
         "csScore": 5.0,
         "financialHealthScore": 15.0,
         "threeFactorScore": 38.62
+      },
+      "dynamicExit": {
+        "fairPrice": 1242.53,
+        "premiumPct": -34.33,
+        "weeklyClose": 816.0,
+        "weeklyHigh52w": 1710.0,
+        "trailStopPrice": 1539.0,
+        "drawdownFromHighPct": -52.28,
+        "wma60": 1059.06,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -22.95,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -4.21,
+        "cumReturn": -10.58,
+        "mdd": 47.28,
+        "partialExits": 1,
+        "fullExits": 10
       }
     },
     {
@@ -5425,16 +6181,16 @@
       "ma": {
         "price": {
           "ma1": 77.5,
-          "ma5": null,
-          "ma20": 85.92,
-          "ma60": null,
+          "ma5": 82.6,
+          "ma20": 85.17,
+          "ma60": 94.1,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 25360.0,
-          "ma5": 12312.7,
-          "ma20": 18576.4,
-          "ma60": null
+          "ma1": 25227.3,
+          "ma5": 15314.5,
+          "ma20": 19174.5,
+          "ma60": 28691.5
         }
       },
       "chips": {
@@ -5517,6 +6273,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 36.38
+      },
+      "dynamicExit": {
+        "fairPrice": 64.02,
+        "premiumPct": 21.06,
+        "weeklyClose": 77.5,
+        "weeklyHigh52w": 122.5,
+        "trailStopPrice": 110.25,
+        "drawdownFromHighPct": -36.73,
+        "wma60": 64.12,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 20.86,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 110.25，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 22.75,
+        "cumReturn": 70.26,
+        "mdd": 30.8,
+        "partialExits": 1,
+        "fullExits": 1
       }
     },
     {
@@ -5577,16 +6354,16 @@
       "ma": {
         "price": {
           "ma1": 750.0,
-          "ma5": null,
-          "ma20": 799.25,
-          "ma60": null,
+          "ma5": 760.2,
+          "ma20": 792.65,
+          "ma60": 893.82,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 4213.0,
-          "ma5": 2536.7,
-          "ma20": 3680.6,
-          "ma60": null
+          "ma1": 4142.6,
+          "ma5": 2853.2,
+          "ma20": 3688.6,
+          "ma60": 2866.9
         }
       },
       "chips": {
@@ -5667,6 +6444,27 @@
         "csScore": 7.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 44.98
+      },
+      "dynamicExit": {
+        "fairPrice": 743.95,
+        "premiumPct": 0.81,
+        "weeklyClose": 750.0,
+        "weeklyHigh52w": 1025.0,
+        "trailStopPrice": 922.5,
+        "drawdownFromHighPct": -26.83,
+        "wma60": 693.7,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 8.12,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 922.5，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 13.3,
+        "cumReturn": 38.28,
+        "mdd": 32.35,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -5727,16 +6525,16 @@
       "ma": {
         "price": {
           "ma1": 196.5,
-          "ma5": null,
-          "ma20": 205.95,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 206.3,
+          "ma20": 204.2,
+          "ma60": 243.38,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 10776.0,
-          "ma5": 12503.6,
-          "ma20": 17200.9,
-          "ma60": null
+          "ma1": 10604.2,
+          "ma5": 10407.4,
+          "ma20": 17034.8,
+          "ma60": 15737.2
         }
       },
       "chips": {
@@ -5819,6 +6617,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 44.66
+      },
+      "dynamicExit": {
+        "fairPrice": 170.74,
+        "premiumPct": 15.09,
+        "weeklyClose": 196.5,
+        "weeklyHigh52w": 317.5,
+        "trailStopPrice": 285.75,
+        "drawdownFromHighPct": -38.11,
+        "wma60": 200.18,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -1.84,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 12.14,
+        "cumReturn": 34.63,
+        "mdd": 36.69,
+        "partialExits": 1,
+        "fullExits": 9
       }
     },
     {
@@ -5879,16 +6698,16 @@
       "ma": {
         "price": {
           "ma1": 56.4,
-          "ma5": null,
-          "ma20": 60.28,
-          "ma60": null,
+          "ma5": 58.8,
+          "ma20": 59.8,
+          "ma60": 69.77,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 278.0,
-          "ma5": 168.8,
-          "ma20": 375.2,
-          "ma60": null
+          "ma1": 270.0,
+          "ma5": 182.2,
+          "ma20": 371.5,
+          "ma60": 690.1
         }
       },
       "chips": {
@@ -5963,6 +6782,27 @@
         "csScore": 5.0,
         "financialHealthScore": 80.0,
         "threeFactorScore": 51.95
+      },
+      "dynamicExit": {
+        "fairPrice": 92.19,
+        "premiumPct": -38.82,
+        "weeklyClose": 56.4,
+        "weeklyHigh52w": 120.24,
+        "trailStopPrice": 108.22,
+        "drawdownFromHighPct": -53.09,
+        "wma60": 75.22,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -25.02,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 4.13,
+        "cumReturn": 11.08,
+        "mdd": 33.93,
+        "partialExits": 1,
+        "fullExits": 7
       }
     },
     {
@@ -6023,16 +6863,16 @@
       "ma": {
         "price": {
           "ma1": 10725.0,
-          "ma5": null,
-          "ma20": 10314.25,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 11249.0,
+          "ma20": 10250.5,
+          "ma60": 14485.67,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 354.0,
-          "ma5": 496.7,
-          "ma20": 472.3,
-          "ma60": null
+          "ma1": 293.3,
+          "ma5": 349.3,
+          "ma20": 468.7,
+          "ma60": 376.3
         }
       },
       "chips": {
@@ -6115,6 +6955,27 @@
         "csScore": 5.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 63.16
+      },
+      "dynamicExit": {
+        "fairPrice": 7896.01,
+        "premiumPct": 35.83,
+        "weeklyClose": 10725.0,
+        "weeklyHigh52w": 19835.0,
+        "trailStopPrice": 17851.5,
+        "drawdownFromHighPct": -45.93,
+        "wma60": 11931.34,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -10.11,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 52.4,
+        "cumReturn": 198.57,
+        "mdd": 35.6,
+        "partialExits": 1,
+        "fullExits": 7
       }
     },
     {
@@ -6175,16 +7036,16 @@
       "ma": {
         "price": {
           "ma1": 88.1,
-          "ma5": null,
-          "ma20": 90.51,
-          "ma60": null,
+          "ma5": 89.34,
+          "ma20": 90.24,
+          "ma60": 98.62,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 182.0,
-          "ma5": 99.4,
-          "ma20": 153.5,
-          "ma60": null
+          "ma1": 175.2,
+          "ma5": 112.1,
+          "ma20": 155.8,
+          "ma60": 162.2
         }
       },
       "chips": {
@@ -6261,6 +7122,27 @@
         "csScore": 7.0,
         "financialHealthScore": 80.0,
         "threeFactorScore": 74.85
+      },
+      "dynamicExit": {
+        "fairPrice": 91.67,
+        "premiumPct": -3.89,
+        "weeklyClose": 88.1,
+        "weeklyHigh52w": 114.5,
+        "trailStopPrice": 103.05,
+        "drawdownFromHighPct": -23.06,
+        "wma60": 82.58,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 6.69,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -0.82,
+        "cumReturn": -2.13,
+        "mdd": 26.32,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -6321,16 +7203,16 @@
       "ma": {
         "price": {
           "ma1": 41.7,
-          "ma5": null,
-          "ma20": 44.44,
-          "ma60": null,
+          "ma5": 43.01,
+          "ma20": 44.03,
+          "ma60": 55.04,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 2982.0,
-          "ma5": 2107.3,
-          "ma20": 3202.1,
-          "ma60": null
+          "ma1": 2958.3,
+          "ma5": 2360.3,
+          "ma20": 3078.8,
+          "ma60": 3125.7
         }
       },
       "chips": {
@@ -6405,6 +7287,27 @@
         "csScore": 8.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 49.9
+      },
+      "dynamicExit": {
+        "fairPrice": 60.2,
+        "premiumPct": -30.73,
+        "weeklyClose": 41.7,
+        "weeklyHigh52w": 76.71,
+        "trailStopPrice": 69.04,
+        "drawdownFromHighPct": -45.64,
+        "wma60": 66.91,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -37.68,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -13.18,
+        "cumReturn": -30.71,
+        "mdd": 39.28,
+        "partialExits": 1,
+        "fullExits": 10
       }
     },
     {
@@ -6465,16 +7368,16 @@
       "ma": {
         "price": {
           "ma1": 137.0,
-          "ma5": null,
-          "ma20": 142.93,
-          "ma60": null,
+          "ma5": 141.6,
+          "ma20": 141.65,
+          "ma60": 171.92,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 3712.0,
-          "ma5": 3216.8,
-          "ma20": 6356.9,
-          "ma60": null
+          "ma1": 3644.6,
+          "ma5": 3191.9,
+          "ma20": 6294.0,
+          "ma60": 12431.6
         }
       },
       "chips": {
@@ -6557,6 +7460,27 @@
         "csScore": 5.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 43.48
+      },
+      "dynamicExit": {
+        "fairPrice": 164.09,
+        "premiumPct": -16.51,
+        "weeklyClose": 137.0,
+        "weeklyHigh52w": 232.98,
+        "trailStopPrice": 209.68,
+        "drawdownFromHighPct": -41.2,
+        "wma60": 145.55,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -5.87,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -7.36,
+        "cumReturn": -18.0,
+        "mdd": 40.5,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -6617,16 +7541,16 @@
       "ma": {
         "price": {
           "ma1": 509.0,
-          "ma5": null,
-          "ma20": 500.08,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 547.8,
+          "ma20": 497.12,
+          "ma60": 512.06,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 13002.0,
-          "ma5": 36883.3,
-          "ma20": 33424.6,
-          "ma60": null
+          "ma1": 12591.7,
+          "ma5": 32389.3,
+          "ma20": 32640.8,
+          "ma60": 28178.9
         }
       },
       "chips": {
@@ -6709,6 +7633,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 468.84,
+        "premiumPct": 8.57,
+        "weeklyClose": 509.0,
+        "weeklyHigh52w": 591.0,
+        "trailStopPrice": 531.9,
+        "drawdownFromHighPct": -13.87,
+        "wma60": 365.66,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 39.2,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 531.9，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 70.11,
+        "cumReturn": 297.23,
+        "mdd": 37.35,
+        "partialExits": 1,
+        "fullExits": 1
       }
     },
     {
@@ -6769,16 +7714,16 @@
       "ma": {
         "price": {
           "ma1": 40.55,
-          "ma5": null,
-          "ma20": 44.92,
-          "ma60": null,
+          "ma5": 41.43,
+          "ma20": 44.35,
+          "ma60": 46.9,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 13073.0,
-          "ma5": 15633.3,
-          "ma20": 22536.3,
-          "ma60": null
+          "ma1": 12960.3,
+          "ma5": 15260.0,
+          "ma20": 22439.1,
+          "ma60": 17252.9
         }
       },
       "chips": {
@@ -6861,6 +7806,27 @@
         "csScore": 3.0,
         "financialHealthScore": 35.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 37.36,
+        "premiumPct": 8.54,
+        "weeklyClose": 40.55,
+        "weeklyHigh52w": 51.9,
+        "trailStopPrice": 46.71,
+        "drawdownFromHighPct": -21.87,
+        "wma60": 36.41,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 11.39,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 46.71，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 25.95,
+        "cumReturn": 82.03,
+        "mdd": 21.1,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -6921,16 +7887,16 @@
       "ma": {
         "price": {
           "ma1": 35.7,
-          "ma5": null,
-          "ma20": 38.23,
-          "ma60": null,
+          "ma5": 35.91,
+          "ma20": 37.84,
+          "ma60": 39.89,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 19553.0,
-          "ma5": 53078.0,
-          "ma20": 67321.1,
-          "ma60": null
+          "ma1": 19496.8,
+          "ma5": 41106.1,
+          "ma20": 67273.0,
+          "ma60": 37710.0
         }
       },
       "chips": {
@@ -7013,6 +7979,27 @@
         "csScore": 3.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 37.48
+      },
+      "dynamicExit": {
+        "fairPrice": 33.45,
+        "premiumPct": 6.73,
+        "weeklyClose": 35.7,
+        "weeklyHigh52w": 44.6,
+        "trailStopPrice": 40.14,
+        "drawdownFromHighPct": -19.96,
+        "wma60": 31.7,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 12.61,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 40.14，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 9.73,
+        "cumReturn": 27.25,
+        "mdd": 18.89,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -7073,16 +8060,16 @@
       "ma": {
         "price": {
           "ma1": 67.9,
-          "ma5": null,
-          "ma20": 66.3,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 68.38,
+          "ma20": 66.25,
+          "ma60": 75.23,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 233.0,
-          "ma5": 295.0,
-          "ma20": 393.1,
-          "ma60": null
+          "ma1": 231.0,
+          "ma5": 298.2,
+          "ma20": 391.5,
+          "ma60": 716.6
         }
       },
       "chips": {
@@ -7157,6 +8144,27 @@
         "csScore": 7.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 63.58
+      },
+      "dynamicExit": {
+        "fairPrice": 75.92,
+        "premiumPct": -10.56,
+        "weeklyClose": 67.9,
+        "weeklyHigh52w": 97.18,
+        "trailStopPrice": 87.46,
+        "drawdownFromHighPct": -30.13,
+        "wma60": 66.6,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 1.95,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -1.81,
+        "cumReturn": -4.63,
+        "mdd": 29.85,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -7217,16 +8225,16 @@
       "ma": {
         "price": {
           "ma1": 15.85,
-          "ma5": null,
-          "ma20": 16.59,
-          "ma60": null,
+          "ma5": 16.11,
+          "ma20": 16.49,
+          "ma60": 17.36,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 28732.0,
-          "ma5": 12213.2,
-          "ma20": 22771.5,
-          "ma60": null
+          "ma1": 28394.0,
+          "ma5": 15618.4,
+          "ma20": 23516.3,
+          "ma60": 24400.0
         }
       },
       "chips": {
@@ -7309,6 +8317,27 @@
         "csScore": 4.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 55.03
+      },
+      "dynamicExit": {
+        "fairPrice": 14.16,
+        "premiumPct": 11.94,
+        "weeklyClose": 15.85,
+        "weeklyHigh52w": 18.35,
+        "trailStopPrice": 16.52,
+        "drawdownFromHighPct": -13.62,
+        "wma60": 15.59,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 1.68,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 16.52，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 5.88,
+        "cumReturn": 16.0,
+        "mdd": 13.22,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -7369,16 +8398,16 @@
       "ma": {
         "price": {
           "ma1": 21.45,
-          "ma5": null,
-          "ma20": 21.57,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 21.63,
+          "ma20": 21.55,
+          "ma60": 22.73,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 403.0,
-          "ma5": 181.7,
-          "ma20": 387.2,
-          "ma60": null
+          "ma1": 401.0,
+          "ma5": 236.5,
+          "ma20": 382.0,
+          "ma60": 1224.8
         }
       },
       "chips": {
@@ -7453,6 +8482,27 @@
         "csScore": 7.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 71.98
+      },
+      "dynamicExit": {
+        "fairPrice": 23.74,
+        "premiumPct": -9.65,
+        "weeklyClose": 21.45,
+        "weeklyHigh52w": 26.9,
+        "trailStopPrice": 24.21,
+        "drawdownFromHighPct": -20.26,
+        "wma60": 22.07,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -2.81,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -7.71,
+        "cumReturn": -18.81,
+        "mdd": 21.51,
+        "partialExits": 1,
+        "fullExits": 7
       }
     },
     {
@@ -7513,16 +8563,16 @@
       "ma": {
         "price": {
           "ma1": 123.5,
-          "ma5": null,
-          "ma20": 119.02,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 125.3,
+          "ma20": 119.1,
+          "ma60": 127.12,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 83.0,
-          "ma5": 128.7,
-          "ma20": 121.3,
-          "ma60": null
+          "ma1": 82.0,
+          "ma5": 107.3,
+          "ma20": 122.8,
+          "ma60": 189.7
         }
       },
       "chips": {
@@ -7597,6 +8647,27 @@
         "csScore": 6.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 68.41
+      },
+      "dynamicExit": {
+        "fairPrice": 127.51,
+        "premiumPct": -3.14,
+        "weeklyClose": 123.5,
+        "weeklyHigh52w": 151.0,
+        "trailStopPrice": 135.9,
+        "drawdownFromHighPct": -18.21,
+        "wma60": 114.71,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 7.66,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 12.86,
+        "cumReturn": 36.9,
+        "mdd": 24.01,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -7657,16 +8728,16 @@
       "ma": {
         "price": {
           "ma1": 297.0,
-          "ma5": null,
-          "ma20": 314.55,
-          "ma60": null,
+          "ma5": 309.4,
+          "ma20": 312.57,
+          "ma60": 354.69,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 847.0,
-          "ma5": 560.9,
-          "ma20": 761.1,
-          "ma60": null
+          "ma1": 824.2,
+          "ma5": 647.5,
+          "ma20": 770.6,
+          "ma60": 844.6
         }
       },
       "chips": {
@@ -7743,6 +8814,27 @@
         "csScore": 6.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 59.16
+      },
+      "dynamicExit": {
+        "fairPrice": 376.68,
+        "premiumPct": -21.15,
+        "weeklyClose": 297.0,
+        "weeklyHigh52w": 500.0,
+        "trailStopPrice": 450.0,
+        "drawdownFromHighPct": -40.6,
+        "wma60": 327.89,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -9.42,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -7.19,
+        "cumReturn": -17.62,
+        "mdd": 34.25,
+        "partialExits": 1,
+        "fullExits": 10
       }
     },
     {
@@ -7803,16 +8895,16 @@
       "ma": {
         "price": {
           "ma1": 80.1,
-          "ma5": null,
-          "ma20": 83.76,
-          "ma60": null,
+          "ma5": 82.32,
+          "ma20": 83.31,
+          "ma60": 91.85,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 8019.0,
-          "ma5": 4455.5,
-          "ma20": 9220.0,
-          "ma60": null
+          "ma1": 7980.0,
+          "ma5": 5297.9,
+          "ma20": 8700.9,
+          "ma60": 11887.6
         }
       },
       "chips": {
@@ -7895,6 +8987,27 @@
         "csScore": 5.0,
         "financialHealthScore": 30.0,
         "threeFactorScore": 55.43
+      },
+      "dynamicExit": {
+        "fairPrice": 89.64,
+        "premiumPct": -10.64,
+        "weeklyClose": 80.1,
+        "weeklyHigh52w": 103.5,
+        "trailStopPrice": 93.15,
+        "drawdownFromHighPct": -22.61,
+        "wma60": 79.77,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 0.42,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 5.16,
+        "cumReturn": 13.96,
+        "mdd": 20.97,
+        "partialExits": 2,
+        "fullExits": 4
       }
     },
     {
@@ -7955,16 +9068,16 @@
       "ma": {
         "price": {
           "ma1": 70.4,
-          "ma5": null,
-          "ma20": 72.51,
-          "ma60": null,
+          "ma5": 70.96,
+          "ma20": 72.23,
+          "ma60": 86.5,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 5004.0,
-          "ma5": 2796.5,
-          "ma20": 5028.6,
-          "ma60": null
+          "ma1": 4983.1,
+          "ma5": 3201.7,
+          "ma20": 5064.4,
+          "ma60": 4197.6
         }
       },
       "chips": {
@@ -8041,6 +9154,27 @@
         "csScore": 8.0,
         "financialHealthScore": 80.0,
         "threeFactorScore": 69.08
+      },
+      "dynamicExit": {
+        "fairPrice": 78.73,
+        "premiumPct": -10.58,
+        "weeklyClose": 70.4,
+        "weeklyHigh52w": 103.0,
+        "trailStopPrice": 92.7,
+        "drawdownFromHighPct": -31.65,
+        "wma60": 76.02,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -7.4,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -3.83,
+        "cumReturn": -9.65,
+        "mdd": 28.91,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -8101,16 +9235,16 @@
       "ma": {
         "price": {
           "ma1": 505.0,
-          "ma5": null,
-          "ma20": 538.95,
-          "ma60": null,
+          "ma5": 531.6,
+          "ma20": 532.7,
+          "ma60": 763.57,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 4894.0,
-          "ma5": 6014.3,
-          "ma20": 7749.5,
-          "ma60": null
+          "ma1": 4711.5,
+          "ma5": 5549.0,
+          "ma20": 7559.5,
+          "ma60": 11046.5
         }
       },
       "chips": {
@@ -8193,6 +9327,27 @@
         "csScore": 4.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 33.08
+      },
+      "dynamicExit": {
+        "fairPrice": 592.69,
+        "premiumPct": -14.8,
+        "weeklyClose": 505.0,
+        "weeklyHigh52w": 1344.8,
+        "trailStopPrice": 1210.32,
+        "drawdownFromHighPct": -62.45,
+        "wma60": 679.93,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -25.73,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 1.1,
+        "cumReturn": 2.87,
+        "mdd": 52.69,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -8253,16 +9408,16 @@
       "ma": {
         "price": {
           "ma1": 27.8,
-          "ma5": null,
-          "ma20": 29.66,
-          "ma60": null,
+          "ma5": 28.68,
+          "ma20": 29.38,
+          "ma60": 34.31,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 19174.0,
-          "ma5": 10177.9,
-          "ma20": 18367.8,
-          "ma60": null
+          "ma1": 19096.5,
+          "ma5": 11357.0,
+          "ma20": 18550.9,
+          "ma60": 22264.7
         }
       },
       "chips": {
@@ -8346,6 +9501,27 @@
         "csScore": 2.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 43.73
+      },
+      "dynamicExit": {
+        "fairPrice": 25.63,
+        "premiumPct": 8.47,
+        "weeklyClose": 27.8,
+        "weeklyHigh52w": 42.88,
+        "trailStopPrice": 38.59,
+        "drawdownFromHighPct": -35.17,
+        "wma60": 33.86,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -17.9,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 6.71,
+        "cumReturn": 18.38,
+        "mdd": 25.2,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -8406,16 +9582,16 @@
       "ma": {
         "price": {
           "ma1": 168.5,
-          "ma5": null,
-          "ma20": 164.3,
-          "ma60": null,
+          "ma5": 167.0,
+          "ma20": 164.47,
+          "ma60": 156.34,
           "trend": "up"
         },
         "volumeLots": {
-          "ma1": 8832.0,
-          "ma5": 14625.4,
-          "ma20": 29626.8,
-          "ma60": null
+          "ma1": 8742.2,
+          "ma5": 12293.1,
+          "ma20": 29622.2,
+          "ma60": 18077.8
         }
       },
       "chips": {
@@ -8498,6 +9674,27 @@
         "csScore": 5.0,
         "financialHealthScore": 70.0,
         "threeFactorScore": 55.56
+      },
+      "dynamicExit": {
+        "fairPrice": 163.69,
+        "premiumPct": 2.94,
+        "weeklyClose": 168.5,
+        "weeklyHigh52w": 168.5,
+        "trailStopPrice": 151.65,
+        "drawdownFromHighPct": 0.0,
+        "wma60": 137.01,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 22.98,
+        "zone": "tracking_safe",
+        "statusLabel": "🟡 溢價動態追蹤中",
+        "actionAdvice": "高於合理價但尚未跌破警戒價 151.65，可繼續陪好公司走，隨創高上調警戒價。"
+      },
+      "dynamicBacktest": {
+        "cagr": 14.71,
+        "cumReturn": 42.8,
+        "mdd": 7.37,
+        "partialExits": 0,
+        "fullExits": 6
       }
     },
     {
@@ -8558,16 +9755,16 @@
       "ma": {
         "price": {
           "ma1": 204.0,
-          "ma5": null,
-          "ma20": 218.7,
-          "ma60": null,
+          "ma5": 212.0,
+          "ma20": 217.47,
+          "ma60": 242.21,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 262.0,
-          "ma5": 241.1,
-          "ma20": 314.5,
-          "ma60": null
+          "ma1": 252.2,
+          "ma5": 261.5,
+          "ma20": 311.5,
+          "ma60": 377.5
         }
       },
       "chips": {
@@ -8642,6 +9839,27 @@
         "csScore": 7.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 56.85
+      },
+      "dynamicExit": {
+        "fairPrice": 258.11,
+        "premiumPct": -20.96,
+        "weeklyClose": 204.0,
+        "weeklyHigh52w": 319.5,
+        "trailStopPrice": 287.55,
+        "drawdownFromHighPct": -36.15,
+        "wma60": 236.54,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -13.76,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -3.09,
+        "cumReturn": -7.83,
+        "mdd": 24.07,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -8702,16 +9920,16 @@
       "ma": {
         "price": {
           "ma1": 31.65,
-          "ma5": null,
-          "ma20": 33.09,
-          "ma60": null,
+          "ma5": 31.9,
+          "ma20": 32.89,
+          "ma60": 35.4,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 7170.0,
-          "ma5": 6462.8,
-          "ma20": 7921.1,
-          "ma60": null
+          "ma1": 7136.2,
+          "ma5": 6632.7,
+          "ma20": 7895.7,
+          "ma60": 7451.9
         }
       },
       "chips": {
@@ -8792,6 +10010,27 @@
         "csScore": 5.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 50.79
+      },
+      "dynamicExit": {
+        "fairPrice": 33.9,
+        "premiumPct": -6.64,
+        "weeklyClose": 31.65,
+        "weeklyHigh52w": 38.55,
+        "trailStopPrice": 34.7,
+        "drawdownFromHighPct": -17.9,
+        "wma60": 34.0,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -6.9,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -2.41,
+        "cumReturn": -6.15,
+        "mdd": 16.75,
+        "partialExits": 0,
+        "fullExits": 4
       }
     },
     {
@@ -8852,16 +10091,16 @@
       "ma": {
         "price": {
           "ma1": 183.5,
-          "ma5": null,
-          "ma20": 197.15,
-          "ma60": null,
+          "ma5": 188.6,
+          "ma20": 195.5,
+          "ma60": 222.07,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 168.0,
-          "ma5": 175.5,
-          "ma20": 246.8,
-          "ma60": null
+          "ma1": 162.0,
+          "ma5": 178.1,
+          "ma20": 242.0,
+          "ma60": 396.7
         }
       },
       "chips": {
@@ -8936,6 +10175,27 @@
         "csScore": 7.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 49.61
+      },
+      "dynamicExit": {
+        "fairPrice": 229.01,
+        "premiumPct": -19.87,
+        "weeklyClose": 183.5,
+        "weeklyHigh52w": 272.5,
+        "trailStopPrice": 245.25,
+        "drawdownFromHighPct": -32.66,
+        "wma60": 225.47,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -18.61,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -16.36,
+        "cumReturn": -37.11,
+        "mdd": 42.03,
+        "partialExits": 0,
+        "fullExits": 6
       }
     },
     {
@@ -8996,16 +10256,16 @@
       "ma": {
         "price": {
           "ma1": 188.5,
-          "ma5": null,
-          "ma20": 187.85,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 188.7,
+          "ma20": 188.03,
+          "ma60": 186.1,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 18.0,
-          "ma5": 20.4,
-          "ma20": 50.9,
-          "ma60": null
+          "ma1": 16.0,
+          "ma5": 16.5,
+          "ma20": 50.1,
+          "ma60": 30.0
         }
       },
       "chips": {
@@ -9083,6 +10343,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 60.67
+      },
+      "dynamicExit": {
+        "fairPrice": 185.72,
+        "premiumPct": 1.5,
+        "weeklyClose": 188.5,
+        "weeklyHigh52w": 189.74,
+        "trailStopPrice": 170.77,
+        "drawdownFromHighPct": -0.65,
+        "wma60": 184.59,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 2.12,
+        "zone": "tracking_safe",
+        "statusLabel": "🟡 溢價動態追蹤中",
+        "actionAdvice": "高於合理價但尚未跌破警戒價 170.77，可繼續陪好公司走，隨創高上調警戒價。"
+      },
+      "dynamicBacktest": {
+        "cagr": 1.35,
+        "cumReturn": 3.54,
+        "mdd": 5.81,
+        "partialExits": 0,
+        "fullExits": 7
       }
     },
     {
@@ -9143,16 +10424,16 @@
       "ma": {
         "price": {
           "ma1": 134.5,
-          "ma5": null,
-          "ma20": 138.7,
-          "ma60": null,
+          "ma5": 136.4,
+          "ma20": 138.1,
+          "ma60": 152.53,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 1813.0,
-          "ma5": 966.6,
-          "ma20": 1848.3,
-          "ma60": null
+          "ma1": 1769.0,
+          "ma5": 1119.3,
+          "ma20": 1880.1,
+          "ma60": 1966.9
         }
       },
       "chips": {
@@ -9233,6 +10514,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 53.69
+      },
+      "dynamicExit": {
+        "fairPrice": 122.09,
+        "premiumPct": 10.16,
+        "weeklyClose": 134.5,
+        "weeklyHigh52w": 177.56,
+        "trailStopPrice": 159.8,
+        "drawdownFromHighPct": -24.25,
+        "wma60": 153.75,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -12.52,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": -7.46,
+        "cumReturn": -18.23,
+        "mdd": 38.16,
+        "partialExits": 2,
+        "fullExits": 6
       }
     },
     {
@@ -9293,16 +10595,16 @@
       "ma": {
         "price": {
           "ma1": 483.0,
-          "ma5": null,
-          "ma20": 492.05,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 498.2,
+          "ma20": 490.95,
+          "ma60": 580.63,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 1317.0,
-          "ma5": 1010.9,
-          "ma20": 1615.6,
-          "ma60": null
+          "ma1": 1269.0,
+          "ma5": 929.7,
+          "ma20": 1560.4,
+          "ma60": 1547.7
         }
       },
       "chips": {
@@ -9386,6 +10688,27 @@
         "csScore": 5.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 62.03
+      },
+      "dynamicExit": {
+        "fairPrice": 386.7,
+        "premiumPct": 24.9,
+        "weeklyClose": 483.0,
+        "weeklyHigh52w": 956.22,
+        "trailStopPrice": 860.6,
+        "drawdownFromHighPct": -49.49,
+        "wma60": 694.05,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -30.41,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": -0.43,
+        "cumReturn": -1.11,
+        "mdd": 30.61,
+        "partialExits": 2,
+        "fullExits": 4
       }
     },
     {
@@ -9446,16 +10769,16 @@
       "ma": {
         "price": {
           "ma1": 46.75,
-          "ma5": null,
-          "ma20": 49.92,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 46.12,
+          "ma20": 49.49,
+          "ma60": 51.26,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 19620.0,
-          "ma5": 18743.3,
-          "ma20": 53850.7,
-          "ma60": null
+          "ma1": 19506.9,
+          "ma5": 19644.3,
+          "ma20": 53687.3,
+          "ma60": 33196.4
         }
       },
       "chips": {
@@ -9538,6 +10861,27 @@
         "csScore": 3.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 38.81
+      },
+      "dynamicExit": {
+        "fairPrice": 45.77,
+        "premiumPct": 2.14,
+        "weeklyClose": 46.75,
+        "weeklyHigh52w": 55.4,
+        "trailStopPrice": 49.86,
+        "drawdownFromHighPct": -15.61,
+        "wma60": 43.24,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 8.11,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 49.86，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 6.25,
+        "cumReturn": 17.04,
+        "mdd": 15.48,
+        "partialExits": 1,
+        "fullExits": 7
       }
     },
     {
@@ -9598,16 +10942,16 @@
       "ma": {
         "price": {
           "ma1": 117.5,
-          "ma5": null,
-          "ma20": 124.28,
-          "ma60": null,
+          "ma5": 121.3,
+          "ma20": 123.4,
+          "ma60": 133.93,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 515.0,
-          "ma5": 732.7,
-          "ma20": 1111.6,
-          "ma60": null
+          "ma1": 502.3,
+          "ma5": 568.4,
+          "ma20": 1095.5,
+          "ma60": 1588.7
         }
       },
       "chips": {
@@ -9682,6 +11026,27 @@
         "csScore": 7.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 51.47
+      },
+      "dynamicExit": {
+        "fairPrice": 132.22,
+        "premiumPct": -11.13,
+        "weeklyClose": 117.5,
+        "weeklyHigh52w": 151.14,
+        "trailStopPrice": 136.03,
+        "drawdownFromHighPct": -22.26,
+        "wma60": 125.07,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -6.05,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -10.77,
+        "cumReturn": -25.61,
+        "mdd": 31.14,
+        "partialExits": 1,
+        "fullExits": 10
       }
     },
     {
@@ -9742,16 +11107,16 @@
       "ma": {
         "price": {
           "ma1": 39.95,
-          "ma5": null,
-          "ma20": 41.57,
-          "ma60": null,
+          "ma5": 40.41,
+          "ma20": 41.27,
+          "ma60": 52.65,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 9971.0,
-          "ma5": 11187.1,
-          "ma20": 21299.9,
-          "ma60": null
+          "ma1": 9919.3,
+          "ma5": 10569.3,
+          "ma20": 20482.5,
+          "ma60": 16991.3
         }
       },
       "chips": {
@@ -9834,6 +11199,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 46.37
+      },
+      "dynamicExit": {
+        "fairPrice": 41.04,
+        "premiumPct": -2.66,
+        "weeklyClose": 39.95,
+        "weeklyHigh52w": 74.39,
+        "trailStopPrice": 66.95,
+        "drawdownFromHighPct": -46.3,
+        "wma60": 51.29,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -22.12,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -10.4,
+        "cumReturn": -24.81,
+        "mdd": 36.5,
+        "partialExits": 1,
+        "fullExits": 8
       }
     },
     {
@@ -9894,16 +11280,16 @@
       "ma": {
         "price": {
           "ma1": 74.9,
-          "ma5": null,
-          "ma20": 77.67,
-          "ma60": null,
+          "ma5": 76.28,
+          "ma20": 77.38,
+          "ma60": 80.65,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 2903.0,
-          "ma5": 2557.2,
-          "ma20": 4455.3,
-          "ma60": null
+          "ma1": 2865.3,
+          "ma5": 2541.1,
+          "ma20": 4352.5,
+          "ma60": 4674.7
         }
       },
       "chips": {
@@ -9980,6 +11366,27 @@
         "csScore": 8.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 81.68
+      },
+      "dynamicExit": {
+        "fairPrice": 81.0,
+        "premiumPct": -7.53,
+        "weeklyClose": 74.9,
+        "weeklyHigh52w": 95.8,
+        "trailStopPrice": 86.22,
+        "drawdownFromHighPct": -21.82,
+        "wma60": 78.77,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -4.91,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 10.06,
+        "cumReturn": 28.26,
+        "mdd": 19.8,
+        "partialExits": 1,
+        "fullExits": 2
       }
     },
     {
@@ -10040,16 +11447,16 @@
       "ma": {
         "price": {
           "ma1": 78.1,
-          "ma5": null,
-          "ma20": 79.23,
-          "ma60": null,
+          "ma5": 78.38,
+          "ma20": 78.85,
+          "ma60": 86.25,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 477.0,
-          "ma5": 483.3,
-          "ma20": 935.9,
-          "ma60": null
+          "ma1": 472.3,
+          "ma5": 436.9,
+          "ma20": 916.2,
+          "ma60": 1224.3
         }
       },
       "chips": {
@@ -10126,6 +11533,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 57.07
+      },
+      "dynamicExit": {
+        "fairPrice": 86.87,
+        "premiumPct": -10.1,
+        "weeklyClose": 78.1,
+        "weeklyHigh52w": 105.62,
+        "trailStopPrice": 95.06,
+        "drawdownFromHighPct": -26.06,
+        "wma60": 84.34,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -7.4,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -17.29,
+        "cumReturn": -38.92,
+        "mdd": 42.43,
+        "partialExits": 0,
+        "fullExits": 7
       }
     },
     {
@@ -10186,16 +11614,16 @@
       "ma": {
         "price": {
           "ma1": 12.55,
-          "ma5": null,
-          "ma20": 13.31,
-          "ma60": null,
+          "ma5": 12.89,
+          "ma20": 13.24,
+          "ma60": 14.21,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 2096.0,
-          "ma5": 940.8,
-          "ma20": 1277.7,
-          "ma60": null
+          "ma1": 2060.5,
+          "ma5": 1079.5,
+          "ma20": 1342.7,
+          "ma60": 1320.7
         }
       },
       "chips": {
@@ -10270,6 +11698,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 53.61
+      },
+      "dynamicExit": {
+        "fairPrice": 15.51,
+        "premiumPct": -19.08,
+        "weeklyClose": 12.55,
+        "weeklyHigh52w": 17.61,
+        "trailStopPrice": 15.85,
+        "drawdownFromHighPct": -28.73,
+        "wma60": 15.83,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -20.7,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 9.17,
+        "cumReturn": 25.58,
+        "mdd": 11.62,
+        "partialExits": 1,
+        "fullExits": 3
       }
     },
     {
@@ -10330,16 +11779,16 @@
       "ma": {
         "price": {
           "ma1": 38.85,
-          "ma5": null,
-          "ma20": 40.35,
-          "ma60": null,
+          "ma5": 39.87,
+          "ma20": 40.13,
+          "ma60": 45.21,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 324.0,
-          "ma5": 249.4,
-          "ma20": 350.6,
-          "ma60": null
+          "ma1": 319.1,
+          "ma5": 224.4,
+          "ma20": 352.5,
+          "ma60": 358.6
         }
       },
       "chips": {
@@ -10414,6 +11863,27 @@
         "csScore": 7.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 62.08
+      },
+      "dynamicExit": {
+        "fairPrice": 46.01,
+        "premiumPct": -15.56,
+        "weeklyClose": 38.85,
+        "weeklyHigh52w": 53.3,
+        "trailStopPrice": 47.97,
+        "drawdownFromHighPct": -27.11,
+        "wma60": 45.64,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -14.88,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -14.37,
+        "cumReturn": -33.16,
+        "mdd": 42.11,
+        "partialExits": 1,
+        "fullExits": 8
       }
     },
     {
@@ -10443,16 +11913,16 @@
       "ma": {
         "price": {
           "ma1": 23.5,
-          "ma5": null,
-          "ma20": 25.18,
-          "ma60": null,
+          "ma5": 24.17,
+          "ma20": 24.98,
+          "ma60": 25.95,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 33043.0,
-          "ma5": 12991.6,
-          "ma20": 24075.6,
-          "ma60": null
+          "ma1": 32807.8,
+          "ma5": 15195.0,
+          "ma20": 24380.5,
+          "ma60": 37518.2
         }
       },
       "chips": {
@@ -10524,7 +11994,7 @@
       },
       "scores": {
         "decision": "基本面未標",
-        "valuationStatus": NaN,
+        "valuationStatus": null,
         "threeGoodGrade": "待加強",
         "threeGoodScore": 0.0,
         "fourLevelsStatus": "未達標",
@@ -10535,6 +12005,27 @@
         "csScore": 3.0,
         "financialHealthScore": 35.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 23.5,
+        "premiumPct": 0.0,
+        "weeklyClose": 23.5,
+        "weeklyHigh52w": 28.35,
+        "trailStopPrice": 25.52,
+        "drawdownFromHighPct": -17.11,
+        "wma60": 23.89,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -1.63,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -3.68,
+        "cumReturn": -9.27,
+        "mdd": 16.36,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -10595,16 +12086,16 @@
       "ma": {
         "price": {
           "ma1": 25.45,
-          "ma5": null,
-          "ma20": 26.77,
-          "ma60": null,
+          "ma5": 25.95,
+          "ma20": 26.62,
+          "ma60": 27.21,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 11355.0,
-          "ma5": 12072.7,
-          "ma20": 17965.9,
-          "ma60": null
+          "ma1": 11239.5,
+          "ma5": 12437.6,
+          "ma20": 17964.2,
+          "ma60": 17980.6
         }
       },
       "chips": {
@@ -10687,6 +12178,27 @@
         "csScore": 3.0,
         "financialHealthScore": 35.0,
         "threeFactorScore": 47.64
+      },
+      "dynamicExit": {
+        "fairPrice": 24.12,
+        "premiumPct": 5.51,
+        "weeklyClose": 25.45,
+        "weeklyHigh52w": 29.0,
+        "trailStopPrice": 26.1,
+        "drawdownFromHighPct": -12.24,
+        "wma60": 23.92,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 6.4,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 26.1，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 2.36,
+        "cumReturn": 6.25,
+        "mdd": 12.24,
+        "partialExits": 1,
+        "fullExits": 5
       }
     },
     {
@@ -10747,16 +12259,16 @@
       "ma": {
         "price": {
           "ma1": 261.5,
-          "ma5": null,
-          "ma20": 269.15,
-          "ma60": null,
+          "ma5": 265.3,
+          "ma20": 268.4,
+          "ma60": 303.9,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 8630.0,
-          "ma5": 7342.4,
-          "ma20": 13324.4,
-          "ma60": null
+          "ma1": 8477.9,
+          "ma5": 7607.3,
+          "ma20": 13082.8,
+          "ma60": 12907.8
         }
       },
       "chips": {
@@ -10839,6 +12351,27 @@
         "csScore": 5.0,
         "financialHealthScore": 15.0,
         "threeFactorScore": 63.09
+      },
+      "dynamicExit": {
+        "fairPrice": 232.95,
+        "premiumPct": 12.26,
+        "weeklyClose": 261.5,
+        "weeklyHigh52w": 374.51,
+        "trailStopPrice": 337.06,
+        "drawdownFromHighPct": -30.18,
+        "wma60": 300.09,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -12.86,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 0.24,
+        "cumReturn": 0.63,
+        "mdd": 27.13,
+        "partialExits": 3,
+        "fullExits": 8
       }
     },
     {
@@ -10899,16 +12432,16 @@
       "ma": {
         "price": {
           "ma1": 203.5,
-          "ma5": null,
-          "ma20": 206.82,
-          "ma60": null,
+          "ma5": 204.3,
+          "ma20": 206.22,
+          "ma60": 213.75,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 1182.0,
-          "ma5": 1143.8,
-          "ma20": 2681.3,
-          "ma60": null
+          "ma1": 1160.5,
+          "ma5": 1071.2,
+          "ma20": 2695.4,
+          "ma60": 2278.5
         }
       },
       "chips": {
@@ -10992,6 +12525,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 57.89
+      },
+      "dynamicExit": {
+        "fairPrice": 212.26,
+        "premiumPct": -4.13,
+        "weeklyClose": 203.5,
+        "weeklyHigh52w": 233.93,
+        "trailStopPrice": 210.54,
+        "drawdownFromHighPct": -13.01,
+        "wma60": 218.09,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -6.69,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -2.24,
+        "cumReturn": -5.71,
+        "mdd": 15.97,
+        "partialExits": 0,
+        "fullExits": 3
       }
     },
     {
@@ -11052,16 +12606,16 @@
       "ma": {
         "price": {
           "ma1": 20.6,
-          "ma5": null,
-          "ma20": 21.44,
-          "ma60": null,
+          "ma5": 20.89,
+          "ma20": 21.33,
+          "ma60": 22.64,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 545.0,
-          "ma5": 194.3,
-          "ma20": 270.6,
-          "ma60": null
+          "ma1": 537.1,
+          "ma5": 249.3,
+          "ma20": 290.5,
+          "ma60": 219.1
         }
       },
       "chips": {
@@ -11136,6 +12690,27 @@
         "csScore": 6.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 56.1
+      },
+      "dynamicExit": {
+        "fairPrice": 22.44,
+        "premiumPct": -8.2,
+        "weeklyClose": 20.6,
+        "weeklyHigh52w": 23.9,
+        "trailStopPrice": 21.51,
+        "drawdownFromHighPct": -13.81,
+        "wma60": 23.05,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -10.62,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -5.45,
+        "cumReturn": -13.53,
+        "mdd": 15.26,
+        "partialExits": 0,
+        "fullExits": 12
       }
     },
     {
@@ -11196,16 +12771,16 @@
       "ma": {
         "price": {
           "ma1": 643.0,
-          "ma5": null,
-          "ma20": 714.2,
-          "ma60": null,
+          "ma5": 692.8,
+          "ma20": 708.45,
+          "ma60": 740.57,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 4842.0,
-          "ma5": 2709.4,
-          "ma20": 3636.0,
-          "ma60": null
+          "ma1": 4750.9,
+          "ma5": 3030.0,
+          "ma20": 3743.5,
+          "ma60": 3078.5
         }
       },
       "chips": {
@@ -11286,6 +12861,27 @@
         "csScore": 6.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 52.02
+      },
+      "dynamicExit": {
+        "fairPrice": 631.51,
+        "premiumPct": 1.82,
+        "weeklyClose": 643.0,
+        "weeklyHigh52w": 811.19,
+        "trailStopPrice": 730.07,
+        "drawdownFromHighPct": -20.73,
+        "wma60": 598.93,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 7.36,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 730.07，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": -1.46,
+        "cumReturn": -3.74,
+        "mdd": 26.51,
+        "partialExits": 1,
+        "fullExits": 8
       }
     },
     {
@@ -11346,16 +12942,16 @@
       "ma": {
         "price": {
           "ma1": 105.0,
-          "ma5": null,
-          "ma20": 105.25,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 105.0,
+          "ma20": 105.03,
+          "ma60": 107.62,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 6120.0,
-          "ma5": 5452.2,
-          "ma20": 8278.4,
-          "ma60": null
+          "ma1": 6084.4,
+          "ma5": 5981.5,
+          "ma20": 8169.3,
+          "ma60": 7280.3
         }
       },
       "chips": {
@@ -11438,6 +13034,27 @@
         "csScore": 5.0,
         "financialHealthScore": 70.0,
         "threeFactorScore": 55.34
+      },
+      "dynamicExit": {
+        "fairPrice": 100.92,
+        "premiumPct": 4.04,
+        "weeklyClose": 105.0,
+        "weeklyHigh52w": 115.0,
+        "trailStopPrice": 103.5,
+        "drawdownFromHighPct": -8.7,
+        "wma60": 96.33,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 9.0,
+        "zone": "tracking_safe",
+        "statusLabel": "🟡 溢價動態追蹤中",
+        "actionAdvice": "高於合理價但尚未跌破警戒價 103.5，可繼續陪好公司走，隨創高上調警戒價。"
+      },
+      "dynamicBacktest": {
+        "cagr": 5.08,
+        "cumReturn": 13.72,
+        "mdd": 19.41,
+        "partialExits": 1,
+        "fullExits": 7
       }
     },
     {
@@ -11498,16 +13115,16 @@
       "ma": {
         "price": {
           "ma1": 26.0,
-          "ma5": null,
-          "ma20": 27.55,
-          "ma60": null,
+          "ma5": 26.66,
+          "ma20": 27.36,
+          "ma60": 30.91,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 401.0,
-          "ma5": 119.7,
-          "ma20": 273.3,
-          "ma60": null
+          "ma1": 393.2,
+          "ma5": 166.5,
+          "ma20": 274.6,
+          "ma60": 275.1
         }
       },
       "chips": {
@@ -11584,6 +13201,27 @@
         "csScore": 5.0,
         "financialHealthScore": 45.0,
         "threeFactorScore": 49.78
+      },
+      "dynamicExit": {
+        "fairPrice": 32.09,
+        "premiumPct": -18.98,
+        "weeklyClose": 26.0,
+        "weeklyHigh52w": 37.82,
+        "trailStopPrice": 34.04,
+        "drawdownFromHighPct": -31.25,
+        "wma60": 33.65,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -22.74,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -2.8,
+        "cumReturn": -7.11,
+        "mdd": 15.39,
+        "partialExits": 0,
+        "fullExits": 2
       }
     },
     {
@@ -11644,16 +13282,16 @@
       "ma": {
         "price": {
           "ma1": 24.2,
-          "ma5": null,
-          "ma20": 26.58,
-          "ma60": null,
+          "ma5": 24.9,
+          "ma20": 26.29,
+          "ma60": 32.49,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 23600.0,
-          "ma5": 25688.5,
-          "ma20": 34362.9,
-          "ma60": null
+          "ma1": 23588.6,
+          "ma5": 22437.0,
+          "ma20": 33900.3,
+          "ma60": 33944.0
         }
       },
       "chips": {
@@ -11736,6 +13374,27 @@
         "csScore": 4.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 40.26
+      },
+      "dynamicExit": {
+        "fairPrice": 26.42,
+        "premiumPct": -8.4,
+        "weeklyClose": 24.2,
+        "weeklyHigh52w": 43.2,
+        "trailStopPrice": 38.88,
+        "drawdownFromHighPct": -43.98,
+        "wma60": 32.57,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -25.69,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -9.93,
+        "cumReturn": -23.77,
+        "mdd": 32.95,
+        "partialExits": 1,
+        "fullExits": 8
       }
     },
     {
@@ -11796,16 +13455,16 @@
       "ma": {
         "price": {
           "ma1": 70.8,
-          "ma5": null,
-          "ma20": 73.14,
-          "ma60": null,
+          "ma5": 71.64,
+          "ma20": 72.88,
+          "ma60": 74.11,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 237.0,
-          "ma5": 112.8,
-          "ma20": 209.2,
-          "ma60": null
+          "ma1": 232.2,
+          "ma5": 143.5,
+          "ma20": 204.2,
+          "ma60": 213.1
         }
       },
       "chips": {
@@ -11880,6 +13539,27 @@
         "csScore": 7.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 62.15
+      },
+      "dynamicExit": {
+        "fairPrice": 78.6,
+        "premiumPct": -9.92,
+        "weeklyClose": 70.8,
+        "weeklyHigh52w": 77.71,
+        "trailStopPrice": 69.94,
+        "drawdownFromHighPct": -8.89,
+        "wma60": 74.6,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -5.1,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -11.53,
+        "cumReturn": -27.24,
+        "mdd": 31.4,
+        "partialExits": 0,
+        "fullExits": 7
       }
     },
     {
@@ -11940,16 +13620,16 @@
       "ma": {
         "price": {
           "ma1": 198.5,
-          "ma5": null,
-          "ma20": 197.95,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 203.9,
+          "ma20": 196.82,
+          "ma60": 212.71,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 3514.0,
-          "ma5": 3230.4,
-          "ma20": 4313.0,
-          "ma60": null
+          "ma1": 3450.5,
+          "ma5": 3291.9,
+          "ma20": 4220.9,
+          "ma60": 3740.8
         }
       },
       "chips": {
@@ -12024,6 +13704,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 59.48
+      },
+      "dynamicExit": {
+        "fairPrice": 202.98,
+        "premiumPct": -2.21,
+        "weeklyClose": 198.5,
+        "weeklyHigh52w": 279.0,
+        "trailStopPrice": 251.1,
+        "drawdownFromHighPct": -28.85,
+        "wma60": 179.91,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 10.34,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -8.63,
+        "cumReturn": -20.9,
+        "mdd": 57.89,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -12084,16 +13785,16 @@
       "ma": {
         "price": {
           "ma1": 134.0,
-          "ma5": null,
-          "ma20": 129.52,
-          "ma60": null,
+          "ma5": 130.5,
+          "ma20": 128.93,
+          "ma60": 141.39,
           "trend": "up"
         },
         "volumeLots": {
-          "ma1": 13443.0,
-          "ma5": 10940.3,
-          "ma20": 16381.8,
-          "ma60": null
+          "ma1": 13365.9,
+          "ma5": 11982.6,
+          "ma20": 16715.0,
+          "ma60": 10006.4
         }
       },
       "chips": {
@@ -12174,6 +13875,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 58.14
+      },
+      "dynamicExit": {
+        "fairPrice": 160.95,
+        "premiumPct": -16.74,
+        "weeklyClose": 134.0,
+        "weeklyHigh52w": 216.73,
+        "trailStopPrice": 195.06,
+        "drawdownFromHighPct": -38.17,
+        "wma60": 168.89,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -20.66,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -21.38,
+        "cumReturn": -46.45,
+        "mdd": 57.37,
+        "partialExits": 1,
+        "fullExits": 8
       }
     },
     {
@@ -12234,16 +13956,16 @@
       "ma": {
         "price": {
           "ma1": 78.4,
-          "ma5": null,
-          "ma20": 77.51,
-          "ma60": null,
+          "ma5": 77.72,
+          "ma20": 77.52,
+          "ma60": 77.18,
           "trend": "up"
         },
         "volumeLots": {
-          "ma1": 7108.0,
-          "ma5": 6941.1,
-          "ma20": 15632.6,
-          "ma60": null
+          "ma1": 7042.9,
+          "ma5": 7508.5,
+          "ma20": 15360.0,
+          "ma60": 13089.3
         }
       },
       "chips": {
@@ -12327,6 +14049,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 61.73
+      },
+      "dynamicExit": {
+        "fairPrice": 81.35,
+        "premiumPct": -3.63,
+        "weeklyClose": 78.4,
+        "weeklyHigh52w": 80.2,
+        "trailStopPrice": 72.18,
+        "drawdownFromHighPct": -2.24,
+        "wma60": 73.39,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 6.83,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 0.79,
+        "cumReturn": 2.06,
+        "mdd": 20.24,
+        "partialExits": 0,
+        "fullExits": 9
       }
     },
     {
@@ -12387,16 +14130,16 @@
       "ma": {
         "price": {
           "ma1": 429.5,
-          "ma5": null,
-          "ma20": 445.65,
-          "ma60": null,
+          "ma5": 440.3,
+          "ma20": 443.43,
+          "ma60": 511.05,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 1595.0,
-          "ma5": 1593.0,
-          "ma20": 3522.0,
-          "ma60": null
+          "ma1": 1562.1,
+          "ma5": 1514.0,
+          "ma20": 3469.1,
+          "ma60": 3419.5
         }
       },
       "chips": {
@@ -12477,6 +14220,27 @@
         "csScore": 7.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 57.3
+      },
+      "dynamicExit": {
+        "fairPrice": 498.49,
+        "premiumPct": -13.84,
+        "weeklyClose": 429.5,
+        "weeklyHigh52w": 583.0,
+        "trailStopPrice": 524.7,
+        "drawdownFromHighPct": -26.33,
+        "wma60": 441.67,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -2.76,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -6.47,
+        "cumReturn": -15.94,
+        "mdd": 28.56,
+        "partialExits": 0,
+        "fullExits": 4
       }
     },
     {
@@ -12537,16 +14301,16 @@
       "ma": {
         "price": {
           "ma1": 149.0,
-          "ma5": null,
-          "ma20": 160.12,
-          "ma60": null,
+          "ma5": 155.4,
+          "ma20": 159.03,
+          "ma60": 174.84,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 19978.0,
-          "ma5": 19207.1,
-          "ma20": 25996.8,
-          "ma60": null
+          "ma1": 19694.1,
+          "ma5": 19934.3,
+          "ma20": 25779.3,
+          "ma60": 31817.6
         }
       },
       "chips": {
@@ -12629,6 +14393,27 @@
         "csScore": 5.0,
         "financialHealthScore": 15.0,
         "threeFactorScore": 55.68
+      },
+      "dynamicExit": {
+        "fairPrice": 123.09,
+        "premiumPct": 21.05,
+        "weeklyClose": 149.0,
+        "weeklyHigh52w": 198.0,
+        "trailStopPrice": 178.2,
+        "drawdownFromHighPct": -24.75,
+        "wma60": 151.53,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -1.67,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 8.36,
+        "cumReturn": 23.16,
+        "mdd": 21.75,
+        "partialExits": 1,
+        "fullExits": 4
       }
     },
     {
@@ -12689,16 +14474,16 @@
       "ma": {
         "price": {
           "ma1": 128.0,
-          "ma5": null,
-          "ma20": 125.08,
-          "ma60": null,
+          "ma5": 126.2,
+          "ma20": 124.92,
+          "ma60": 126.78,
           "trend": "up"
         },
         "volumeLots": {
-          "ma1": 12853.0,
-          "ma5": 8242.7,
-          "ma20": 11983.6,
-          "ma60": null
+          "ma1": 12798.4,
+          "ma5": 8242.8,
+          "ma20": 12195.5,
+          "ma60": 9861.3
         }
       },
       "chips": {
@@ -12781,6 +14566,27 @@
         "csScore": 5.0,
         "financialHealthScore": 50.0,
         "threeFactorScore": 57.57
+      },
+      "dynamicExit": {
+        "fairPrice": 132.06,
+        "premiumPct": -3.07,
+        "weeklyClose": 128.0,
+        "weeklyHigh52w": 133.5,
+        "trailStopPrice": 120.15,
+        "drawdownFromHighPct": -4.12,
+        "wma60": 111.54,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 14.76,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": 9.6,
+        "cumReturn": 26.88,
+        "mdd": 10.6,
+        "partialExits": 0,
+        "fullExits": 5
       }
     },
     {
@@ -12841,16 +14647,16 @@
       "ma": {
         "price": {
           "ma1": 77.1,
-          "ma5": null,
-          "ma20": 76.21,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 75.84,
+          "ma20": 76.09,
+          "ma60": 81.67,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 448.0,
-          "ma5": 106.9,
-          "ma20": 248.7,
-          "ma60": null
+          "ma1": 435.4,
+          "ma5": 176.1,
+          "ma20": 263.0,
+          "ma60": 255.8
         }
       },
       "chips": {
@@ -12925,6 +14731,27 @@
         "csScore": 6.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 72.96
+      },
+      "dynamicExit": {
+        "fairPrice": 97.55,
+        "premiumPct": -20.96,
+        "weeklyClose": 77.1,
+        "weeklyHigh52w": 120.67,
+        "trailStopPrice": 108.6,
+        "drawdownFromHighPct": -36.11,
+        "wma60": 102.54,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -24.81,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -1.98,
+        "cumReturn": -5.06,
+        "mdd": 8.57,
+        "partialExits": 0,
+        "fullExits": 3
       }
     },
     {
@@ -12985,16 +14812,16 @@
       "ma": {
         "price": {
           "ma1": 170.5,
-          "ma5": null,
-          "ma20": 177.05,
-          "ma60": null,
-          "trend": "down"
+          "ma5": 177.5,
+          "ma20": 175.78,
+          "ma60": 189.33,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 4918.0,
-          "ma5": 10061.0,
-          "ma20": 9667.1,
-          "ma60": null
+          "ma1": 4819.7,
+          "ma5": 6038.1,
+          "ma20": 9513.2,
+          "ma60": 7662.4
         }
       },
       "chips": {
@@ -13071,6 +14898,27 @@
         "csScore": 4.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 43.52
+      },
+      "dynamicExit": {
+        "fairPrice": 185.43,
+        "premiumPct": -8.05,
+        "weeklyClose": 170.5,
+        "weeklyHigh52w": 222.5,
+        "trailStopPrice": 200.25,
+        "drawdownFromHighPct": -23.37,
+        "wma60": 176.97,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -3.65,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -29.92,
+        "cumReturn": -60.27,
+        "mdd": 61.96,
+        "partialExits": 2,
+        "fullExits": 7
       }
     },
     {
@@ -13131,16 +14979,16 @@
       "ma": {
         "price": {
           "ma1": 27.45,
-          "ma5": null,
-          "ma20": 28.12,
-          "ma60": null,
+          "ma5": 27.93,
+          "ma20": 28.01,
+          "ma60": 30.23,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 10423.0,
-          "ma5": 6406.4,
-          "ma20": 12777.0,
-          "ma60": null
+          "ma1": 10396.3,
+          "ma5": 6757.6,
+          "ma20": 12585.5,
+          "ma60": 15640.5
         }
       },
       "chips": {
@@ -13224,6 +15072,27 @@
         "csScore": 5.0,
         "financialHealthScore": 15.0,
         "threeFactorScore": 58.61
+      },
+      "dynamicExit": {
+        "fairPrice": 31.86,
+        "premiumPct": -13.84,
+        "weeklyClose": 27.45,
+        "weeklyHigh52w": 37.12,
+        "trailStopPrice": 33.41,
+        "drawdownFromHighPct": -26.05,
+        "wma60": 28.87,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -4.93,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -4.74,
+        "cumReturn": -11.85,
+        "mdd": 27.0,
+        "partialExits": 2,
+        "fullExits": 2
       }
     },
     {
@@ -13253,16 +15122,16 @@
       "ma": {
         "price": {
           "ma1": 17.1,
-          "ma5": null,
-          "ma20": 17.59,
-          "ma60": null,
+          "ma5": 17.42,
+          "ma20": 17.53,
+          "ma60": 18.54,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 33884.0,
-          "ma5": 16421.3,
-          "ma20": 37470.1,
-          "ma60": null
+          "ma1": 33806.5,
+          "ma5": 20304.8,
+          "ma20": 36323.9,
+          "ma60": 38165.7
         }
       },
       "chips": {
@@ -13334,7 +15203,7 @@
       },
       "scores": {
         "decision": "基本面未標",
-        "valuationStatus": NaN,
+        "valuationStatus": null,
         "threeGoodGrade": "待加強",
         "threeGoodScore": 0.0,
         "fourLevelsStatus": "未達標",
@@ -13345,6 +15214,27 @@
         "csScore": 2.0,
         "financialHealthScore": 20.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 17.1,
+        "premiumPct": 0.0,
+        "weeklyClose": 17.1,
+        "weeklyHigh52w": 20.74,
+        "trailStopPrice": 18.67,
+        "drawdownFromHighPct": -17.55,
+        "wma60": 18.85,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -9.29,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -16.1,
+        "cumReturn": -36.6,
+        "mdd": 36.6,
+        "partialExits": 0,
+        "fullExits": 10
       }
     },
     {
@@ -13405,16 +15295,16 @@
       "ma": {
         "price": {
           "ma1": 103.0,
-          "ma5": null,
-          "ma20": 108.82,
-          "ma60": null,
+          "ma5": 104.0,
+          "ma20": 108.03,
+          "ma60": 121.94,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 1257.0,
-          "ma5": 1036.5,
-          "ma20": 1232.1,
-          "ma60": null
+          "ma1": 1239.3,
+          "ma5": 1100.2,
+          "ma20": 1249.6,
+          "ma60": 1371.8
         }
       },
       "chips": {
@@ -13489,6 +15379,27 @@
         "csScore": 6.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 47.71
+      },
+      "dynamicExit": {
+        "fairPrice": 143.31,
+        "premiumPct": -28.13,
+        "weeklyClose": 103.0,
+        "weeklyHigh52w": 178.42,
+        "trailStopPrice": 160.58,
+        "drawdownFromHighPct": -42.27,
+        "wma60": 130.27,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -20.93,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -7.95,
+        "cumReturn": -19.34,
+        "mdd": 26.96,
+        "partialExits": 1,
+        "fullExits": 8
       }
     },
     {
@@ -13549,16 +15460,16 @@
       "ma": {
         "price": {
           "ma1": 92.5,
-          "ma5": null,
-          "ma20": 98.0,
-          "ma60": null,
+          "ma5": 93.9,
+          "ma20": 97.45,
+          "ma60": 103.58,
           "trend": "down"
         },
         "volumeLots": {
-          "ma1": 11194.0,
-          "ma5": 7080.3,
-          "ma20": 25208.6,
-          "ma60": null
+          "ma1": 10963.5,
+          "ma5": 7131.3,
+          "ma20": 25062.4,
+          "ma60": 12874.2
         }
       },
       "chips": {
@@ -13641,6 +15552,27 @@
         "csScore": 8.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 58.47
+      },
+      "dynamicExit": {
+        "fairPrice": 95.16,
+        "premiumPct": -2.8,
+        "weeklyClose": 92.5,
+        "weeklyHigh52w": 115.5,
+        "trailStopPrice": 103.95,
+        "drawdownFromHighPct": -19.91,
+        "wma60": 103.01,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -10.2,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -9.21,
+        "cumReturn": -22.18,
+        "mdd": 30.51,
+        "partialExits": 0,
+        "fullExits": 5
       }
     },
     {
@@ -13701,16 +15633,16 @@
       "ma": {
         "price": {
           "ma1": 94.5,
-          "ma5": null,
-          "ma20": 92.15,
-          "ma60": null,
+          "ma5": 94.3,
+          "ma20": 92.36,
+          "ma60": 97.94,
           "trend": "up"
         },
         "volumeLots": {
-          "ma1": 1912.0,
-          "ma5": 1198.6,
-          "ma20": 2635.7,
-          "ma60": null
+          "ma1": 1893.6,
+          "ma5": 1336.7,
+          "ma20": 2617.2,
+          "ma60": 2781.7
         }
       },
       "chips": {
@@ -13785,6 +15717,27 @@
         "csScore": 6.0,
         "financialHealthScore": 100.0,
         "threeFactorScore": 71.72
+      },
+      "dynamicExit": {
+        "fairPrice": 112.14,
+        "premiumPct": -15.73,
+        "weeklyClose": 94.5,
+        "weeklyHigh52w": 135.7,
+        "trailStopPrice": 122.13,
+        "drawdownFromHighPct": -30.36,
+        "wma60": 111.18,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -15.0,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -16.69,
+        "cumReturn": -37.75,
+        "mdd": 37.75,
+        "partialExits": 0,
+        "fullExits": 8
       }
     },
     {
@@ -13845,16 +15798,16 @@
       "ma": {
         "price": {
           "ma1": 79.8,
-          "ma5": null,
-          "ma20": 79.66,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 78.98,
+          "ma20": 79.34,
+          "ma60": 99.49,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 8630.0,
-          "ma5": 9007.2,
-          "ma20": 12720.3,
-          "ma60": null
+          "ma1": 8600.5,
+          "ma5": 8682.3,
+          "ma20": 12583.2,
+          "ma60": 11009.9
         }
       },
       "chips": {
@@ -13937,6 +15890,27 @@
         "csScore": 7.0,
         "financialHealthScore": 65.0,
         "threeFactorScore": 59.94
+      },
+      "dynamicExit": {
+        "fairPrice": 75.83,
+        "premiumPct": 5.24,
+        "weeklyClose": 79.8,
+        "weeklyHigh52w": 119.0,
+        "trailStopPrice": 107.1,
+        "drawdownFromHighPct": -32.94,
+        "wma60": 88.23,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -9.56,
+        "zone": "below_wma60",
+        "statusLabel": "🔴 跌破 60 週線",
+        "actionAdvice": "長線趨勢轉弱且高於合理價，建議依 60 週線紀律分批減碼或出場鎖利。"
+      },
+      "dynamicBacktest": {
+        "cagr": 6.19,
+        "cumReturn": 16.87,
+        "mdd": 21.33,
+        "partialExits": 1,
+        "fullExits": 4
       }
     },
     {
@@ -13997,16 +15971,16 @@
       "ma": {
         "price": {
           "ma1": 203.5,
-          "ma5": null,
-          "ma20": 195.32,
-          "ma60": null,
-          "trend": "up"
+          "ma5": 217.0,
+          "ma20": 195.22,
+          "ma60": 211.51,
+          "trend": "neutral"
         },
         "volumeLots": {
-          "ma1": 20924.0,
-          "ma5": 11484.2,
-          "ma20": 35513.8,
-          "ma60": null
+          "ma1": 20440.3,
+          "ma5": 12901.1,
+          "ma20": 34192.8,
+          "ma60": 29894.5
         }
       },
       "chips": {
@@ -14087,6 +16061,27 @@
         "csScore": 5.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": 65.87
+      },
+      "dynamicExit": {
+        "fairPrice": 180.07,
+        "premiumPct": 13.01,
+        "weeklyClose": 203.5,
+        "weeklyHigh52w": 283.18,
+        "trailStopPrice": 254.86,
+        "drawdownFromHighPct": -28.14,
+        "wma60": 191.28,
+        "wma60Weeks": 60,
+        "biasWma60Pct": 6.39,
+        "zone": "trail_triggered",
+        "statusLabel": "🟠 觸發 -10% 警戒",
+        "actionAdvice": "溢價區自高點回落已破警戒價 254.86，建議先減碼 1/4（25%），剩餘以 60 週線續抱。"
+      },
+      "dynamicBacktest": {
+        "cagr": 27.98,
+        "cumReturn": 89.73,
+        "mdd": 42.93,
+        "partialExits": 1,
+        "fullExits": 6
       }
     },
     {
@@ -14147,16 +16142,16 @@
       "ma": {
         "price": {
           "ma1": 709.0,
-          "ma5": null,
-          "ma20": null,
-          "ma60": null,
-          "trend": "neutral"
+          "ma5": 742.0,
+          "ma20": 746.7,
+          "ma60": 833.1,
+          "trend": "down"
         },
         "volumeLots": {
-          "ma1": 165.0,
-          "ma5": null,
-          "ma20": null,
-          "ma60": null
+          "ma1": 157.6,
+          "ma5": 221.2,
+          "ma20": 238.7,
+          "ma60": 285.3
         }
       },
       "chips": {
@@ -14233,6 +16228,27 @@
         "csScore": 6.0,
         "financialHealthScore": 85.0,
         "threeFactorScore": null
+      },
+      "dynamicExit": {
+        "fairPrice": 726.16,
+        "premiumPct": -2.36,
+        "weeklyClose": 709.0,
+        "weeklyHigh52w": 1208.76,
+        "trailStopPrice": 1087.88,
+        "drawdownFromHighPct": -41.34,
+        "wma60": 892.65,
+        "wma60Weeks": 60,
+        "biasWma60Pct": -20.57,
+        "zone": "undervalued",
+        "statusLabel": "🟢 低估續抱區",
+        "actionAdvice": "仍在合理估價以下，不啟動移動停利（免被短線洗出），可安心續抱或逢低佈局。"
+      },
+      "dynamicBacktest": {
+        "cagr": -9.44,
+        "cumReturn": -22.7,
+        "mdd": 45.06,
+        "partialExits": 1,
+        "fullExits": 4
       }
     }
   ]

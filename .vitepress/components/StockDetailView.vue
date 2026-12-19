@@ -8,14 +8,16 @@
           v-model.trim="searchQuery"
           type="text"
           class="search-input"
-          placeholder="輸入股票代號或名稱搜尋（例如：2330、台積電、2382）..."
+          placeholder="輸入代號或名稱搜尋（例如：2330、台積電）..."
           @focus="dropdownOpen = true"
+          @click="dropdownOpen = true"
+          @blur="onSearchBlur"
           @keydown.enter="selectFirstMatch"
         />
-        <button v-if="searchQuery" class="clear-btn" @click="searchQuery = ''; dropdownOpen = false">✕</button>
+        <button v-if="searchQuery" class="clear-btn" @mousedown.prevent="searchQuery = ''; dropdownOpen = false">✕</button>
         <div v-if="dropdownOpen && filteredStocks.length" class="search-dropdown">
           <div
-            v-for="item in filteredStocks.slice(0, 12)"
+            v-for="item in filteredStocks.slice(0, 20)"
             :key="item.code"
             class="dropdown-item"
             :class="{ active: currentStock && currentStock.code === item.code }"
@@ -29,6 +31,18 @@
         </div>
       </div>
 
+      <select
+        v-if="stocks.length"
+        class="stock-select"
+        :value="selectedCode"
+        aria-label="選擇個股"
+        @change="selectStock($event.target.value)"
+      >
+        <option v-for="item in stocks" :key="item.code" :value="item.code">
+          {{ item.code }} {{ item.name }} (主力 {{ item.chips?.smartScore ?? '-' }})
+        </option>
+      </select>
+
       <div class="nav-controls" v-if="stocks.length">
         <button class="nav-btn" @click="stepStock(-1)" title="上一檔">◀ 上一檔</button>
         <span class="nav-counter">{{ currentIndex + 1 }} / {{ stocks.length }}</span>
@@ -40,6 +54,9 @@
     <div v-if="loading" class="detail-loading">
       <div class="spinner"></div>
       <span>載入個股詳細資料中...</span>
+    </div>
+    <div v-else-if="loadError" class="detail-empty">
+      載入個股資料失敗：{{ loadError }}
     </div>
     <div v-else-if="!currentStock" class="detail-empty">
       找不到對應的個股資料，請從清單選擇或輸入其他代號。
@@ -168,6 +185,135 @@
         </div>
         <div v-else class="no-data-hint">
           本益比區間：{{ currentStock.valuation?.peRangeStr || '暫無完整 EPS 級距資料' }}
+        </div>
+
+        <!-- 互動式本益比河流圖（疊加 60 週線、自訂合理價、移動警戒價） -->
+        <div class="river-section">
+          <div class="river-header">
+            <span class="sub-section-label">🌊 本益比河流圖（近 3 年走勢 × 動態出場參考線）</span>
+            <span class="card-sub" v-if="riverView?.latestPe">最新估算 PE：<b>{{ riverView.latestPe }}x</b></span>
+          </div>
+          <div v-if="chartLoading" class="no-data-hint">載入近 3 年歷史走勢與河流圖中…</div>
+          <template v-else-if="riverView && riverView.closePath">
+            <svg class="river-svg" viewBox="0 0 920 340" role="img" aria-label="本益比河流圖">
+              <g v-for="(t, i) in riverView.yTicks" :key="'ry' + i">
+                <line x1="58" x2="904" :y1="t.y" :y2="t.y" class="svg-grid" />
+                <text x="50" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+              </g>
+              <path v-for="(b, i) in riverView.bands" :key="'rb' + i" :d="b.path" :fill="b.color" fill-opacity="0.62" stroke="none" />
+              <!-- 60 週線 (紫色實線) -->
+              <path v-if="riverView.wma60Path" :d="riverView.wma60Path" class="svg-wma60" />
+              <!-- 收盤價線 (深藍粗線) -->
+              <path :d="riverView.closePath" class="svg-close" />
+              <!-- 合理估價線 (藍色虛線) -->
+              <g v-if="riverView.fairY !== null">
+                <line x1="58" x2="904" :y1="riverView.fairY" :y2="riverView.fairY" class="svg-fair-line" />
+                <text x="898" :y="riverView.fairY - 5" text-anchor="end" class="svg-line-label fair-lbl">合理估價 {{ fmtNum(effectiveFairPrice) }}</text>
+              </g>
+              <!-- 移動停利警戒線 (橘紅點虛線) -->
+              <g v-if="riverView.trailY !== null">
+                <line x1="58" x2="904" :y1="riverView.trailY" :y2="riverView.trailY" class="svg-trail-line" />
+                <text x="64" :y="riverView.trailY - 5" text-anchor="start" class="svg-line-label trail-lbl">警戒價(-{{ trailPctInput }}%) {{ fmtNum(dynamicCalc.trailStopPrice) }}</text>
+              </g>
+              <line x1="58" x2="904" y1="306" y2="306" class="svg-axis" />
+              <text v-for="(t, i) in riverView.xTicks" :key="'rx' + i" :x="t.x" y="328" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+            </svg>
+            <div class="river-legend">
+              <span v-for="lg in riverView.legend" :key="lg.label"><i :style="{ background: lg.color }"></i>{{ lg.label }}</span>
+              <span><i class="line-swatch close-sw"></i>收盤價</span>
+              <span v-if="riverView.wma60Path"><i class="line-swatch wma60-sw"></i>60週線</span>
+              <span v-if="riverView.fairY !== null"><i class="line-swatch fair-sw"></i>合理估價</span>
+              <span v-if="riverView.trailY !== null"><i class="line-swatch trail-sw"></i>移動警戒價</span>
+            </div>
+          </template>
+          <div v-else class="no-data-hint">
+            此檔暫無 <code>chart_history/{{ currentStock.code }}.csv</code> 歷史走勢資料，可先參考上方 6 級距估價尺。
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.5 🛡️ 動態出場策略與互動試算儀表板 -->
+      <div class="info-card dynamic-card">
+        <div class="card-header">
+          <span class="card-title">🛡️ 動態出場策略與移動停利試算（估值分層 × 週線回落 × 60 週線）</span>
+          <span class="card-sub">避免「賺 20% 就賣飛好公司」，調整合理估價與回落 % 即時連動上方河流圖</span>
+        </div>
+
+        <!-- 互動試算參數列 -->
+        <div class="sim-controls">
+          <label class="sim-field">
+            <span>合理估價（元）</span>
+            <div class="sim-input-row">
+              <input
+                v-model.number="customFairPrice"
+                type="number"
+                step="0.5"
+                min="0"
+                class="sim-input"
+                placeholder="輸入重估合理價"
+              />
+              <button type="button" class="sim-reset-btn" @click="resetDynamicInputs" title="重置為系統估算合理價">重置</button>
+            </div>
+          </label>
+
+          <label class="sim-field">
+            <span>高點回落警戒：<b>-{{ trailPctInput }}%</b></span>
+            <input
+              v-model.number="trailPctInput"
+              type="range"
+              min="5"
+              max="25"
+              step="1"
+              class="sim-range"
+            />
+          </label>
+
+          <label class="sim-field">
+            <span>我的買進成本（選填）</span>
+            <input
+              v-model.number="myCostPrice"
+              type="number"
+              step="0.5"
+              min="0"
+              class="sim-input"
+              placeholder="輸入持股成本試算損益"
+            />
+          </label>
+        </div>
+
+        <!-- 動態操作燈號橫幅 -->
+        <div class="dynamic-banner" :class="'zone-' + dynamicCalc.zone">
+          <div class="banner-status">{{ dynamicCalc.statusLabel }}</div>
+          <div class="banner-advice">{{ dynamicCalc.actionAdvice }}</div>
+          <div v-if="costInsight" class="banner-cost-note">{{ costInsight }}</div>
+        </div>
+
+        <!-- 4 大核心動態防守價位 -->
+        <div class="dynamic-metrics-grid">
+          <div class="metric-pill">
+            <span class="m-label">合理估價 / 溢價率</span>
+            <span class="m-val">{{ fmtNum(effectiveFairPrice) }}</span>
+            <span class="m-sub" :class="dynamicCalc.premiumPct > 20 ? 'up-text' : (dynamicCalc.premiumPct <= 0 ? 'down-text' : '')">
+              溢價 {{ fmtSignedPct(dynamicCalc.premiumPct) }}
+            </span>
+          </div>
+          <div class="metric-pill">
+            <span class="m-label">近 52 週最高週收盤</span>
+            <span class="m-val">{{ fmtNum(dynamicCalc.weeklyHigh52w) }}</span>
+            <span class="m-sub">距高點 {{ fmtSignedPct(dynamicCalc.drawdownFromHighPct) }}</span>
+          </div>
+          <div class="metric-pill">
+            <span class="m-label">移動停利警戒價 (-{{ trailPctInput }}%)</span>
+            <span class="m-val warn-text">{{ fmtNum(dynamicCalc.trailStopPrice) }}</span>
+            <span class="m-sub">距警戒 {{ fmtSignedPct(dynamicCalc.bufferToTrailPct) }}</span>
+          </div>
+          <div class="metric-pill">
+            <span class="m-label">60 週線 (60WMA)</span>
+            <span class="m-val">{{ fmtNum(dynamicCalc.wma60) }}</span>
+            <span class="m-sub" :class="dynamicCalc.biasWma60Pct >= 0 ? 'up-text' : 'down-text'">
+              乖離 {{ fmtSignedPct(dynamicCalc.biasWma60Pct) }}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -347,24 +493,41 @@
 
         <div class="info-card">
           <div class="card-header">
-            <span class="card-title">🎯 3 年波段策略回測績效</span>
-            <span class="card-sub">20MA 突破與風控策略驗證</span>
+            <span class="card-title">🎯 3 年策略回測對比（固定停利 vs 動態出場）</span>
+            <span class="card-sub">20MA/+35% 固定停利 vs 溢價-10%減碼+60週線</span>
           </div>
 
+          <table v-if="currentStock.dynamicBacktest" class="mini-table bt-compare-table">
+            <thead>
+              <tr>
+                <th>指標</th>
+                <th>原策略 (20MA/+35%)</th>
+                <th>動態出場 (-10% + 60週線)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-label">年化報酬率 (CAGR)</td>
+                <td :class="changeClass(currentStock.backtest?.cagr)" class="num-bold">{{ fmtSignedPct(currentStock.backtest?.cagr) }}</td>
+                <td :class="changeClass(currentStock.dynamicBacktest?.cagr)" class="num-bold">{{ fmtSignedPct(currentStock.dynamicBacktest?.cagr) }}</td>
+              </tr>
+              <tr>
+                <td class="row-label">累積報酬率</td>
+                <td :class="changeClass(currentStock.backtest?.cumReturn)">{{ fmtSignedPct(currentStock.backtest?.cumReturn) }}</td>
+                <td :class="changeClass(currentStock.dynamicBacktest?.cumReturn)">{{ fmtSignedPct(currentStock.dynamicBacktest?.cumReturn) }}</td>
+              </tr>
+              <tr>
+                <td class="row-label">最大回撤 (MDD)</td>
+                <td class="down-text">{{ fmtPct(currentStock.backtest?.mdd) }}</td>
+                <td class="down-text">{{ fmtPct(currentStock.dynamicBacktest?.mdd) }}</td>
+              </tr>
+            </tbody>
+          </table>
+
           <div class="kv-grid">
-            <div class="kv-item">
-              <span>年化報酬率 (CAGR)</span>
-              <b :class="changeClass(currentStock.backtest?.cagr)">{{ fmtSignedPct(currentStock.backtest?.cagr) }}</b>
-            </div>
-            <div class="kv-item">
-              <span>累積報酬率</span>
-              <b :class="changeClass(currentStock.backtest?.cumReturn)">{{ fmtSignedPct(currentStock.backtest?.cumReturn) }}</b>
-            </div>
-            <div class="kv-item"><span>勝率</span><b>{{ fmtPct(currentStock.backtest?.winRate) }}</b></div>
-            <div class="kv-item"><span>盈虧比</span><b>{{ fmtNum(currentStock.backtest?.profitFactor) }}</b></div>
-            <div class="kv-item"><span>最大回撤 (MDD)</span><b class="down-text">{{ fmtPct(currentStock.backtest?.mdd) }}</b></div>
-            <div class="kv-item"><span>總交易次數</span><b>{{ currentStock.backtest?.trades ?? '-' }} 次</b></div>
+            <div class="kv-item"><span>勝率 / 盈虧比</span><b>{{ fmtPct(currentStock.backtest?.winRate) }} · {{ fmtNum(currentStock.backtest?.profitFactor) }}</b></div>
             <div class="kv-item"><span>買進持有報酬</span><b>{{ fmtSignedPct(currentStock.backtest?.buyHoldReturn) }}</b></div>
+            <div class="kv-item"><span>動態減碼 / 全出</span><b>{{ currentStock.dynamicBacktest?.partialExits ?? 0 }} 次 / {{ currentStock.dynamicBacktest?.fullExits ?? 0 }} 次</b></div>
             <div class="kv-item">
               <span>目前策略狀態</span>
               <b>{{ currentStock.backtest?.status || '-' }}<template v-if="currentStock.backtest?.entryDate && currentStock.backtest.entryDate !== '-'"> ({{ currentStock.backtest.entryDate }})</template></b>
@@ -377,6 +540,8 @@
 </template>
 
 <script>
+import Papa from 'papaparse';
+
 export default {
   name: 'StockDetailView',
   props: {
@@ -388,10 +553,18 @@ export default {
   data() {
     return {
       loading: true,
+      loadError: '',
       stocks: [],
       selectedCode: '',
       searchQuery: '',
-      dropdownOpen: false
+      dropdownOpen: false,
+      // 河流圖與動態出場試算狀態
+      chartLoading: false,
+      chartCache: {},
+      chartPoints: [],
+      customFairPrice: null,
+      trailPctInput: 10,
+      myCostPrice: null
     };
   },
   computed: {
@@ -431,12 +604,179 @@ export default {
     maxDivCash() {
       const list = this.currentStock?.dividends || [];
       return Math.max(1, ...list.map(d => Number(d.cash) || 0));
+    },
+    defaultFairPrice() {
+      const de = this.currentStock?.dynamicExit;
+      if (de?.fairPrice) return de.fairPrice;
+      if (this.peBands.length >= 4) {
+        return Number(((this.peBands[2].price + this.peBands[3].price) / 2).toFixed(2));
+      }
+      return this.currentStock?.price || null;
+    },
+    effectiveFairPrice() {
+      const n = Number(this.customFairPrice);
+      return n > 0 ? n : this.defaultFairPrice;
+    },
+    dynamicCalc() {
+      const s = this.currentStock;
+      const de = s?.dynamicExit || {};
+      const curr = Number(s?.price ?? de.weeklyClose ?? 0);
+      const high52w = Number(de.weeklyHigh52w || curr || 0);
+      const wma60 = Number(de.wma60 || 0);
+      const fair = Number(this.effectiveFairPrice || 0);
+      const trailPct = Math.max(1, Math.min(50, Number(this.trailPctInput) || 10)) / 100;
+
+      const trailStopPrice = high52w > 0 ? Number((high52w * (1 - trailPct)).toFixed(2)) : null;
+      const premiumPct = fair > 0 && curr > 0 ? Number((((curr - fair) / fair) * 100).toFixed(2)) : null;
+      const drawdownFromHighPct = high52w > 0 && curr > 0 ? Number((((curr - high52w) / high52w) * 100).toFixed(2)) : null;
+      const bufferToTrailPct = trailStopPrice > 0 && curr > 0 ? Number((((curr - trailStopPrice) / trailStopPrice) * 100).toFixed(2)) : null;
+      const biasWma60Pct = wma60 > 0 && curr > 0 ? Number((((curr - wma60) / wma60) * 100).toFixed(2)) : null;
+
+      let zone = 'unknown';
+      let statusLabel = '資料不足';
+      let actionAdvice = '尚無足夠週線資料計算動態出場位階。';
+
+      if (curr > 0) {
+        if (fair > 0 && curr <= fair) {
+          zone = 'undervalued';
+          statusLabel = '🟢 低估續抱區（免設停利）';
+          actionAdvice = `現價 ${curr} 低於合理估價 ${fair}（折價 ${Math.abs(premiumPct).toFixed(1)}%）。此時無須啟動移動停利，避免好公司在便宜區被洗出場。`;
+        } else if (wma60 > 0 && curr < wma60) {
+          zone = 'below_wma60';
+          statusLabel = '🔴 跌破 60 週線（長線轉弱）';
+          actionAdvice = `現價 ${curr} 已跌破 60 週線 ${wma60}，且位於合理價之上，建議依長線紀律分批減碼或清倉鎖利。`;
+        } else if (trailStopPrice > 0 && curr <= trailStopPrice) {
+          zone = 'trail_triggered';
+          statusLabel = `🟠 觸發 -${this.trailPctInput}% 移動停利警戒`;
+          actionAdvice = `位於溢價區且自 52 週最高週收盤 ${high52w} 回落破警戒價 ${trailStopPrice}，建議先減碼 1/4（25%），剩餘 3/4 以 60 週線 (${wma60 || '-'}) 防守。`;
+        } else {
+          zone = 'tracking_safe';
+          statusLabel = '🟡 溢價動態追蹤中（安全）';
+          actionAdvice = `高於合理估價 ${fair || '-'}，尚未跌破 -${this.trailPctInput}% 警戒價 ${trailStopPrice || '-'}。可續抱並隨週收盤創高自動上調警戒價！`;
+        }
+      }
+
+      return {
+        weeklyHigh52w: high52w || null,
+        trailStopPrice,
+        wma60: wma60 || null,
+        premiumPct,
+        drawdownFromHighPct,
+        bufferToTrailPct,
+        biasWma60Pct,
+        zone,
+        statusLabel,
+        actionAdvice
+      };
+    },
+    costInsight() {
+      const cost = Number(this.myCostPrice);
+      const curr = Number(this.currentStock?.price || 0);
+      if (!cost || cost <= 0 || !curr) return '';
+      const ret = ((curr - cost) / cost) * 100;
+      const retStr = `${ret >= 0 ? '+' : ''}${ret.toFixed(1)}%`;
+      if (ret >= 20 && this.dynamicCalc.zone === 'undervalued') {
+        return `💡 你的帳面報酬為 ${retStr}（已達傳統 20% 停利點），但股價仍在合理估價 ${this.effectiveFairPrice} 之下——這正是「賺 20% 就跑」容易賣飛好公司的情境，建議續抱！`;
+      }
+      if (ret >= 20 && this.dynamicCalc.zone === 'tracking_safe') {
+        return `💡 你的帳面報酬為 ${retStr}，目前守在移動警戒價 ${this.dynamicCalc.trailStopPrice} 之上，可繼續讓獲利奔跑。`;
+      }
+      if (this.dynamicCalc.zone === 'trail_triggered') {
+        return `⚠️ 你的帳面報酬為 ${retStr}，已觸發回落警戒價 ${this.dynamicCalc.trailStopPrice}，建議先落袋 1/4 鎖住獲利。`;
+      }
+      return `📌 依買進成本 ${cost} 試算，目前帳面報酬率為 ${retStr}。`;
+    },
+    riverView() {
+      const pts = this.chartPoints;
+      if (!pts || pts.length < 2) return null;
+      const L = 58, R = 16, T = 16, B = 306, W = 920;
+      // 每 5 個交易日取樣一點近似週線
+      const sampled = pts.filter((_, i) => i % 5 === 0 || i === pts.length - 1);
+      const multiples = [5, 10, 15, 20, 25, 30];
+      const bandColors = ['#d9f0d3', '#a8ddb5', '#fbe38e', '#fdae61', '#ef6548'];
+
+      let maxY = 0;
+      sampled.forEach((p) => {
+        maxY = Math.max(maxY, p.close || 0);
+        if (p.eps && p.eps > 0) maxY = Math.max(maxY, p.eps * 30);
+      });
+      if (this.effectiveFairPrice) maxY = Math.max(maxY, Number(this.effectiveFairPrice));
+      if (this.dynamicCalc.trailStopPrice) maxY = Math.max(maxY, Number(this.dynamicCalc.trailStopPrice));
+      if (!isFinite(maxY) || maxY <= 0) maxY = 1;
+      maxY *= 1.08;
+
+      const xAt = (i) => L + (W - L - R) * (sampled.length === 1 ? 0 : i / (sampled.length - 1));
+      const yAt = (v) => T + ((maxY - v) / maxY) * (B - T);
+
+      const bands = [];
+      let seg = [];
+      const flush = () => {
+        if (seg.length >= 2) {
+          for (let k = 0; k < multiples.length - 1; k++) {
+            const top = seg.map((i) => `${xAt(i).toFixed(1)},${yAt(sampled[i].eps * multiples[k + 1]).toFixed(1)}`);
+            const bot = seg.slice().reverse().map((i) => `${xAt(i).toFixed(1)},${yAt(sampled[i].eps * multiples[k]).toFixed(1)}`);
+            bands.push({ path: `M${top.join('L')}L${bot.join('L')}Z`, color: bandColors[k] });
+          }
+        }
+        seg = [];
+      };
+      sampled.forEach((p, i) => {
+        if (p.eps && p.eps > 0) seg.push(i);
+        else flush();
+      });
+      flush();
+
+      const closePath = 'M' + sampled.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.close).toFixed(1)}`).join('L');
+
+      // 60 週均線曲線 (sampled 已經近似每週 1 點)
+      let wma60Path = '';
+      const wmaWin = Math.min(60, Math.max(20, Math.floor(sampled.length / 2)));
+      if (sampled.length >= wmaWin) {
+        let sum = 0;
+        sampled.forEach((p, i) => {
+          sum += p.close;
+          if (i >= wmaWin) sum -= sampled[i - wmaWin].close;
+          if (i >= wmaWin - 1) {
+            const avg = sum / wmaWin;
+            wma60Path += `${wma60Path ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(avg).toFixed(1)}`;
+          }
+        });
+      }
+
+      const fairY = this.effectiveFairPrice > 0 ? yAt(Number(this.effectiveFairPrice)) : null;
+      const trailY = this.dynamicCalc.trailStopPrice > 0 ? yAt(Number(this.dynamicCalc.trailStopPrice)) : null;
+      const dec = maxY >= 100 ? 0 : (maxY >= 10 ? 1 : 2);
+      const yTicks = [0, 1, 2, 3, 4].map((i) => {
+        const v = (maxY * i) / 4;
+        return { y: yAt(v), label: v.toFixed(dec) };
+      });
+      const xIdx = [...new Set([0, Math.floor(sampled.length * 0.25), Math.floor(sampled.length * 0.5), Math.floor(sampled.length * 0.75), sampled.length - 1])];
+      const xTicks = xIdx.map((j) => ({
+        x: Math.min(W - R - 20, Math.max(L + 20, xAt(j))),
+        label: (sampled[j]?.date || '').slice(0, 7)
+      }));
+
+      const lastPt = sampled[sampled.length - 1];
+      const latestPe = lastPt?.eps > 0 ? (lastPt.close / lastPt.eps).toFixed(1) : null;
+      const legend = bandColors.map((color, k) => ({ color, label: `${multiples[k]}~${multiples[k + 1]}x` }));
+
+      return { bands, closePath, wma60Path, fairY, trailY, yTicks, xTicks, legend, latestPe };
     }
   },
   watch: {
     initialCode(newVal) {
       if (newVal) {
         this.selectedCode = String(newVal).split('.')[0].trim();
+      }
+    },
+    currentStock: {
+      immediate: true,
+      handler(stock) {
+        if (stock && stock.code) {
+          this.resetDynamicInputs();
+          this.myCostPrice = null;
+          this.loadChartHistory(stock.code);
+        }
       }
     },
     externalStocks(newList) {
@@ -464,17 +804,59 @@ export default {
   },
   methods: {
     async loadDetailsJson() {
+      this.loadError = '';
       try {
         const url = `${import.meta.env.BASE_URL}Stock_GVI_Details.json`;
         const res = await fetch(url);
-        if (!res.ok) throw new Error('Failed to load Stock_GVI_Details.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         this.stocks = json.stocks || [];
       } catch (e) {
         console.error('StockDetailView load error:', e);
+        this.loadError = e?.message || '資料格式錯誤';
         this.stocks = [];
       } finally {
         this.loading = false;
+      }
+    },
+    onSearchBlur() {
+      setTimeout(() => {
+        this.dropdownOpen = false;
+      }, 150);
+    },
+    resetDynamicInputs() {
+      this.customFairPrice = this.defaultFairPrice;
+      this.trailPctInput = 10;
+    },
+    async loadChartHistory(code) {
+      if (!code || typeof window === 'undefined') return;
+      if (this.chartCache[code]) {
+        this.chartPoints = this.chartCache[code];
+        return;
+      }
+      this.chartLoading = true;
+      try {
+        const url = `${import.meta.env.BASE_URL}chart_history/${code}.csv`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          this.chartPoints = [];
+          return;
+        }
+        const text = await res.text();
+        const parsed = Papa.parse(text, { header: true, skipEmptyLines: true }).data || [];
+        const pts = parsed
+          .map((r) => ({
+            date: String(r.date || '').trim(),
+            close: parseFloat(r.close),
+            eps: r.eps_ttm !== undefined && r.eps_ttm !== '' ? parseFloat(r.eps_ttm) : null
+          }))
+          .filter((p) => p.date && isFinite(p.close));
+        this.chartCache[code] = pts;
+        this.chartPoints = pts;
+      } catch (e) {
+        this.chartPoints = [];
+      } finally {
+        this.chartLoading = false;
       }
     },
     ensureSelected() {
@@ -665,6 +1047,18 @@ export default {
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 10px;
+}
+
+.stock-select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg, #fff);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 190px;
+  cursor: pointer;
 }
 
 .nav-controls {
@@ -1192,4 +1586,175 @@ export default {
 .up-text { color: #dc2626 !important; }
 .down-text { color: #059669 !important; }
 .warn-text { color: #d97706 !important; }
+
+/* 本益比河流圖 */
+.river-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--vp-c-divider, #cbd5e1);
+}
+
+.river-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.river-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.svg-grid { stroke: var(--vp-c-divider, #e2e8f0); stroke-width: 1; }
+.svg-axis { stroke: var(--vp-c-text-3, #94a3b8); stroke-width: 1; }
+.svg-tick { fill: var(--vp-c-text-2, #64748b); font-size: 11px; }
+.svg-close { fill: none; stroke: #0f172a; stroke-width: 2.2; }
+.svg-wma60 { fill: none; stroke: #7c3aed; stroke-width: 1.8; opacity: 0.9; }
+.svg-fair-line { stroke: #2563eb; stroke-width: 1.8; stroke-dasharray: 6 4; }
+.svg-trail-line { stroke: #ea580c; stroke-width: 1.8; stroke-dasharray: 3 3; }
+.svg-line-label { font-size: 11px; font-weight: 700; }
+.fair-lbl { fill: #2563eb; }
+.trail-lbl { fill: #ea580c; }
+
+.river-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.river-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.line-swatch { height: 3px !important; width: 16px !important; }
+.close-sw { background: #0f172a; }
+.wma60-sw { background: #7c3aed; }
+.fair-sw { background: #2563eb; }
+.trail-sw { background: #ea580c; }
+
+/* 動態出場試算面板 */
+.dynamic-card {
+  border-left: 4px solid #7c3aed;
+}
+
+.sim-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 14px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.sim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  font-weight: 600;
+}
+
+.sim-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.sim-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg, #fff);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sim-reset-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg, #fff);
+  color: var(--vp-c-text-2, #475569);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sim-reset-btn:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.sim-range {
+  width: 100%;
+  accent-color: #7c3aed;
+  margin-top: 6px;
+}
+
+.dynamic-banner {
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border-left: 4px solid #64748b;
+  background: var(--vp-c-bg-soft, #f8fafc);
+}
+
+.dynamic-banner.zone-undervalued { border-left-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+.dynamic-banner.zone-tracking_safe { border-left-color: #eab308; background: rgba(234, 179, 8, 0.09); }
+.dynamic-banner.zone-trail_triggered { border-left-color: #f97316; background: rgba(249, 115, 22, 0.1); }
+.dynamic-banner.zone-below_wma60 { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+
+.banner-status {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+  margin-bottom: 4px;
+}
+
+.banner-advice {
+  font-size: 13px;
+  color: var(--vp-c-text-2, #334155);
+  line-height: 1.5;
+}
+
+.banner-cost-note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--vp-c-divider, #cbd5e1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.dynamic-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.m-sub {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.bt-compare-table {
+  margin-bottom: 12px !important;
+}
 </style>

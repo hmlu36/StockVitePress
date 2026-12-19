@@ -2,6 +2,4 @@
 import CsvTable from '/.vitepress/components/CsvTable.vue';
 </script>
 
-# Hello World
-
-<CsvTable csvFilePath="release.csv" />
+<CsvTable csvFilePath="bindex_sorteasic_.csv" />
