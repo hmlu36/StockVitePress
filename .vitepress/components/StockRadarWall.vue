@@ -63,6 +63,11 @@
         <button type="button" class="f-pill" :class="{ active: quickFilter === 'triple' }" @click="quickFilter = 'triple'">⚡ 三線同出</button>
         <button type="button" class="f-pill" :class="{ active: quickFilter === 'bigAdd' }" @click="quickFilter = 'bigAdd'">🐋 大戶增持</button>
         <button type="button" class="f-pill" :class="{ active: quickFilter === 'basePattern' }" @click="quickFilter = 'basePattern'">📦 築底試盤/起漲</button>
+        <button type="button" class="f-pill" :class="{ active: quickFilter === 'fiveVal4' }" @click="quickFilter = 'fiveVal4'">💎 價值五條件(4+)</button>
+        <button type="button" class="f-pill" :class="{ active: quickFilter === 'fiveVal5' }" @click="quickFilter = 'fiveVal5'">🏆 五條件全過(5/5)</button>
+        <button type="button" class="f-pill" :class="{ active: quickFilter === 'pe10' }" @click="quickFilter = 'pe10'">🏷️ PE≤10</button>
+        <button type="button" class="f-pill" :class="{ active: quickFilter === 'emilyGood' }" @click="quickFilter = 'emilyGood'">🏛️ 艾蜜莉優良</button>
+        <button type="button" class="f-pill" :class="{ active: quickFilter === 'zuluStrong' }" @click="quickFilter = 'zuluStrong'">🦅 祖魯強勢成長</button>
 
         <input
           v-model.trim="searchQuery"
@@ -161,6 +166,10 @@
           <span v-else-if="item.tripleSignal?.passedCoreCount === 2" class="mini-tag tag-near">2/3觀察</span>
           <span v-if="item.baseBreakout?.status === 'breakout'" class="mini-tag tag-bb-go">🚀起漲</span>
           <span v-else-if="item.baseBreakout?.status === 'trial_vol'" class="mini-tag tag-bb-trial">試盤{{ item.baseBreakout.trialVolCount }}次</span>
+          <span v-if="item.fiveValue?.passedCount === 5" class="mini-tag tag-fv5">💎5/5</span>
+          <span v-else-if="item.fiveValue?.passedCount === 4" class="mini-tag tag-fv4">價值4/5</span>
+          <span v-if="item.emilyCheck?.grade === '優良'" class="mini-tag tag-emily">體質{{ item.emilyCheck.passed }}/{{ item.emilyCheck.checked }}</span>
+          <span v-if="item.zuluCheck?.grade === '強勢成長'" class="mini-tag tag-zulu">祖魯{{ item.zuluCheck.passed }}/{{ item.zuluCheck.checked }}</span>
         </div>
 
         <!-- 迷你 K 線 + 成交量 SVG -->
@@ -429,6 +438,16 @@ export default {
         list = list.filter(s => (s.deltaOver1000 || 0) > 0);
       } else if (this.quickFilter === 'basePattern') {
         list = list.filter(s => ['breakout', 'trial_vol'].includes(s.baseBreakout?.status));
+      } else if (this.quickFilter === 'fiveVal4') {
+        list = list.filter(s => (s.fiveValue?.passedCount || 0) >= 4);
+      } else if (this.quickFilter === 'fiveVal5') {
+        list = list.filter(s => s.fiveValue?.passedCount === 5);
+      } else if (this.quickFilter === 'pe10') {
+        list = list.filter(s => s.fiveValue?.cond5Pe10 || (s.valuation?.pe > 0 && s.valuation?.pe <= 10));
+      } else if (this.quickFilter === 'emilyGood') {
+        list = list.filter(s => s.emilyCheck?.grade === '優良');
+      } else if (this.quickFilter === 'zuluStrong') {
+        list = list.filter(s => s.zuluCheck?.grade === '強勢成長');
       }
       if (this.selectedIndustry) {
         list = list.filter(s => s.shortIndustry === this.selectedIndustry);
@@ -980,6 +999,10 @@ export default {
 .tag-near { background: rgba(234, 179, 8, 0.18); color: #a16207; }
 .tag-bb-go { background: rgba(239, 68, 68, 0.18); color: #b91c1c; }
 .tag-bb-trial { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
+.tag-fv5 { background: rgba(139, 92, 246, 0.18); color: #6d28d9; }
+.tag-fv4 { background: rgba(139, 92, 246, 0.11); color: #7c3aed; }
+.tag-emily { background: rgba(14, 165, 233, 0.14); color: #0369a1; }
+.tag-zulu { background: rgba(217, 119, 6, 0.15); color: #b45309; }
 
 /* Mini K-line SVG */
 .mini-chart-box {

@@ -61,6 +61,24 @@
         <span class="excl-count">({{ tripleSignalCount }})</span>
       </label>
 
+      <label class="exclude-toggle fv-toggle" title="僅篩選『價值五條件（連2~3年獲利增 + 殖利率>=3% + 配發率>=30% + 經常性收入 + PE<=15）』符合 4~5 項之個股">
+        <input v-model="onlyFiveValue" type="checkbox" />
+        <span>💎 價值五條件(4+)</span>
+        <span class="excl-count">({{ fiveValueCount }})</span>
+      </label>
+
+      <label class="exclude-toggle emily-toggle" title="僅篩選『艾蜜莉企業體質 10 大條件』評為優良之個股">
+        <input v-model="onlyEmilyGood" type="checkbox" />
+        <span>🏛️ 艾蜜莉優良</span>
+        <span class="excl-count">({{ emilyGoodCount }})</span>
+      </label>
+
+      <label class="exclude-toggle zulu-toggle" title="僅篩選『祖魯法則（小型高成長股）』評為強勢成長之個股">
+        <input v-model="onlyZuluStrong" type="checkbox" />
+        <span>🦅 祖魯成長</span>
+        <span class="excl-count">({{ zuluStrongCount }})</span>
+      </label>
+
       <div class="nav-controls" v-if="visibleStocks.length">
         <button class="nav-btn" @click="stepStock(-1)" title="上一檔">◀ 上一檔</button>
         <span class="nav-counter">{{ currentIndex + 1 }} / {{ visibleStocks.length }}</span>
@@ -689,6 +707,45 @@
           <span class="card-sub">財務健康評分：<b>{{ fmtNum(currentStock.scores?.financialHealthScore) }}</b> / 100 · CS 評等：<b>{{ currentStock.scores?.csGrade || '-' }}</b></span>
         </div>
 
+        <!-- 💎 價值五條件檢核（長期獲利 + 高殖利率 + 穩定配發 + 經常性收入 + 低本益比） -->
+        <div v-if="currentStock.fiveValue" class="fv-card-box">
+          <div class="tr-header">
+            <span class="sub-section-label">💎 價值五條件檢核</span>
+            <span class="badge" :class="currentStock.fiveValue.passedCount === 5 ? 'fv5-badge' : (currentStock.fiveValue.passedCount >= 4 ? 'good-badge' : 'neutral-badge')">
+              {{ currentStock.fiveValue.passedCount }} / 5 符合<template v-if="currentStock.fiveValue.cond5Pe10"> · ★PE≤10超便宜</template>
+            </span>
+          </div>
+          <div class="fv-grid">
+            <div class="fv-pill" :class="currentStock.fiveValue.cond1ProfitUp ? 'fv-pass' : 'fv-fail'">
+              <span class="fv-t">① 近2~3年淨利連增 {{ currentStock.fiveValue.cond1ProfitUp ? '✅' : '—' }}</span>
+              <b class="fv-v">{{ currentStock.fiveValue.cond1ProfitUp ? `${currentStock.fiveValue.cond1Years}年連增` : '未達連增' }}</b>
+              <span class="fv-sub" v-if="currentStock.fiveValue.netIncomeTrend?.length">
+                {{ currentStock.fiveValue.netIncomeTrend.map(n => `${n.year}:${n.netIncomeBillion}億`).join(' / ') }}
+              </span>
+            </div>
+            <div class="fv-pill" :class="currentStock.fiveValue.cond2Yield3 ? 'fv-pass' : 'fv-fail'">
+              <span class="fv-t">② 殖利率 ≥ 3% {{ currentStock.fiveValue.cond2Yield3 ? '✅' : '—' }}</span>
+              <b class="fv-v">{{ fmtPct(currentStock.fiveValue.dividendYieldPct) }}</b>
+              <span class="fv-sub">現金殖利率門檻</span>
+            </div>
+            <div class="fv-pill" :class="currentStock.fiveValue.cond3Payout30 ? 'fv-pass' : 'fv-fail'">
+              <span class="fv-t">③ 配發率 ≥ 30% {{ currentStock.fiveValue.cond3Payout30 ? '✅' : '—' }}</span>
+              <b class="fv-v">{{ fmtPct(currentStock.fiveValue.payoutRatioPct) }}</b>
+              <span class="fv-sub">現金股利 / EPS</span>
+            </div>
+            <div class="fv-pill" :class="currentStock.fiveValue.cond4Recurring ? 'fv-pass' : 'fv-fail'">
+              <span class="fv-t">④ 經常性收入體質 {{ currentStock.fiveValue.cond4Recurring ? '✅' : '—' }}</span>
+              <b class="fv-v">{{ currentStock.fiveValue.cond4Recurring ? '符合' : '偏波動' }}</b>
+              <span class="fv-sub">{{ currentStock.fiveValue.recurringNote }}</span>
+            </div>
+            <div class="fv-pill" :class="currentStock.fiveValue.cond5Pe15 ? 'fv-pass' : 'fv-fail'">
+              <span class="fv-t">⑤ 本益比 ≤ 15倍 {{ currentStock.fiveValue.cond5Pe15 ? '✅' : '—' }}</span>
+              <b class="fv-v">{{ fmtNum(currentStock.fiveValue.pe) }}x</b>
+              <span class="fv-sub">{{ currentStock.fiveValue.cond5Pe10 ? '★ ≤10倍 優先低估區' : (currentStock.fiveValue.cond5Pe15 ? '符合 ≤15倍' : '高於 15倍') }}</span>
+            </div>
+          </div>
+        </div>
+
         <div class="gates-row">
           <span class="gate-pill" :class="passClass(currentStock.scores?.l1Profit)">L1 獲利能力：{{ currentStock.scores?.l1Profit || '-' }}</span>
           <span class="gate-pill" :class="passClass(currentStock.scores?.l2Safety)">L2 財務安全：{{ currentStock.scores?.l2Safety || '-' }}</span>
@@ -839,6 +896,78 @@
                   <td :class="{ 'num-bold': qi === 0 }">{{ fmtPct(q.grossMargin) }}</td>
                   <td :class="{ 'num-bold': qi === 0 }">{{ fmtPct(q.opMargin) }}</td>
                   <td :class="{ 'num-bold': qi === 0 }">{{ fmtPct(q.netMargin) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 🏛️ 艾蜜莉企業體質 10 大條件檢核（對應書中表 2） -->
+        <div v-if="currentStock.emilyCheck" class="emily-box">
+          <div class="tr-header">
+            <span class="sub-section-label">🏛️ 艾蜜莉企業體質 10 大條件檢核（表 2）</span>
+            <span class="badge" :class="currentStock.emilyCheck.grade === '優良' ? 'pass-gate' : (currentStock.emilyCheck.grade === '正常' ? 'good-badge' : 'down-badge')">
+              {{ currentStock.emilyCheck.passed }} / {{ currentStock.emilyCheck.checked }} 合格 · {{ currentStock.emilyCheck.grade }}
+            </span>
+          </div>
+          <div class="pe-bands-table-wrap">
+            <table class="mini-table emily-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>評估條件</th>
+                  <th>合格標準</th>
+                  <th>目前數值 / 說明</th>
+                  <th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in currentStock.emilyCheck.items" :key="'em-' + row.no">
+                  <td class="num-bold">{{ row.no }}</td>
+                  <td class="row-label">{{ row.title }}</td>
+                  <td class="em-std">{{ row.std }}</td>
+                  <td class="em-val">{{ row.value }}</td>
+                  <td>
+                    <span v-if="row.state === 'pass'" class="em-tag em-pass">✅ 合格</span>
+                    <span v-else-if="row.state === 'fail'" class="em-tag em-fail">❌ 注意</span>
+                    <span v-else class="em-tag em-na">— 待補</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 🦅 祖魯法則：小型高成長股 14 項評估 -->
+        <div v-if="currentStock.zuluCheck" class="zulu-box">
+          <div class="tr-header">
+            <span class="sub-section-label">🦅 「祖魯法則」分析評估法（小型高成長股 14 項）</span>
+            <span class="badge" :class="currentStock.zuluCheck.grade === '強勢成長' ? 'hot-badge' : (currentStock.zuluCheck.grade === '觀察' ? 'good-badge' : 'neutral-badge')">
+              {{ currentStock.zuluCheck.passed }} / {{ currentStock.zuluCheck.checked }} 合格 · {{ currentStock.zuluCheck.grade }}<template v-if="currentStock.zuluCheck.peg !== null"> · PEG {{ currentStock.zuluCheck.peg }}</template>
+            </span>
+          </div>
+          <div class="pe-bands-table-wrap">
+            <table class="mini-table emily-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>評估條件</th>
+                  <th>合格標準</th>
+                  <th>目前數值 / 說明</th>
+                  <th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in currentStock.zuluCheck.items" :key="'zu-' + row.no">
+                  <td class="num-bold">{{ row.no }}</td>
+                  <td class="row-label">{{ row.title }}</td>
+                  <td class="em-std">{{ row.std }}</td>
+                  <td class="em-val">{{ row.value }}</td>
+                  <td>
+                    <span v-if="row.state === 'pass'" class="em-tag em-pass">✅ 合格</span>
+                    <span v-else-if="row.state === 'fail'" class="em-tag em-fail">❌ 未達</span>
+                    <span v-else class="em-tag em-na">— 待補/質化</span>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -1080,6 +1209,9 @@ export default {
       excludeCyclical: true,
       onlyThreeUp: false,
       onlyTripleSignal: false,
+      onlyFiveValue: false,
+      onlyEmilyGood: false,
+      onlyZuluStrong: false,
       // 河流圖與動態出場試算狀態
       chartLoading: false,
       chartCache: {},
@@ -1104,7 +1236,34 @@ export default {
       if (this.onlyTripleSignal) {
         list = list.filter(s => s.tripleSignal?.isSignalToday || (s.tripleSignal?.passedCoreCount || 0) >= 2);
       }
+      if (this.onlyFiveValue) {
+        list = list.filter(s => (s.fiveValue?.passedCount || 0) >= 4);
+      }
+      if (this.onlyEmilyGood) {
+        list = list.filter(s => s.emilyCheck?.grade === '優良');
+      }
+      if (this.onlyZuluStrong) {
+        list = list.filter(s => s.zuluCheck?.grade === '強勢成長');
+      }
       return list;
+    },
+    zuluStrongCount() {
+      const base = this.excludeCyclical
+        ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
+        : this.stocks;
+      return base.filter(s => s.zuluCheck?.grade === '強勢成長').length;
+    },
+    emilyGoodCount() {
+      const base = this.excludeCyclical
+        ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
+        : this.stocks;
+      return base.filter(s => s.emilyCheck?.grade === '優良').length;
+    },
+    fiveValueCount() {
+      const base = this.excludeCyclical
+        ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
+        : this.stocks;
+      return base.filter(s => (s.fiveValue?.passedCount || 0) >= 4).length;
     },
     excludedCount() {
       return this.stocks.filter(s => s.industryFilter?.isExcluded).length;
@@ -3231,5 +3390,121 @@ export default {
 
 .bb-metrics b {
   color: var(--vp-c-text-1, #0f172a);
+}
+
+/* 價值五條件檢核 */
+.fv-toggle {
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.fv5-badge {
+  background: rgba(139, 92, 246, 0.18);
+  color: #6d28d9;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  font-weight: 700;
+}
+
+.fv-card-box {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-left: 4px solid #7c3aed;
+}
+
+.fv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.fv-pill {
+  background: var(--vp-c-bg, #fff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fv-pill.fv-pass {
+  border-color: rgba(124, 58, 237, 0.45);
+  background: rgba(124, 58, 237, 0.05);
+}
+
+.fv-t {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.fv-v {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.fv-sub {
+  font-size: 10px;
+  color: var(--vp-c-text-3, #64748b);
+  line-height: 1.3;
+}
+
+/* 艾蜜莉 10 大企業體質檢核表 */
+.emily-toggle {
+  border-color: rgba(14, 165, 233, 0.5);
+}
+
+.emily-box {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-left: 4px solid #0284c7;
+}
+
+.emily-table td {
+  font-size: 12px;
+}
+
+.em-std {
+  text-align: left !important;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.em-val {
+  text-align: left !important;
+  color: var(--vp-c-text-1, #0f172a);
+  font-weight: 600;
+}
+
+.em-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.em-pass { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.em-fail { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+.em-na   { background: var(--vp-c-bg-mute, #e2e8f0); color: #64748b; }
+
+/* 祖魯法則樣式 */
+.zulu-toggle {
+  border-color: rgba(217, 119, 6, 0.5);
+}
+
+.zulu-box {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-left: 4px solid #d97706;
 }
 </style>

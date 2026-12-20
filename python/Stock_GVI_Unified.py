@@ -1307,6 +1307,381 @@ def run_triple_signal_backtest(df_p, fast=12, slow=26, sig=9, bb_len=20, bb_k=2.
     except Exception:
         return res
 
+def calculate_zulu_checks(stock_dict):
+    """
+    『祖魯法則』分析評估法（小型高成長股 14 項評估，對應書中延伸學習）。
+    註：質化或無免費資料的項目（融資比率、經營階層樂觀）標記為 'na'（待補/質化）。
+    """
+    fin = stock_dict.get('financials') or {}
+    val = stock_dict.get('valuation') or {}
+    chips = stock_dict.get('chips') or {}
+    de = stock_dict.get('dynamicExit') or {}
+    ts = stock_dict.get('tripleSignal') or {}
+
+    pe = val.get('pe')
+    eg = fin.get('earningsGrowth')
+    roe = fin.get('roe')
+    gm = fin.get('grossMargin')
+    opm = fin.get('opMargin')
+    debt = fin.get('debtRatio')
+    fcf = fin.get('fcfPerShare')
+    cap = stock_dict.get('capital')
+    cap_b = round(float(cap) / 1e8, 1) if cap else None
+    over1000 = chips.get('over1000Pct')
+    bias_w60 = de.get('biasWma60Pct')
+    dist_m20 = ts.get('distMa20Pct')
+
+    # 1. PEG < 0.66 (< 0.5 更好)
+    peg = None
+    if pe is not None and eg is not None and float(pe) > 0 and float(eg) > 0:
+        peg = round(float(pe) / float(eg), 2)
+    c1_state = ('pass' if peg < 0.66 else 'fail') if peg is not None else 'na'
+    c1_val = f"PEG {peg}x" + (" (★<0.5)" if (peg is not None and peg < 0.5) else "") if peg is not None else '待補/無成長率'
+
+    # 2. PE < 15
+    c2_state = ('pass' if 0 < float(pe) < 15 else 'fail') if pe is not None else 'na'
+    c2_val = f"{round(float(pe), 2)}x" if pe is not None else '待補'
+
+    # 3. ROE > 15%
+    c3_state = ('pass' if float(roe) > 15 else 'fail') if roe is not None else 'na'
+    c3_val = f"{round(float(roe), 2)}%" if roe is not None else '待補'
+
+    # 4. EPS/獲利年增率 >= 15%
+    c4_state = ('pass' if float(eg) >= 15 else 'fail') if eg is not None else 'na'
+    c4_val = f"年增 {round(float(eg), 1)}%" if eg is not None else '待補'
+
+    # 5. 毛利率 > 15%
+    c5_state = ('pass' if float(gm) > 15 else 'fail') if gm is not None else 'na'
+    c5_val = f"{round(float(gm), 2)}%" if gm is not None else '待補'
+
+    # 6. 負債比 < 50%
+    c6_state = ('pass' if float(debt) < 50 else 'fail') if debt is not None else 'na'
+    c6_val = f"{round(float(debt), 1)}%" if debt is not None else '待補'
+
+    # 7. 自由現金流 > 0
+    c7_state = ('pass' if float(fcf) > 0 else 'fail') if fcf is not None else 'na'
+    c7_val = f"每股 {fcf}" if fcf is not None else '待補'
+
+    # 9. 股本小 (<= 50 億元)
+    c9_state = ('pass' if cap_b <= 50 else 'fail') if cap_b is not None else 'na'
+    c9_val = f"{cap_b} 億元" if cap_b is not None else '待補'
+
+    # 10. 大股東持股 >= 20% (TDCC 千張大戶代理)
+    c10_state = ('pass' if float(over1000) >= 20 else 'fail') if over1000 is not None else 'na'
+    c10_val = f"千張大戶 {round(float(over1000), 1)}%" if over1000 is not None else '待補'
+
+    # 13. 股價相對強度高 (站上 60 週線或 20MA 且正乖離)
+    if bias_w60 is not None:
+        c13_state = 'pass' if float(bias_w60) > 0 else 'fail'
+        c13_val = f"60週線乖離 {round(float(bias_w60), 1)}%"
+    elif dist_m20 is not None:
+        c13_state = 'pass' if float(dist_m20) > 0 else 'fail'
+        c13_val = f"20MA乖離 {round(float(dist_m20), 1)}%"
+    else:
+        c13_state = 'na'
+        c13_val = '待補'
+
+    # 14. 公司具競爭優勢 (毛利率 >= 30% 且 營益率 >= 15%)
+    if gm is not None and opm is not None:
+        c14_state = 'pass' if (float(gm) >= 30 and float(opm) >= 15) else 'fail'
+        c14_val = f"毛利{round(float(gm),1)}% / 營益{round(float(opm),1)}%"
+    else:
+        c14_state = 'na'
+        c14_val = '待補'
+
+    items = [
+        {'no': 1, 'title': '本益成長比 (PEG)', 'std': '< 0.66倍 (<0.5更好)', 'state': c1_state, 'value': c1_val},
+        {'no': 2, 'title': '本益比 (PE)', 'std': '< 15倍', 'state': c2_state, 'value': c2_val},
+        {'no': 3, 'title': '股東權益報酬率 (ROE)', 'std': '> 15% (理想連3年增)', 'state': c3_state, 'value': c3_val},
+        {'no': 4, 'title': '獲利 / EPS 年增率', 'std': '年增 ≥ 15%', 'state': c4_state, 'value': c4_val},
+        {'no': 5, 'title': '毛利率', 'std': '> 15%', 'state': c5_state, 'value': c5_val},
+        {'no': 6, 'title': '負債比', 'std': '< 50%', 'state': c6_state, 'value': c6_val},
+        {'no': 7, 'title': '自由現金流量', 'std': '> 0', 'state': c7_state, 'value': c7_val},
+        {'no': 8, 'title': '總市值不能太高', 'std': '小型/中型成長股', 'state': c9_state, 'value': c9_val + ' (以股本代理)' if cap_b else '待補'},
+        {'no': 9, 'title': '股本小', 'std': '≤ 50 億元', 'state': c9_state, 'value': c9_val},
+        {'no': 10, 'title': '大股東持股比率', 'std': '≥ 20% (千張大戶代理)', 'state': c10_state, 'value': c10_val},
+        {'no': 11, 'title': '融資比率', 'std': '< 5%', 'state': 'na', 'value': '待補(融資餘額)'},
+        {'no': 12, 'title': '經營階層樂觀', 'std': '法說/展望偏多', 'state': 'na', 'value': '質化評估'},
+        {'no': 13, 'title': '股價相對強度高', 'std': '站上 60 週線 / 強勢', 'state': c13_state, 'value': c13_val},
+        {'no': 14, 'title': '公司具競爭優勢', 'std': '毛利≥30% & 營益≥15%', 'state': c14_state, 'value': c14_val},
+    ]
+    checked = [x for x in items if x['state'] != 'na']
+    passed = sum(1 for x in checked if x['state'] == 'pass')
+    ratio = round((passed / len(checked)) * 100, 1) if checked else 0.0
+    grade = '強勢成長' if (checked and ratio >= 75) else ('觀察' if (checked and ratio >= 55) else '一般')
+    return {
+        'peg': peg,
+        'passed': passed,
+        'checked': len(checked),
+        'ratio': ratio,
+        'grade': grade,
+        'items': items,
+    }
+
+def calculate_emily_10_checks(stock_dict):
+    """
+    艾蜜莉定存股 — 評估企業體質 10 大條件檢核（對應書中表 2）
+    註：部分需多年度 MOPS 明細的欄位（如營收灌水率、股本膨脹率、質押比）於無資料時標記為 'na'（待補資料），
+    不誤判為不合格。
+    """
+    fin = stock_dict.get('financials') or {}
+    val = stock_dict.get('valuation') or {}
+    chips = stock_dict.get('chips') or {}
+    ind = stock_dict.get('industryFilter') or {}
+    fv = stock_dict.get('fiveValue') or {}
+    divs = stock_dict.get('dividends') or []
+
+    eps = val.get('eps')
+    ni_trend = fv.get('netIncomeTrend') or []
+    # 1. 是否年年賺錢 (EPS > 0 且近年度淨利皆 > 0)
+    if ni_trend:
+        c1_pass = all((x.get('netIncomeBillion') or 0) > 0 for x in ni_trend) and ((eps or 0) > 0 if eps is not None else True)
+        c1_val = f"近{len(ni_trend)}年皆獲利" if c1_pass else f"近{len(ni_trend)}年有虧損"
+        c1_state = 'pass' if c1_pass else 'fail'
+    elif eps is not None:
+        c1_state = 'pass' if eps > 0 else 'fail'
+        c1_val = f"EPS {eps}"
+    else:
+        c1_state = 'na'
+        c1_val = '待補資料'
+
+    # 2. 是否是燒錢產業 (非4大慘業; 盈餘再投資比率待補)
+    excl_reason = str(ind.get('reason') or '')
+    is_four_bad = '四大慘業' in excl_reason
+    c2_state = 'fail' if is_four_bad else 'pass'
+    c2_val = excl_reason if is_four_bad else '非4大慘業'
+
+    # 3. 是否體質幼弱 (上市>=7年, 股本>50億, 每股淨值>15元)
+    listed = str(stock_dict.get('listedDate') or '').strip()
+    listed_years = None
+    if len(listed) >= 4 and listed[:4].isdigit():
+        yr_num = int(listed[:4])
+        if yr_num > 1900:
+            listed_years = datetime.date.today().year - yr_num
+    cap = stock_dict.get('capital')
+    cap_b = round(float(cap) / 1e8, 1) if cap else None
+    bvps = fin.get('bvps')
+
+    checks_3 = []
+    if listed_years is not None:
+        checks_3.append(listed_years >= 7)
+    if cap_b is not None:
+        checks_3.append(cap_b > 50)
+    if bvps is not None:
+        checks_3.append(float(bvps) > 15)
+    c3_state = ('pass' if all(checks_3) else 'fail') if checks_3 else 'na'
+    parts_3 = []
+    if listed_years is not None:
+        parts_3.append(f"上市{listed_years}年")
+    if cap_b is not None:
+        parts_3.append(f"股本{cap_b}億")
+    if bvps is not None:
+        parts_3.append(f"淨值{bvps}元")
+    c3_val = ' / '.join(parts_3) if parts_3 else '待補資料'
+
+    # 4. 是否靠副業賺錢 (本業收入比率 > 80%)
+    core = fin.get('coreRatio')
+    if core is not None:
+        c4_state = 'pass' if float(core) > 80 else 'fail'
+        c4_val = f"本業比 {round(float(core), 1)}%"
+    else:
+        c4_state = 'na'
+        c4_val = '待補資料'
+
+    # 5. 是否業外虧損 (業外損失比率 < 20% -> nonOpRatio >= -20% 且 coreRatio <= 120%)
+    non_op_r = fin.get('nonOpRatio')
+    if non_op_r is not None:
+        c5_state = 'pass' if float(non_op_r) >= -20 else 'fail'
+        c5_val = f"業外比 {round(float(non_op_r), 1)}%"
+    elif core is not None:
+        c5_state = 'pass' if float(core) <= 120 else 'fail'
+        c5_val = f"業外比 {round(100 - float(core), 1)}%"
+    else:
+        c5_state = 'na'
+        c5_val = '待補資料'
+
+    # 6. 是否營收灌水 (需應收帳款+存貨明細，目前標記待補)
+    c6_state = 'na'
+    c6_val = '待補(應收/存貨)'
+
+    # 7. 是否現金斷水流 (營業現金流>0、自由現金流>0、穩定配息)
+    ocf = fin.get('ocfPerShare')
+    fcf = fin.get('fcfPerShare')
+    div_yrs = sum(1 for d in divs if (d.get('cash') or 0) > 0)
+    c7_parts = []
+    c7_bools = []
+    if ocf is not None:
+        c7_bools.append(float(ocf) > 0)
+        c7_parts.append(f"營現{ocf}")
+    if fcf is not None:
+        c7_bools.append(float(fcf) > 0)
+        c7_parts.append(f"自由現{fcf}")
+    if divs:
+        c7_bools.append(div_yrs >= min(3, len(divs)))
+        c7_parts.append(f"配息{div_yrs}/{len(divs)}年")
+    c7_state = ('pass' if all(c7_bools) else 'fail') if c7_bools else 'na'
+    c7_val = ' / '.join(c7_parts) if c7_parts else '待補資料'
+
+    # 8. 是否欠錢壓力大 (負債比<50%、流動比>100%、速動比>100%)
+    debt = fin.get('debtRatio')
+    curr_r = fin.get('currentRatio')
+    quick_r = fin.get('quickRatio')
+    c8_parts = []
+    c8_bools = []
+    if debt is not None:
+        c8_bools.append(float(debt) < 50)
+        c8_parts.append(f"負債{round(float(debt), 1)}%")
+    if curr_r is not None:
+        c8_bools.append(float(curr_r) > 100)
+        c8_parts.append(f"流動{round(float(curr_r), 0)}%")
+    if quick_r is not None:
+        c8_bools.append(float(quick_r) > 100)
+        c8_parts.append(f"速動{round(float(quick_r), 0)}%")
+    c8_state = ('pass' if all(c8_bools) else 'fail') if c8_bools else 'na'
+    c8_val = ' / '.join(c8_parts) if c8_parts else '待補資料'
+
+    # 9. 是否印股票換鈔票 (股本膨脹率 < 20%，需多年度股本歷史)
+    c9_state = 'na'
+    c9_val = '待補(多期股本)'
+
+    # 10. 是否連內行人都退場 (董監+法人持股 > 33%，此處以外資/機構持股作為代理)
+    f_pct = chips.get('foreignPct')
+    if f_pct is not None:
+        c10_state = 'pass' if float(f_pct) > 33 else 'fail'
+        c10_val = f"機構/外資 {round(float(f_pct), 1)}% (代理)"
+    else:
+        c10_state = 'na'
+        c10_val = '待補(董監/質押)'
+
+    items = [
+        {'no': 1, 'title': '是否年年賺錢', 'std': 'EPS > 0 (近10年≥9年)', 'state': c1_state, 'value': c1_val},
+        {'no': 2, 'title': '是否燒錢產業', 'std': '非4大慘業 / 再投資<200%', 'state': c2_state, 'value': c2_val},
+        {'no': 3, 'title': '是否體質幼弱', 'std': '上市≥7年 / 股本>50億 / 淨值>15', 'state': c3_state, 'value': c3_val},
+        {'no': 4, 'title': '是否靠副業賺錢', 'std': '本業收入比率 > 80%', 'state': c4_state, 'value': c4_val},
+        {'no': 5, 'title': '是否業外虧損', 'std': '業外損失比率 < 20%', 'state': c5_state, 'value': c5_val},
+        {'no': 6, 'title': '是否營收灌水', 'std': '營收灌水比率 < 30%', 'state': c6_state, 'value': c6_val},
+        {'no': 7, 'title': '是否現金斷水流', 'std': '營現/自由現>0 / 穩定配息', 'state': c7_state, 'value': c7_val},
+        {'no': 8, 'title': '是否欠錢壓力大', 'std': '負債<50% / 流動&速動>100%', 'state': c8_state, 'value': c8_val},
+        {'no': 9, 'title': '是否印股票換鈔票', 'std': '股本膨脹比率 < 20%', 'state': c9_state, 'value': c9_val},
+        {'no': 10, 'title': '內行人持股信心', 'std': '董監+法人>33% / 質押<33%', 'state': c10_state, 'value': c10_val},
+    ]
+    checked = [x for x in items if x['state'] != 'na']
+    passed = sum(1 for x in checked if x['state'] == 'pass')
+    return {
+        'passed': passed,
+        'checked': len(checked),
+        'ratio': round((passed / len(checked)) * 100, 1) if checked else 0.0,
+        'grade': '優良' if (checked and passed >= len(checked) - 1) else ('正常' if (checked and passed >= len(checked) - 2) else '注意'),
+        'items': items,
+    }
+
+def calculate_five_value_filters(ticker, info, pe=None, eps=None, div_yield=None, core_ratio=None, dividends=None, monthly_rev=None, sector='', industry=''):
+    """
+    價值五條件篩選：
+    1. 近 2~3 年年度本期淨利 (Net Income) 持續增加（yfinance 年報實際數）
+    2. 殖利率 >= 3%
+    3. 盈餘配發率 >= 30%
+    4. 具經常性收入/穩定現金流體質（電信/軟體/公用環保/超商/金融租賃 或 本業佔比>=70% + 近3年穩定配息 + 月營收波動低）
+    5. 本益比 <= 15 倍（<= 10 倍標記為超便宜）
+    """
+    net_income_trend = []
+    cond1_years = 0
+    cond1_pass = False
+    try:
+        fin = ticker.financials if ticker is not None else None
+        if fin is not None and not fin.empty and 'Net Income' in fin.index:
+            cols = sorted(fin.columns, reverse=True)
+            for col in cols[:4]:
+                ni = parse_float(fin.loc['Net Income', col])
+                if pd.notna(ni):
+                    yr = int(col.year) if hasattr(col, 'year') else str(col)[:4]
+                    net_income_trend.append({'year': yr, 'netIncomeBillion': round(float(ni) / 1e8, 2)})
+            if len(net_income_trend) >= 3:
+                n0, n1, n2 = net_income_trend[0]['netIncomeBillion'], net_income_trend[1]['netIncomeBillion'], net_income_trend[2]['netIncomeBillion']
+                if n0 > n1 > n2 > 0:
+                    cond1_pass = True
+                    cond1_years = 3
+                elif n0 > n1 > 0:
+                    cond1_pass = True
+                    cond1_years = 2
+            elif len(net_income_trend) == 2:
+                n0, n1 = net_income_trend[0]['netIncomeBillion'], net_income_trend[1]['netIncomeBillion']
+                if n0 > n1 > 0:
+                    cond1_pass = True
+                    cond1_years = 2
+    except Exception:
+        pass
+
+    # 條件 2：殖利率 >= 3%
+    dy_pct = None
+    if div_yield is not None and not pd.isna(div_yield):
+        dy_pct = float(div_yield)
+        if 0 < dy_pct < 0.2:  # 容錯小數格式
+            dy_pct = dy_pct * 100.0
+    cond2_pass = (dy_pct is not None and dy_pct >= 3.0)
+
+    # 條件 3：配發率 >= 30%
+    payout_pct = None
+    if info and info.get('payoutRatio') is not None:
+        pr = parse_float(info.get('payoutRatio'))
+        if pd.notna(pr) and pr > 0:
+            payout_pct = round(float(pr) * 100.0 if pr <= 5 else float(pr), 2)
+    if payout_pct is None and dividends and eps and not pd.isna(eps) and float(eps) > 0:
+        latest_cash = parse_float(dividends[0].get('cash'))
+        if pd.notna(latest_cash) and latest_cash > 0:
+            payout_pct = round((float(latest_cash) / float(eps)) * 100.0, 2)
+    cond3_pass = (payout_pct is not None and payout_pct >= 30.0)
+
+    # 條件 4：經常性收入代理指標
+    recurring_industries = [
+        'telecom', 'waste management', 'utilities', 'grocery', 'software',
+        'it services', 'banks', 'insurance', 'credit services', 'financial conglomerates',
+        'security & protection', 'specialty retail', 'food distribution'
+    ]
+    ind_l = f"{sector} {industry}".lower()
+    is_recurring_industry = any(k in ind_l for k in recurring_industries)
+
+    div_years = sum(1 for d in (dividends or []) if (parse_float(d.get('cash'), 0.0) or 0.0) > 0)
+    rev_cv = None
+    if monthly_rev and isinstance(monthly_rev, dict):
+        ms = [float(x['revBillion']) for x in (monthly_rev.get('months') or []) if x.get('revBillion')]
+        if len(ms) >= 6 and np.mean(ms) > 0:
+            rev_cv = float(np.std(ms) / np.mean(ms))
+
+    core_ok = (core_ratio is not None and not pd.isna(core_ratio) and float(core_ratio) >= 70.0)
+    stable_rev = (rev_cv is not None and rev_cv <= 0.18)
+    cond4_pass = is_recurring_industry or (core_ok and div_years >= 3 and (stable_rev or rev_cv is None))
+
+    if is_recurring_industry:
+        recurring_note = '訂閱/特許/金融等穩定型產業'
+    elif cond4_pass:
+        recurring_note = f'本業佔比{round(float(core_ratio), 1)}%且連配息{div_years}年'
+    else:
+        recurring_note = '未符合穩定經常性收入特徵'
+
+    # 條件 5：PE <= 15（<= 10 為超便宜）
+    pe_val = float(pe) if (pe is not None and not pd.isna(pe) and float(pe) > 0) else None
+    cond5_under15 = (pe_val is not None and pe_val <= 15.0)
+    cond5_under10 = (pe_val is not None and pe_val <= 10.0)
+
+    passed_count = sum([int(cond1_pass), int(cond2_pass), int(cond3_pass), int(cond4_pass), int(cond5_under15)])
+    return {
+        'passedCount': passed_count,
+        'allPass': passed_count == 5,
+        'cond1ProfitUp': bool(cond1_pass),
+        'cond1Years': cond1_years,
+        'netIncomeTrend': net_income_trend[:3],
+        'cond2Yield3': bool(cond2_pass),
+        'dividendYieldPct': round(dy_pct, 2) if dy_pct is not None else None,
+        'cond3Payout30': bool(cond3_pass),
+        'payoutRatioPct': payout_pct,
+        'cond4Recurring': bool(cond4_pass),
+        'recurringNote': recurring_note,
+        'cond5Pe15': bool(cond5_under15),
+        'cond5Pe10': bool(cond5_under10),
+        'pe': round(pe_val, 2) if pe_val is not None else None,
+    }
+
 def calculate_base_breakout_pattern(df_p, box_days=120, recent_days=5, max_amplitude_pct=45.0):
     """
     偵測『癌爸選股：低檔盤整 → 試盤小出量 → 爆量起漲突破』型態：
@@ -2283,6 +2658,12 @@ def main():
         base_breakout = calculate_base_breakout_pattern(df_p)
         three_rates = calculate_three_rates_trend(ticker)
         div_history = get_dividend_history_5y(ticker)
+        five_value = calculate_five_value_filters(
+            ticker, info,
+            pe=pe, eps=pe_bands_data.get('eps'), div_yield=div_yield,
+            core_ratio=core_ratio, dividends=div_history,
+            monthly_rev=monthly_rev_map.get(sid), sector=sector, industry=industry
+        )
         mops_row = mops_info_map.get(sid, {})
         tdcc_hist = tdcc_hist_map.get(sid, None)
 
@@ -2518,6 +2899,7 @@ def main():
             'tripleSignal': triple_signal,
             'tripleBacktest': triple_bt,
             'baseBreakout': base_breakout,
+            'fiveValue': five_value,
             'backtest': {
                 'cagr': bt_res['年化報酬率(%)'],
                 'cumReturn': bt_res['累積報酬率(%)'],
@@ -2742,6 +3124,8 @@ def main():
                 'financialHealthScore': r.get('財務健康評分', 0),
                 'threeFactorScore': r.get('三因子評分', None),
             }
+            details_map[sid]['emilyCheck'] = calculate_emily_10_checks(details_map[sid])
+            details_map[sid]['zuluCheck'] = calculate_zulu_checks(details_map[sid])
 
     sorted_details = sorted(
         details_map.values(),
