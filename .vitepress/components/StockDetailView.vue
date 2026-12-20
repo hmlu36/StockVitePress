@@ -694,6 +694,102 @@
         </div>
       </div>
 
+      <!-- 4.5 📅 每月營收趨勢（近 12 個月） -->
+      <div v-if="revChartView" class="info-card">
+        <div class="card-header">
+          <span class="card-title">📅 每月營收趨勢（近 12 個月）</span>
+          <div class="rev-badges">
+            <span v-if="currentStock.monthlyRevenue?.isRecordHigh12m" class="badge hot-badge">🏆 創近 12 月新高</span>
+            <span v-if="(currentStock.monthlyRevenue?.streakYoYUp || 0) >= 3" class="badge three-up-badge">
+              🔥 營收連 {{ currentStock.monthlyRevenue.streakYoYUp }} 月年增
+            </span>
+            <span class="card-sub">最新：<b>{{ currentStock.monthlyRevenue?.latestMonth }}</b></span>
+          </div>
+        </div>
+
+        <div class="val-metrics-grid">
+          <div class="metric-pill">
+            <span class="m-label">最新月營收 ({{ currentStock.monthlyRevenue?.latestMonth }})</span>
+            <span class="m-val">{{ fmtNum(currentStock.monthlyRevenue?.latestRevBillion) }} 億</span>
+          </div>
+          <div class="metric-pill">
+            <span class="m-label">月增率 (MoM)</span>
+            <span class="m-val" :class="changeClass(currentStock.monthlyRevenue?.momPct)">
+              {{ fmtSignedPct(currentStock.monthlyRevenue?.momPct) }}
+            </span>
+          </div>
+          <div class="metric-pill">
+            <span class="m-label">年增率 (YoY)</span>
+            <span class="m-val" :class="changeClass(currentStock.monthlyRevenue?.yoyPct)">
+              {{ fmtSignedPct(currentStock.monthlyRevenue?.yoyPct) }}
+            </span>
+          </div>
+          <div class="metric-pill">
+            <span class="m-label">累計營收年增率</span>
+            <span class="m-val" :class="changeClass(currentStock.monthlyRevenue?.cumYoyPct)">
+              {{ fmtSignedPct(currentStock.monthlyRevenue?.cumYoyPct) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 柱狀（月營收）+ 折線（YoY%）SVG 組合圖 -->
+        <svg class="rev-svg" viewBox="0 0 920 230" role="img" aria-label="近 12 個月營收與年增率趨勢圖">
+          <g v-for="(t, i) in revChartView.yTicks" :key="'rvy-' + i">
+            <line x1="60" x2="860" :y1="t.y" :y2="t.y" class="svg-grid" />
+            <text x="52" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}億</text>
+          </g>
+          <text x="868" y="24" text-anchor="start" class="svg-tick rev-yoy-lbl">{{ revChartView.yoyMax }}%</text>
+          <text x="868" y="192" text-anchor="start" class="svg-tick rev-yoy-lbl">{{ revChartView.yoyMin }}%</text>
+          <line v-if="revChartView.zeroY !== null" x1="60" x2="860" :y1="revChartView.zeroY" :y2="revChartView.zeroY" class="rev-zero-line" />
+
+          <g v-for="bar in revChartView.bars" :key="'rvb-' + bar.ym">
+            <title>{{ bar.ym }} 月營收 {{ bar.revBillion }} 億 · MoM {{ fmtSignedPct(bar.momPct) }} · YoY {{ fmtSignedPct(bar.yoyPct) }}</title>
+            <rect
+              :x="bar.x"
+              :y="bar.y"
+              :width="bar.w"
+              :height="bar.h"
+              rx="4"
+              :fill="bar.isLatest ? '#2563eb' : (bar.yoyPct !== null && bar.yoyPct >= 0 ? 'rgba(59, 130, 246, 0.55)' : 'rgba(148, 163, 184, 0.55)')"
+            />
+            <text :x="bar.cx" y="212" text-anchor="middle" class="svg-tick">{{ bar.ymShort }}</text>
+          </g>
+
+          <path v-if="revChartView.yoyPath" :d="revChartView.yoyPath" class="rev-yoy-line" />
+          <g v-for="pt in revChartView.yoyPoints" :key="'rvp-' + pt.ym">
+            <circle :cx="pt.cx" :cy="pt.yoyY" r="4" fill="#ea580c" stroke="#fff" stroke-width="1.5">
+              <title>{{ pt.ym }} 年增率 YoY: {{ fmtSignedPct(pt.yoyPct) }}</title>
+            </circle>
+          </g>
+        </svg>
+
+        <div class="river-legend">
+          <span><i style="background: rgba(59, 130, 246, 0.65);"></i>月營收（億元，左軸）</span>
+          <span><i class="line-swatch trail-sw"></i>年增率 YoY%（右軸）</span>
+        </div>
+
+        <div class="rev-table-scroll">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>月份</th>
+                <th>月營收 (億元)</th>
+                <th>月增率 MoM (%)</th>
+                <th>年增率 YoY (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(m, mi) in revChartView.rowsDesc" :key="'rvm-' + m.ym">
+                <td class="row-label">{{ m.ym }}<span v-if="mi === 0" class="latest-q-tag">最新</span></td>
+                <td :class="{ 'num-bold': mi === 0 }">{{ fmtNum(m.revBillion) }}</td>
+                <td :class="changeClass(m.momPct)">{{ fmtSignedPct(m.momPct) }}</td>
+                <td :class="changeClass(m.yoyPct)" class="num-bold">{{ fmtSignedPct(m.yoyPct) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- 5. 近 5 年股利政策 + 3 年策略回測 -->
       <div class="grid-2">
         <div class="info-card">
@@ -939,6 +1035,72 @@ export default {
     maxDivCash() {
       const list = this.currentStock?.dividends || [];
       return Math.max(1, ...list.map(d => Number(d.cash) || 0));
+    },
+    revChartView() {
+      const mr = this.currentStock?.monthlyRevenue;
+      const months = mr?.months || [];
+      if (!months.length) return null;
+
+      const L = 60, R = 860, T = 20, B = 190;
+      const plotW = R - L;
+      const plotH = B - T;
+      const maxRev = Math.max(1, ...months.map(m => Number(m.revBillion) || 0)) * 1.12;
+      const step = plotW / months.length;
+      const barW = Math.max(14, Math.min(40, step * 0.56));
+
+      const yRev = (v) => B - (Math.max(0, v) / maxRev) * plotH;
+      const dec = maxRev >= 100 ? 0 : (maxRev >= 10 ? 1 : 2);
+      const yTicks = [0, 0.5, 1].map(r => {
+        const v = maxRev * r;
+        return { y: Number(yRev(v).toFixed(1)), label: v.toFixed(dec) };
+      });
+
+      const yoyVals = months.map(m => m.yoyPct).filter(v => v !== null && v !== undefined && !isNaN(Number(v))).map(Number);
+      let yoyMin = yoyVals.length ? Math.min(0, ...yoyVals) : -10;
+      let yoyMax = yoyVals.length ? Math.max(10, ...yoyVals) : 20;
+      const pad = Math.max(5, (yoyMax - yoyMin) * 0.15);
+      yoyMin = Math.floor(yoyMin - pad);
+      yoyMax = Math.ceil(yoyMax + pad);
+      const yYoy = (v) => T + ((yoyMax - v) / Math.max(1, yoyMax - yoyMin)) * plotH;
+      const zeroY = (yoyMin < 0 && yoyMax > 0) ? Number(yYoy(0).toFixed(1)) : null;
+
+      const bars = months.map((m, i) => {
+        const cx = L + step * (i + 0.5);
+        const topY = yRev(Number(m.revBillion) || 0);
+        return {
+          ...m,
+          ymShort: m.ym.slice(2),
+          cx: Number(cx.toFixed(1)),
+          x: Number((cx - barW / 2).toFixed(1)),
+          y: Number(topY.toFixed(1)),
+          w: Number(barW.toFixed(1)),
+          h: Number(Math.max(2, B - topY).toFixed(1)),
+          isLatest: i === months.length - 1,
+        };
+      });
+
+      const yoyPoints = bars
+        .filter(b => b.yoyPct !== null && b.yoyPct !== undefined && !isNaN(Number(b.yoyPct)))
+        .map(b => ({
+          ym: b.ym,
+          cx: b.cx,
+          yoyPct: b.yoyPct,
+          yoyY: Number(yYoy(Number(b.yoyPct)).toFixed(1)),
+        }));
+      const yoyPath = yoyPoints.length >= 2
+        ? 'M' + yoyPoints.map(p => `${p.cx},${p.yoyY}`).join('L')
+        : '';
+
+      return {
+        yTicks,
+        yoyMin,
+        yoyMax,
+        zeroY,
+        bars,
+        yoyPoints,
+        yoyPath,
+        rowsDesc: [...months].reverse(),
+      };
     },
     compareOptions() {
       if (!this.currentStock || !this.stocks.length) return [];
@@ -2499,5 +2661,45 @@ export default {
   border-radius: 4px;
   background: rgba(37, 99, 235, 0.14);
   color: #2563eb;
+}
+
+/* 每月營收趨勢圖與明細表 */
+.rev-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rev-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 10px;
+}
+
+.rev-yoy-line {
+  fill: none;
+  stroke: #ea580c;
+  stroke-width: 2.2;
+}
+
+.rev-yoy-lbl {
+  fill: #ea580c !important;
+  font-weight: 600;
+}
+
+.rev-zero-line {
+  stroke: #94a3b8;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.rev-table-scroll {
+  margin-top: 12px;
+  max-height: 260px;
+  overflow-y: auto;
 }
 </style>

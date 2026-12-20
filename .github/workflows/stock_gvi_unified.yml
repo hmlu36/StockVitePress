@@ -40,5 +40,6 @@ jobs:
           git pull origin main --rebase || true
           git add public/
           if [ -f Data/tdcc_history.csv ]; then git add Data/tdcc_history.csv; fi
+          if [ -f Data/monthly_revenue_history.csv ]; then git add Data/monthly_revenue_history.csv; fi
           git diff --cached --quiet || git commit -m "Update Stock GVI Unified weekly data"
           git push origin main

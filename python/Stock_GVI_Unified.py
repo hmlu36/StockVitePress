@@ -381,6 +381,180 @@ def update_and_load_tdcc_history(tdcc_df, data_dir, stock_ids=None):
             }
     return history_map
 
+def fetch_mops_monthly_revenue():
+    """從 TWSE MOPS OpenData 抓取全市場最新一個月上市/上櫃月營收"""
+    urls = [
+        ("上市", "https://mopsfin.twse.com.tw/opendata/t187ap05_L.csv"),
+        ("上櫃", "https://mopsfin.twse.com.tw/opendata/t187ap05_O.csv"),
+    ]
+    rows = []
+    cum_yoy_map = {}
+    context = ssl._create_unverified_context()
+
+    for market, url in urls:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, context=context, timeout=15) as resp:
+                df = pd.read_csv(resp, dtype=str)
+            df.columns = [c.strip().lstrip('\ufeff') for c in df.columns]
+            ym_col = next((c for c in df.columns if '資料年月' in c), None)
+            code_col = next((c for c in df.columns if '公司代號' in c), None)
+            rev_col = next((c for c in df.columns if '當月營收' in c), None)
+            cum_yoy_col = next((c for c in df.columns if '前期比較增減' in c), None)
+            if not (ym_col and code_col and rev_col):
+                continue
+
+            for _, r in df.iterrows():
+                code = str(r[code_col]).strip()
+                ym_raw = str(r[ym_col]).strip()
+                if not code or not ym_raw.isdigit() or len(ym_raw) < 4:
+                    continue
+                # 民國年月 (如 11511) 轉西元 YYYY-MM
+                roc_y = int(ym_raw[:-2])
+                mon = int(ym_raw[-2:])
+                ym_iso = f"{roc_y + 1911:04d}-{mon:02d}"
+                rev_k = parse_float(r[rev_col])
+                if pd.isna(rev_k):
+                    continue
+                rows.append({
+                    'StockID': code,
+                    'YM': ym_iso,
+                    'RevenueK': round(float(rev_k), 2),  # 單位：千元
+                })
+                if cum_yoy_col:
+                    cy = parse_float(r[cum_yoy_col])
+                    if pd.notna(cy):
+                        cum_yoy_map[code] = round(float(cy), 2)
+        except Exception as e:
+            print(f"[提示] 抓取 MOPS {market} 月營收失敗（略過）: {e}")
+
+    if rows:
+        print(f"[MOPS] 成功取得全市場最新月營收 {len(rows)} 筆（{rows[0]['YM']}）。")
+    return pd.DataFrame(rows), cum_yoy_map
+
+def _fetch_single_finmind_revenue(sid, start_date):
+    """從 FinMind 免費 API 抓取單一個股近 2 年月營收歷史"""
+    url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id={sid}&start_date={start_date}"
+    context = ssl._create_unverified_context()
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req, context=context, timeout=12) as resp:
+        payload = json.loads(resp.read().decode('utf-8'))
+    out = []
+    for item in (payload.get('data') or []):
+        yr = item.get('revenue_year')
+        mo = item.get('revenue_month')
+        rev = item.get('revenue')
+        if yr and mo and rev is not None:
+            out.append({
+                'StockID': sid,
+                'YM': f"{int(yr):04d}-{int(mo):02d}",
+                'RevenueK': round(float(rev) / 1000.0, 2),  # FinMind 單位為元，轉千元與 MOPS 一致
+            })
+    return out
+
+def update_and_load_monthly_revenue(mops_rev_df, cum_yoy_map, data_dir, stock_ids=None):
+    """
+    累積近 26 個月月營收至 Data/monthly_revenue_history.csv，
+    不足 13 個月的標的自動從 FinMind 補齊，並計算近 12 個月 MoM% / YoY% / 連增月數。
+    """
+    hist_path = os.path.join(data_dir, 'monthly_revenue_history.csv')
+    os.makedirs(data_dir, exist_ok=True)
+    hist_df = pd.DataFrame()
+
+    if os.path.exists(hist_path):
+        try:
+            hist_df = pd.read_csv(hist_path, dtype={'StockID': str, 'YM': str})
+        except Exception:
+            hist_df = pd.DataFrame()
+
+    if mops_rev_df is not None and not mops_rev_df.empty:
+        hist_df = pd.concat([hist_df, mops_rev_df], ignore_index=True)
+
+    # 檢查哪些標的尚未滿 13 個月歷史（需 24 個月才能算出近 12 個月完整 YoY）
+    if stock_ids:
+        counts = hist_df.groupby('StockID')['YM'].nunique().to_dict() if not hist_df.empty else {}
+        need_ids = [str(s).split('.')[0].strip() for s in stock_ids if counts.get(str(s).split('.')[0].strip(), 0) < 13]
+        if need_ids:
+            start_date = (datetime.date.today() - datetime.timedelta(days=800)).strftime('%Y-%m-%d')
+            print(f"[月營收] 偵測到 {len(need_ids)} 檔尚未滿 13 個月歷史，正在從 FinMind 補齊近 2 年月營收...")
+            new_rows = []
+            ok_cnt = 0
+            with ThreadPoolExecutor(max_workers=8) as ex:
+                fut_map = {ex.submit(_fetch_single_finmind_revenue, sid, start_date): sid for sid in need_ids}
+                for fut in as_completed(fut_map):
+                    try:
+                        r_list = fut.result()
+                        if r_list:
+                            new_rows.extend(r_list)
+                            ok_cnt += 1
+                    except Exception:
+                        pass
+            if new_rows:
+                print(f"[月營收] 成功補齊 {ok_cnt}/{len(need_ids)} 檔（共 {len(new_rows)} 筆）歷史月營收！")
+                hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
+
+    if not hist_df.empty:
+        hist_df['StockID'] = hist_df['StockID'].astype(str).str.replace(r'\.0$', '', regex=True).str.strip()
+        hist_df['YM'] = hist_df['YM'].astype(str).str.strip()
+        hist_df['RevenueK'] = pd.to_numeric(hist_df['RevenueK'], errors='coerce')
+        hist_df = hist_df.dropna(subset=['RevenueK'])
+        hist_df = hist_df.drop_duplicates(subset=['StockID', 'YM'], keep='last')
+        recent_yms = sorted(hist_df['YM'].unique())[-26:]
+        hist_df = hist_df[hist_df['YM'].isin(recent_yms)]
+        try:
+            hist_df.to_csv(hist_path, index=False, encoding='utf-8-sig')
+        except Exception:
+            pass
+
+    rev_map = {}
+    if not hist_df.empty:
+        hist_df = hist_df.sort_values(by='YM', ascending=True)
+        for sid, g in hist_df.groupby('StockID'):
+            by_ym = dict(zip(g['YM'], g['RevenueK']))
+            yms_sorted = sorted(by_ym.keys())
+            recent_12 = yms_sorted[-12:]
+            months = []
+            for ym in recent_12:
+                y, m = map(int, ym.split('-'))
+                prev_m_ym = f"{y - 1:04d}-12" if m == 1 else f"{y:04d}-{m - 1:02d}"
+                prev_y_ym = f"{y - 1:04d}-{m:02d}"
+                cur_k = by_ym[ym]
+                pm_k = by_ym.get(prev_m_ym)
+                py_k = by_ym.get(prev_y_ym)
+                mom = round(((cur_k - pm_k) / pm_k) * 100.0, 2) if (pm_k and pm_k > 0) else None
+                yoy = round(((cur_k - py_k) / py_k) * 100.0, 2) if (py_k and py_k > 0) else None
+                months.append({
+                    'ym': ym,
+                    'revBillion': round(cur_k / 100000.0, 2),  # 千元 -> 億元
+                    'momPct': mom,
+                    'yoyPct': yoy,
+                })
+
+            if not months:
+                continue
+            latest = months[-1]
+            # 計算連續幾個月年增正成長
+            streak = 0
+            for item in reversed(months):
+                if item['yoyPct'] is not None and item['yoyPct'] > 0:
+                    streak += 1
+                else:
+                    break
+            max_12m = max(x['revBillion'] for x in months)
+            is_high_12m = (len(months) >= 6 and latest['revBillion'] >= max_12m)
+
+            rev_map[str(sid)] = {
+                'latestMonth': latest['ym'],
+                'latestRevBillion': latest['revBillion'],
+                'momPct': latest['momPct'],
+                'yoyPct': latest['yoyPct'],
+                'cumYoyPct': cum_yoy_map.get(str(sid)) if cum_yoy_map else None,
+                'streakYoYUp': streak,
+                'isRecordHigh12m': is_high_12m,
+                'months': months,
+            }
+    return rev_map
+
 def calculate_ma_summary(df_p):
     """計算收盤價與成交張數的 1MA / 5MA / 20MA / 60MA 與均線多空排列狀態"""
     empty = {
@@ -1430,11 +1604,13 @@ def main():
 
     ref_df = load_reference_data()
 
-    # 2. 一次性下載 TDCC 集保籌碼與 MOPS 公司基本資料
+    # 2. 一次性下載 TDCC 集保籌碼、MOPS 公司基本資料與每月營收
     tdcc_df = fetch_tdcc_shareholder_distribution()
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     tdcc_hist_map = update_and_load_tdcc_history(tdcc_df, os.path.join(project_root, 'Data'), stock_ids=stock_ids)
     mops_info_map = fetch_mops_company_info()
+    mops_rev_df, cum_yoy_map = fetch_mops_monthly_revenue()
+    monthly_rev_map = update_and_load_monthly_revenue(mops_rev_df, cum_yoy_map, os.path.join(project_root, 'Data'), stock_ids=stock_ids)
 
     # 3. 整理 yfinance 查詢清單
     symbols = []
@@ -1931,6 +2107,7 @@ def main():
                 'threeRates': three_rates,
             },
             'dividends': div_history,
+            'monthlyRevenue': monthly_rev_map.get(sid),
             'dynamicExit': dynamic_exit,
             'dynamicBacktest': dynamic_bt,
             'backtest': {
