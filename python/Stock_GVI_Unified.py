@@ -1030,6 +1030,280 @@ def clean_json_value(v):
 # 3. 演算法模組：成交量分析、五大守則、最低PE
 # -------------------------------------------------------------
 
+def _prepare_triple_signal_df(df_p, fast=12, slow=26, sig=9, bb_len=20, bb_k=2.0, ma_len=20):
+    """計算『三線同出』所需技術指標（與 XQ 腳本公式一致）"""
+    df = df_p.copy()
+    for col in ['Open', 'High', 'Low', 'Close', 'Volume']:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+    df = df.dropna(subset=['Close'])
+    if df.empty:
+        return df
+
+    high_s = df['High'].fillna(df['Close']) if 'High' in df.columns else df['Close']
+    low_s = df['Low'].fillna(df['Close']) if 'Low' in df.columns else df['Close']
+    # 加權收盤價 (與 XQ weightedclose() 一致)
+    wc = (high_s + low_s + df['Close'] * 2.0) / 4.0
+
+    # MACD(12, 26, 9)
+    ema_fast = wc.ewm(span=fast, adjust=False).mean()
+    ema_slow = wc.ewm(span=slow, adjust=False).mean()
+    dif = ema_fast - ema_slow
+    macd_sig = dif.ewm(span=sig, adjust=False).mean()
+    df['_osc'] = dif - macd_sig
+
+    # 布林通道(20, 2)
+    bb_mid = df['Close'].rolling(bb_len).mean()
+    bb_std = df['Close'].rolling(bb_len).std(ddof=0)
+    df['_bb_up'] = bb_mid + bb_k * bb_std
+    df['_bb_dn'] = bb_mid - bb_k * bb_std
+    df['_bb_bw'] = np.where(bb_mid > 0, ((df['_bb_up'] - df['_bb_dn']) / bb_mid) * 100.0, np.nan)
+
+    # 20MA
+    df['_ma'] = df['Close'].rolling(ma_len).mean()
+    # 成交張數（yfinance 單位為股）
+    df['_vol_lots'] = (df['Volume'].fillna(0) / 1000.0) if 'Volume' in df.columns else 0.0
+    return df
+
+def calculate_triple_signal(df_p, fast=12, slow=26, sig=9, bb_len=20, bb_k=2.0, ma_len=20, ma_up_bars=1, min_vol_lots=500):
+    """
+    三線同出選股條件（動能 + 波動 + 趨勢）：
+    1. MACD(12,26,9) 柱狀體由負轉正：osc > 0 且 osc[1] <= 0
+    2. 布林通道(20,2) 開口放大：bw > bw[1] 且 up > up[1] 且 dn < dn[1]
+    3. 站上向上的 20 日線：Close > MA20 且 MA20 > MA20[ma_up_bars]
+    4. 最低成交量 >= 500 張
+    出場參考：連續 3 日收盤跌破 20 日均線
+    """
+    empty = {
+        'isSignalToday': False,
+        'condMacd': False,
+        'condBbOpen': False,
+        'condMaUp': False,
+        'condVol': False,
+        'passedCoreCount': 0,
+        'macdOsc': None,
+        'macdOscPrev': None,
+        'bbWidth': None,
+        'bbWidthPrev': None,
+        'bbUpRising': False,
+        'bbDnFalling': False,
+        'ma20': None,
+        'distMa20Pct': None,
+        'volLots': None,
+        'minVolLots': min_vol_lots,
+        'exitBelowMaDays': 0,
+        'isExitTriggered': False,
+        'signalLabel': '資料不足',
+        'date': '',
+    }
+    if df_p is None or df_p.empty or len(df_p) < max(slow + sig, bb_len + 5, ma_len + ma_up_bars + 3):
+        return empty
+    try:
+        df = _prepare_triple_signal_df(df_p, fast, slow, sig, bb_len, bb_k, ma_len)
+        if len(df) < bb_len + ma_up_bars + 3:
+            return empty
+
+        c0 = float(df['Close'].iloc[-1])
+        osc0 = float(df['_osc'].iloc[-1])
+        osc1 = float(df['_osc'].iloc[-2])
+        bw0 = float(df['_bb_bw'].iloc[-1])
+        bw1 = float(df['_bb_bw'].iloc[-2])
+        up0 = float(df['_bb_up'].iloc[-1])
+        up1 = float(df['_bb_up'].iloc[-2])
+        dn0 = float(df['_bb_dn'].iloc[-1])
+        dn1 = float(df['_bb_dn'].iloc[-2])
+        ma0 = float(df['_ma'].iloc[-1])
+        ma_prev = float(df['_ma'].iloc[-1 - ma_up_bars])
+        vol_lots = float(df['_vol_lots'].iloc[-1])
+
+        if any(pd.isna(x) for x in [c0, osc0, osc1, bw0, bw1, up0, up1, dn0, dn1, ma0, ma_prev]):
+            return empty
+
+        cond_macd = (osc0 > 0) and (osc1 <= 0)
+        bb_up_rising = up0 > up1
+        bb_dn_falling = dn0 < dn1
+        cond_bb_open = (bw0 > bw1) and bb_up_rising and bb_dn_falling
+        cond_ma_up = (c0 > ma0) and (ma0 > ma_prev)
+        cond_vol = vol_lots >= min_vol_lots
+
+        passed_core = int(cond_macd) + int(cond_bb_open) + int(cond_ma_up)
+        is_signal = cond_macd and cond_bb_open and cond_ma_up and cond_vol
+
+        # 計算連續跌破 20MA 天數
+        below_days = 0
+        for i in range(len(df) - 1, -1, -1):
+            ci = df['Close'].iloc[i]
+            mi = df['_ma'].iloc[i]
+            if pd.isna(ci) or pd.isna(mi) or ci >= mi:
+                break
+            below_days += 1
+        is_exit = below_days >= 3
+
+        if is_signal:
+            label = '🔥 三線同出成立'
+        elif is_exit:
+            label = f'⚠️ 破月線 {below_days} 日 (出場)'
+        elif passed_core == 3 and not cond_vol:
+            label = '⚡ 三條件合 (量未達標)'
+        elif passed_core == 2:
+            label = '👀 滿足 2/3 條件'
+        elif passed_core == 1:
+            label = '滿足 1/3 條件'
+        else:
+            label = '未觸發'
+
+        dt = df.index[-1]
+        dt_str = dt.strftime('%Y-%m-%d') if hasattr(dt, 'strftime') else str(dt)[:10]
+
+        return {
+            'isSignalToday': bool(is_signal),
+            'condMacd': bool(cond_macd),
+            'condBbOpen': bool(cond_bb_open),
+            'condMaUp': bool(cond_ma_up),
+            'condVol': bool(cond_vol),
+            'passedCoreCount': passed_core,
+            'macdOsc': round(osc0, 2),
+            'macdOscPrev': round(osc1, 2),
+            'bbWidth': round(bw0, 2),
+            'bbWidthPrev': round(bw1, 2),
+            'bbUpRising': bool(bb_up_rising),
+            'bbDnFalling': bool(bb_dn_falling),
+            'ma20': round(ma0, 2),
+            'distMa20Pct': round(((c0 / ma0) - 1.0) * 100.0, 2) if ma0 > 0 else None,
+            'volLots': round(vol_lots, 0),
+            'minVolLots': min_vol_lots,
+            'exitBelowMaDays': int(below_days),
+            'isExitTriggered': bool(is_exit),
+            'signalLabel': label,
+            'date': dt_str,
+        }
+    except Exception:
+        return empty
+
+def run_triple_signal_backtest(df_p, fast=12, slow=26, sig=9, bb_len=20, bb_k=2.0, ma_len=20, ma_up_bars=1, min_vol_lots=500, exit_below_days=3):
+    """
+    三線同出策略回測（對齊 XQ：下期開盤價進出場）：
+    - 進場：MACD 柱狀體翻正 + 布林開口放大 + 站上向上 20MA + 成交量 >= 500 張 -> 隔日開盤價買進
+    - 出場：連續 3 日收盤價跌破 20MA -> 隔日開盤價賣出
+    """
+    res = {
+        'trades': 0,
+        'wins': 0,
+        'losses': 0,
+        'winRate': 0.0,
+        'cumReturn': 0.0,
+        'cagr': 0.0,
+        'avgReturn': 0.0,
+        'profitFactor': 0.0,
+        'mdd': 0.0,
+        'status': '空手觀望',
+        'entryDate': '-',
+        'currentPnl': 0.0,
+    }
+    if df_p is None or df_p.empty or len(df_p) < max(60, slow + sig + 20):
+        return res
+    try:
+        df = _prepare_triple_signal_df(df_p, fast, slow, sig, bb_len, bb_k, ma_len)
+        n = len(df)
+        if n < 60:
+            return res
+
+        in_pos = False
+        pending_action = None  # 'buy' | 'sell' | None
+        entry_price = 0.0
+        entry_date = None
+        below_streak = 0
+        trade_returns = []
+        equity = [1.0]
+
+        start_i = max(slow + sig, bb_len + ma_up_bars + 2)
+        for i in range(start_i, n):
+            dt = df.index[i]
+            o_i = float(df['Open'].iloc[i]) if ('Open' in df.columns and pd.notna(df['Open'].iloc[i]) and df['Open'].iloc[i] > 0) else float(df['Close'].iloc[i])
+            c_i = float(df['Close'].iloc[i])
+
+            # 1. 先執行前一日訊號的下期開盤價委託
+            if pending_action == 'buy' and not in_pos:
+                in_pos = True
+                entry_price = o_i
+                entry_date = dt
+                below_streak = 0
+                pending_action = None
+            elif pending_action == 'sell' and in_pos:
+                ret = (o_i - entry_price) / entry_price if entry_price > 0 else 0.0
+                trade_returns.append(ret)
+                equity.append(equity[-1] * (1.0 + ret))
+                in_pos = False
+                entry_price = 0.0
+                entry_date = None
+                below_streak = 0
+                pending_action = None
+
+            # 2. 更新當日收盤指標訊號
+            ma_i = df['_ma'].iloc[i]
+            if pd.isna(ma_i):
+                equity.append(equity[-1] if not in_pos else equity[-1] * (c_i / entry_price))
+                continue
+
+            if not in_pos:
+                osc0, osc1 = df['_osc'].iloc[i], df['_osc'].iloc[i - 1]
+                bw0, bw1 = df['_bb_bw'].iloc[i], df['_bb_bw'].iloc[i - 1]
+                up0, up1 = df['_bb_up'].iloc[i], df['_bb_up'].iloc[i - 1]
+                dn0, dn1 = df['_bb_dn'].iloc[i], df['_bb_dn'].iloc[i - 1]
+                ma_prev = df['_ma'].iloc[i - ma_up_bars]
+                vol_l = df['_vol_lots'].iloc[i]
+
+                if all(pd.notna(x) for x in [osc0, osc1, bw0, bw1, up0, up1, dn0, dn1, ma_prev]):
+                    if (
+                        (osc0 > 0 and osc1 <= 0)
+                        and (bw0 > bw1 and up0 > up1 and dn0 < dn1)
+                        and (c_i > ma_i and ma_i > ma_prev)
+                        and (vol_l >= min_vol_lots)
+                    ):
+                        pending_action = 'buy'
+            else:
+                if c_i < ma_i:
+                    below_streak += 1
+                    if below_streak >= exit_below_days:
+                        pending_action = 'sell'
+                else:
+                    below_streak = 0
+
+        # 結算仍在場內部位
+        last_close = float(df['Close'].iloc[-1])
+        mtm_equity = equity[-1]
+        if in_pos and entry_price > 0:
+            cur_ret = (last_close - entry_price) / entry_price
+            mtm_equity = equity[-1] * (1.0 + cur_ret)
+            res['status'] = '持有中'
+            res['entryDate'] = entry_date.strftime('%Y-%m-%d') if hasattr(entry_date, 'strftime') else str(entry_date)[:10]
+            res['currentPnl'] = round(cur_ret * 100.0, 2)
+
+        if trade_returns:
+            wins = [r for r in trade_returns if r > 0]
+            losses = [abs(r) for r in trade_returns if r < 0]
+            res['trades'] = len(trade_returns)
+            res['wins'] = len(wins)
+            res['losses'] = len(losses)
+            res['winRate'] = round((len(wins) / len(trade_returns)) * 100.0, 2)
+            res['avgReturn'] = round((sum(trade_returns) / len(trade_returns)) * 100.0, 2)
+            total_gain = sum(wins)
+            total_loss = sum(losses)
+            res['profitFactor'] = round(total_gain / total_loss, 2) if total_loss > 0 else (99.0 if total_gain > 0 else 0.0)
+
+        cum_ret = mtm_equity - 1.0
+        res['cumReturn'] = round(cum_ret * 100.0, 2)
+        years = max((n - start_i) / 250.0, 0.5)
+        cagr = ((mtm_equity ** (1.0 / years)) - 1.0) if mtm_equity > 0 else -1.0
+        res['cagr'] = round(cagr * 100.0, 2)
+
+        eq_series = pd.Series(equity + ([mtm_equity] if in_pos else []))
+        dd = (eq_series - eq_series.cummax()) / eq_series.cummax()
+        res['mdd'] = round(abs(float(dd.min())) * 100.0, 2)
+        return res
+    except Exception:
+        return res
+
 def calculate_min_pe_5y(ticker, history_data, symbol):
     """計算近 5 年最低本益比"""
     try:
@@ -1750,18 +2024,19 @@ def main():
 
         try:
             fin = ticker.financials
-            if not fin.empty and 'Pretax Income' in fin.index and 'Total Revenue' in fin.index:
-                pretax_income = fin.loc['Pretax Income'].iloc[0]
-                tot_rev = fin.loc['Total Revenue'].iloc[0]
-                if tot_rev != 0:
+            rev_key_fin = next((k for k in ['Total Revenue', 'Operating Revenue'] if not fin.empty and k in fin.index), None)
+            if not fin.empty and 'Pretax Income' in fin.index and rev_key_fin:
+                pretax_income = parse_float(fin.loc['Pretax Income'].iloc[0])
+                tot_rev = parse_float(fin.loc[rev_key_fin].iloc[0])
+                if pd.notna(pretax_income) and pd.notna(tot_rev) and tot_rev != 0:
                     pretax_margin = (pretax_income / tot_rev) * 100
         except Exception:
             pass
 
+        # 本業比例 = 營業利益率 / 稅前淨利率（僅使用稅前淨利率，避免拿稅後淨利率把所得稅誤算成業外虧損）
         core_ratio = np.nan
-        denom = pretax_margin if (pretax_margin and not pd.isna(pretax_margin)) else net_margin
-        if not pd.isna(op_margin) and not pd.isna(denom) and denom > 0:
-            core_ratio = (op_margin / denom * 100)
+        if pd.notna(op_margin) and pd.notna(pretax_margin) and pretax_margin > 0:
+            core_ratio = (op_margin / pretax_margin) * 100
 
         # 5年最低 PE 與 PE 區間
         pe_min_5y = calculate_min_pe_5y(ticker, history_data, sym)
@@ -1881,6 +2156,8 @@ def main():
         fair_price_est = round((bands_list[2]['price'] + bands_list[3]['price']) / 2.0, 2) if len(bands_list) >= 4 else None
         dynamic_exit = calculate_dynamic_exit(df_p, fair_price_est, trail_pct=0.10)
         dynamic_bt = run_dynamic_exit_backtest(df_p, fair_price_est, trail_pct=0.10)
+        triple_signal = calculate_triple_signal(df_p)
+        triple_bt = run_triple_signal_backtest(df_p)
         three_rates = calculate_three_rates_trend(ticker)
         div_history = get_dividend_history_5y(ticker)
         mops_row = mops_info_map.get(sid, {})
@@ -1966,6 +2243,11 @@ def main():
             '產業避險標籤': excl_reason if is_excl else '正常',
             '三率三升': three_rates.get('statusLabel', '資料不足'),
             '是否三率三升': three_rates.get('isThreeUp', False),
+            '三線同出訊號': triple_signal.get('signalLabel', '資料不足'),
+            'MACD柱狀體': triple_signal.get('macdOsc'),
+            '布林帶寬(%)': triple_signal.get('bbWidth'),
+            '三線回測CAGR': triple_bt.get('cagr'),
+            '三線回測勝率': triple_bt.get('winRate'),
             '收盤': close,
             '收盤日期': close_date,
             '漲跌幅': timing_res.get('漲跌幅(%)', 0.0),
@@ -2110,6 +2392,8 @@ def main():
             'monthlyRevenue': monthly_rev_map.get(sid),
             'dynamicExit': dynamic_exit,
             'dynamicBacktest': dynamic_bt,
+            'tripleSignal': triple_signal,
+            'tripleBacktest': triple_bt,
             'backtest': {
                 'cagr': bt_res['年化報酬率(%)'],
                 'cumReturn': bt_res['累積報酬率(%)'],
@@ -2295,7 +2579,7 @@ def main():
 
     # A. 🌟 全方位整合大表: Stock_GVI_Unified.csv
     df_unified = df_all[[
-        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '四關卡_基本面', '三率三升', 'GVI指標', '產業避險標籤', '主力評分',
+        '證券代號', '證券名稱', '收盤', '漲跌幅', '決策建議', '四關卡_基本面', '三率三升', '三線同出訊號', 'MACD柱狀體', '布林帶寬(%)', '三線回測CAGR', '三線回測勝率', 'GVI指標', '產業避險標籤', '主力評分',
         '時機建議', '主力籌碼特徵', '千張大戶比例(%)', '400張大戶比例(%)',
         '100張以下散戶比例(%)', '技術時機點', '體質評等',
         '三好一公道評等', '本益比', '淨值比', 'ROE', '殖利率',

@@ -55,6 +55,12 @@
         <span class="excl-count">({{ threeUpCount }})</span>
       </label>
 
+      <label class="exclude-toggle triple-sig-toggle" title="僅篩選『MACD翻正 + 布林開口放大 + 站上向上20MA + 量>=500張』三線同出訊號股">
+        <input v-model="onlyTripleSignal" type="checkbox" />
+        <span>⚡ 僅看三線同出</span>
+        <span class="excl-count">({{ tripleSignalCount }})</span>
+      </label>
+
       <div class="nav-controls" v-if="visibleStocks.length">
         <button class="nav-btn" @click="stepStock(-1)" title="上一檔">◀ 上一檔</button>
         <span class="nav-counter">{{ currentIndex + 1 }} / {{ visibleStocks.length }}</span>
@@ -82,6 +88,30 @@
           <span class="qb-name">{{ item.name }}</span>
           <span class="qb-gvi">GVI {{ fmtNum(item.valuation?.gvi) }}</span>
           <span v-if="item.financials?.threeRates?.isThreeUp" class="qb-3up" :title="item.financials.threeRates.statusLabel">🚀三率三升</span>
+          <span v-if="item.tripleSignal?.isSignalToday" class="qb-triple" title="今日三線同出成立">⚡三線</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ⚡ 三線同出雷達列（今日成立 + 滿足 2/3 條件） -->
+    <div v-if="!hideSelector && !loading && tripleRadarStocks.length" class="quick-buy-bar triple-radar-bar">
+      <span class="qb-label">⚡ 三線同出雷達（MACD翻正 × 布林開口 × 上揚20MA）：</span>
+      <div class="qb-chips">
+        <button
+          v-for="item in tripleRadarStocks"
+          :key="'tr-' + item.code"
+          type="button"
+          class="qb-chip"
+          :class="{
+            'qb-triple-hit': item.tripleSignal?.isSignalToday,
+            'qb-active': currentStock && currentStock.code === item.code
+          }"
+          @click="selectStock(item.code)"
+        >
+          <span class="qb-tag">{{ item.tripleSignal?.isSignalToday ? '🔥三線成立' : '2/3觀察' }}</span>
+          <span class="qb-code">{{ item.code }}</span>
+          <span class="qb-name">{{ item.name }}</span>
+          <span class="qb-gvi">帶寬 {{ fmtPct(item.tripleSignal?.bbWidth) }}</span>
         </button>
       </div>
     </div>
@@ -127,6 +157,9 @@
             </span>
             <span class="badge neutral-badge">體質：{{ currentStock.financials?.qualityGrade || '-' }}</span>
             <span class="badge neutral-badge">三好一公道：{{ currentStock.scores?.threeGoodGrade || '-' }}</span>
+            <span v-if="currentStock.tripleSignal?.isSignalToday" class="badge triple-hit-badge">
+              🔥 三線同出成立
+            </span>
             <span v-if="currentStock.financials?.threeRates?.isThreeUp" class="badge three-up-badge">
               {{ currentStock.financials.threeRates.statusLabel }}
             </span>
@@ -229,11 +262,22 @@
           本益比區間：{{ currentStock.valuation?.peRangeStr || '暫無完整 EPS 級距資料' }}
         </div>
 
-        <!-- 互動式本益比河流圖（疊加 60 週線、自訂合理價、移動警戒價） -->
+        <!-- 互動式河流圖（支援 盈餘法 PE / 淨值法 PB 切換 + 疊加 60 週線、自訂合理價、移動警戒價） -->
         <div class="river-section">
           <div class="river-header">
-            <span class="sub-section-label">🌊 本益比河流圖（近 3 年走勢 × 動態出場參考線）</span>
-            <span class="card-sub" v-if="riverView?.latestPe">最新估算 PE：<b>{{ riverView.latestPe }}x</b></span>
+            <div class="river-title-wrap">
+              <span class="sub-section-label">
+                🌊 {{ riverMode === 'pb' ? '淨值比 (PB) 河流圖' : '本益比 (PE) 河流圖' }}（近 3 年走勢 × 動態出場參考線）
+              </span>
+              <div class="mode-switch">
+                <button type="button" class="ms-btn" :class="{ active: riverMode === 'pe' }" @click="riverMode = 'pe'">盈餘法 (PE)</button>
+                <button type="button" class="ms-btn" :class="{ active: riverMode === 'pb' }" @click="riverMode = 'pb'">淨值法 (PB)</button>
+              </div>
+            </div>
+            <span class="card-sub" v-if="riverMode === 'pe' && riverView?.latestPe">最新估算 PE：<b>{{ riverView.latestPe }}x</b></span>
+            <span class="card-sub" v-else-if="riverMode === 'pb' && riverView?.latestPb">
+              最新估算 PB：<b>{{ riverView.latestPb }}x</b>（每股淨值 {{ fmtNum(currentStock.financials?.bvps) }} 元）
+            </span>
           </div>
           <div v-if="chartLoading" class="no-data-hint">載入近 3 年歷史走勢與河流圖中…</div>
           <template v-else-if="riverView && riverView.closePath">
@@ -356,6 +400,72 @@
               乖離 {{ fmtSignedPct(dynamicCalc.biasWma60Pct) }}
             </span>
           </div>
+        </div>
+      </div>
+
+      <!-- 2.8 ⚡ 三線同出策略檢核（MACD翻正 × 布林開口 × 上揚20MA） -->
+      <div v-if="currentStock.tripleSignal" class="info-card triple-card">
+        <div class="card-header">
+          <span class="card-title">⚡ 三線同出策略（動能 × 波動 × 趨勢）</span>
+          <div class="rev-badges">
+            <span
+              class="badge"
+              :class="currentStock.tripleSignal.isSignalToday ? 'triple-hit-badge' : (currentStock.tripleSignal.isExitTriggered ? 'down-badge' : 'neutral-badge')"
+            >
+              {{ currentStock.tripleSignal.signalLabel }}
+            </span>
+            <span class="card-sub" v-if="currentStock.tripleSignal.date">基準日：<b>{{ currentStock.tripleSignal.date }}</b></span>
+          </div>
+        </div>
+
+        <div class="triple-check-grid">
+          <div class="triple-pill" :class="currentStock.tripleSignal.condMacd ? 'tp-pass' : 'tp-fail'">
+            <div class="tp-top">
+              <span class="tp-name">1️⃣ MACD(12,26,9) 翻正</span>
+              <span class="tp-state">{{ currentStock.tripleSignal.condMacd ? '✅ 成立' : '— 未成立' }}</span>
+            </div>
+            <div class="tp-val">今 {{ fmtNum(currentStock.tripleSignal.macdOsc) }} / 昨 {{ fmtNum(currentStock.tripleSignal.macdOscPrev) }}</div>
+            <div class="tp-desc">加權收盤價計算；需今 &gt; 0 且昨 &le; 0</div>
+          </div>
+
+          <div class="triple-pill" :class="currentStock.tripleSignal.condBbOpen ? 'tp-pass' : 'tp-fail'">
+            <div class="tp-top">
+              <span class="tp-name">2️⃣ 布林(20,2) 開口放大</span>
+              <span class="tp-state">{{ currentStock.tripleSignal.condBbOpen ? '✅ 成立' : '— 未成立' }}</span>
+            </div>
+            <div class="tp-val">帶寬 {{ fmtPct(currentStock.tripleSignal.bbWidth) }} (昨 {{ fmtPct(currentStock.tripleSignal.bbWidthPrev) }})</div>
+            <div class="tp-desc">
+              上軌 {{ currentStock.tripleSignal.bbUpRising ? '▲上升' : '▼下降' }} · 下軌 {{ currentStock.tripleSignal.bbDnFalling ? '▼下降' : '▲上升' }}
+            </div>
+          </div>
+
+          <div class="triple-pill" :class="currentStock.tripleSignal.condMaUp ? 'tp-pass' : 'tp-fail'">
+            <div class="tp-top">
+              <span class="tp-name">3️⃣ 站上向上 20MA</span>
+              <span class="tp-state">{{ currentStock.tripleSignal.condMaUp ? '✅ 成立' : '— 未成立' }}</span>
+            </div>
+            <div class="tp-val">距 20MA {{ fmtSignedPct(currentStock.tripleSignal.distMa20Pct) }}</div>
+            <div class="tp-desc">20MA {{ fmtNum(currentStock.tripleSignal.ma20) }} · 已連破月線 {{ currentStock.tripleSignal.exitBelowMaDays }} 日</div>
+          </div>
+
+          <div class="triple-pill" :class="currentStock.tripleSignal.condVol ? 'tp-pass' : 'tp-fail'">
+            <div class="tp-top">
+              <span class="tp-name">📊 最低成交量 (&ge;{{ currentStock.tripleSignal.minVolLots }}張)</span>
+              <span class="tp-state">{{ currentStock.tripleSignal.condVol ? '✅ 達標' : '— 不足' }}</span>
+            </div>
+            <div class="tp-val">{{ fmtInt(currentStock.tripleSignal.volLots) }} 張</div>
+            <div class="tp-desc">過濾冷門低流動性標的</div>
+          </div>
+        </div>
+
+        <div v-if="currentStock.tripleBacktest" class="triple-bt-row">
+          <span>3年回測：<b>{{ currentStock.tripleBacktest.trades }}</b> 次交易</span>
+          <span>勝率：<b :class="currentStock.tripleBacktest.winRate >= 50 ? 'up-text' : ''">{{ fmtPct(currentStock.tripleBacktest.winRate) }}</b></span>
+          <span>累積報酬：<b :class="changeClass(currentStock.tripleBacktest.cumReturn)">{{ fmtSignedPct(currentStock.tripleBacktest.cumReturn) }}</b></span>
+          <span>平均單筆：<b :class="changeClass(currentStock.tripleBacktest.avgReturn)">{{ fmtSignedPct(currentStock.tripleBacktest.avgReturn) }}</b></span>
+          <span>CAGR：<b :class="changeClass(currentStock.tripleBacktest.cagr)">{{ fmtSignedPct(currentStock.tripleBacktest.cagr) }}</b></span>
+          <span>MDD：<b class="down-text">{{ fmtPct(currentStock.tripleBacktest.mdd) }}</b></span>
+          <span>狀態：<b>{{ currentStock.tripleBacktest.status }}</b><template v-if="currentStock.tripleBacktest.entryDate && currentStock.tripleBacktest.entryDate !== '-'"> ({{ currentStock.tripleBacktest.entryDate }})</template></span>
         </div>
       </div>
 
@@ -498,8 +608,16 @@
               目前本機累積 1 週快照（{{ fmtDate(tdccTrend.dates[0]) }}）。執行 <code>python python/Stock_GVI_Unified.py</code>（或待每週六 GitHub Actions 排程執行）將自動從神秘金字塔補齊近 2 個月（9 週）歷史，立即顯示雙折線趨勢圖！
             </div>
 
+            <div class="tdcc-table-mode-bar" v-if="tdccTrend.dates.length >= 2">
+              <div class="mode-switch">
+                <button type="button" class="ms-btn" :class="{ active: tdccTableMode === 'pct' }" @click="tdccTableMode = 'pct'">持股比重%</button>
+                <button type="button" class="ms-btn" :class="{ active: tdccTableMode === 'delta' }" @click="tdccTableMode = 'delta'">比重增減%</button>
+              </div>
+              <span class="card-sub">{{ tdccTableMode === 'delta' ? '對比最新一週變化（紅增綠減）' : '各週結算持股分佈' }}</span>
+            </div>
+
             <div class="tdcc-table-scroll">
-              <table class="mini-table">
+              <table v-if="tdccTableMode === 'pct' || !tdccTrend.weeklyDeltas.length" class="mini-table">
                 <thead>
                   <tr>
                     <th>結算日</th>
@@ -516,6 +634,25 @@
                     <td>{{ row.mid100_1000 }}%</td>
                     <td class="num-bold">{{ row.over1000 }}%</td>
                     <td>{{ row.holders1000 }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table v-else class="mini-table">
+                <thead>
+                  <tr>
+                    <th>週期間</th>
+                    <th>1000張以上增減</th>
+                    <th>100張以下散戶增減</th>
+                    <th>千張人數增減</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="d in tdccTrend.weeklyDeltas" :key="'td-' + d.label">
+                    <td class="row-label">{{ d.label }}</td>
+                    <td class="num-bold" :class="changeClass(d.deltaOver1000)">{{ fmtSignedPct(d.deltaOver1000, 2) }}</td>
+                    <td :class="changeClass(-d.deltaUnder100)">{{ fmtSignedPct(d.deltaUnder100, 2) }}</td>
+                    <td :class="changeClass(d.deltaHolders)">{{ d.deltaHolders > 0 ? '+' : '' }}{{ d.deltaHolders }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -591,6 +728,39 @@
           <div class="fin-cell"><span>負債比率</span><b>{{ fmtPct(currentStock.financials?.debtRatio) }}</b></div>
           <div class="fin-cell"><span>流動比率</span><b>{{ fmtPct(currentStock.financials?.currentRatio) }}</b></div>
           <div class="fin-cell"><span>現金流量比</span><b>{{ fmtPct(currentStock.financials?.cashFlowRatio) }}</b></div>
+        </div>
+
+        <!-- 🔬 杜邦分析三因子拆解（ROE = 稅後淨利率 × 總資產週轉率 × 權益乘數） -->
+        <div v-if="dupont" class="dupont-box">
+          <div class="tr-header">
+            <span class="sub-section-label">🔬 杜邦分析拆解（檢視 ROE 提升來源）</span>
+            <span class="badge neutral-badge">{{ dupont.typeLabel }}</span>
+          </div>
+          <div class="dupont-formula">
+            <div class="dp-cell">
+              <span class="dp-lbl">稅後淨利率</span>
+              <b class="dp-val">{{ fmtPct(dupont.netMargin) }}</b>
+              <span class="dp-hint">獲利能力</span>
+            </div>
+            <span class="dp-op">×</span>
+            <div class="dp-cell">
+              <span class="dp-lbl">總資產週轉率</span>
+              <b class="dp-val">{{ dupont.assetTurnover !== null ? fmtNum(dupont.assetTurnover) : '-' }}</b>
+              <span class="dp-hint">營運效率</span>
+            </div>
+            <span class="dp-op">×</span>
+            <div class="dp-cell">
+              <span class="dp-lbl">權益乘數</span>
+              <b class="dp-val">{{ dupont.equityMultiplier !== null ? fmtNum(dupont.equityMultiplier) : '-' }}</b>
+              <span class="dp-hint">財務槓桿</span>
+            </div>
+            <span class="dp-op">≈</span>
+            <div class="dp-cell dp-result">
+              <span class="dp-lbl">ROE</span>
+              <b class="dp-val">{{ fmtPct(dupont.roe) }}</b>
+              <span class="dp-hint">股東權益報酬</span>
+            </div>
+          </div>
         </div>
 
         <!-- 📈 基本面回升檢視：三率三升 (毛利率 / 營益率 / 淨利率 近 4 季) -->
@@ -814,16 +984,17 @@
 
         <div class="info-card">
           <div class="card-header">
-            <span class="card-title">🎯 3 年策略回測對比（固定停利 vs 動態出場）</span>
-            <span class="card-sub">20MA/+35% 固定停利 vs 溢價-10%減碼+60週線</span>
+            <span class="card-title">🎯 3 年策略回測對比（三策略並排驗證）</span>
+            <span class="card-sub">原策略 vs 動態出場 vs 三線同出 (隔日開盤進出)</span>
           </div>
 
-          <table v-if="currentStock.dynamicBacktest" class="mini-table bt-compare-table">
+          <table v-if="currentStock.dynamicBacktest || currentStock.tripleBacktest" class="mini-table bt-compare-table">
             <thead>
               <tr>
                 <th>指標</th>
                 <th>原策略 (20MA/+35%)</th>
-                <th>動態出場 (-10% + 60週線)</th>
+                <th>動態出場 (-10%+60週線)</th>
+                <th>三線同出 (破20MA三日)</th>
               </tr>
             </thead>
             <tbody>
@@ -831,28 +1002,34 @@
                 <td class="row-label">年化報酬率 (CAGR)</td>
                 <td :class="changeClass(currentStock.backtest?.cagr)" class="num-bold">{{ fmtSignedPct(currentStock.backtest?.cagr) }}</td>
                 <td :class="changeClass(currentStock.dynamicBacktest?.cagr)" class="num-bold">{{ fmtSignedPct(currentStock.dynamicBacktest?.cagr) }}</td>
+                <td :class="changeClass(currentStock.tripleBacktest?.cagr)" class="num-bold">{{ fmtSignedPct(currentStock.tripleBacktest?.cagr) }}</td>
               </tr>
               <tr>
                 <td class="row-label">累積報酬率</td>
                 <td :class="changeClass(currentStock.backtest?.cumReturn)">{{ fmtSignedPct(currentStock.backtest?.cumReturn) }}</td>
                 <td :class="changeClass(currentStock.dynamicBacktest?.cumReturn)">{{ fmtSignedPct(currentStock.dynamicBacktest?.cumReturn) }}</td>
+                <td :class="changeClass(currentStock.tripleBacktest?.cumReturn)">{{ fmtSignedPct(currentStock.tripleBacktest?.cumReturn) }}</td>
               </tr>
               <tr>
                 <td class="row-label">最大回撤 (MDD)</td>
                 <td class="down-text">{{ fmtPct(currentStock.backtest?.mdd) }}</td>
                 <td class="down-text">{{ fmtPct(currentStock.dynamicBacktest?.mdd) }}</td>
+                <td class="down-text">{{ fmtPct(currentStock.tripleBacktest?.mdd) }}</td>
+              </tr>
+              <tr>
+                <td class="row-label">勝率</td>
+                <td>{{ fmtPct(currentStock.backtest?.winRate) }}</td>
+                <td>—</td>
+                <td>{{ fmtPct(currentStock.tripleBacktest?.winRate) }}</td>
               </tr>
             </tbody>
           </table>
 
           <div class="kv-grid">
-            <div class="kv-item"><span>勝率 / 盈虧比</span><b>{{ fmtPct(currentStock.backtest?.winRate) }} · {{ fmtNum(currentStock.backtest?.profitFactor) }}</b></div>
             <div class="kv-item"><span>買進持有報酬</span><b>{{ fmtSignedPct(currentStock.backtest?.buyHoldReturn) }}</b></div>
+            <div class="kv-item"><span>原策略盈虧比</span><b>{{ fmtNum(currentStock.backtest?.profitFactor) }}</b></div>
             <div class="kv-item"><span>動態減碼 / 全出</span><b>{{ currentStock.dynamicBacktest?.partialExits ?? 0 }} 次 / {{ currentStock.dynamicBacktest?.fullExits ?? 0 }} 次</b></div>
-            <div class="kv-item">
-              <span>目前策略狀態</span>
-              <b>{{ currentStock.backtest?.status || '-' }}<template v-if="currentStock.backtest?.entryDate && currentStock.backtest.entryDate !== '-'"> ({{ currentStock.backtest.entryDate }})</template></b>
-            </div>
+            <div class="kv-item"><span>三線同出交易次數</span><b>{{ currentStock.tripleBacktest?.trades ?? 0 }} 次（{{ currentStock.tripleBacktest?.status || '-' }}）</b></div>
           </div>
         </div>
       </div>
@@ -881,6 +1058,7 @@ export default {
       dropdownOpen: false,
       excludeCyclical: true,
       onlyThreeUp: false,
+      onlyTripleSignal: false,
       // 河流圖與動態出場試算狀態
       chartLoading: false,
       chartCache: {},
@@ -888,7 +1066,9 @@ export default {
       customFairPrice: null,
       trailPctInput: 10,
       myCostPrice: null,
-      compareCode: ''
+      compareCode: '',
+      riverMode: 'pe',
+      tdccTableMode: 'pct'
     };
   },
   computed: {
@@ -900,6 +1080,9 @@ export default {
       if (this.onlyThreeUp) {
         list = list.filter(s => s.financials?.threeRates?.isThreeUp);
       }
+      if (this.onlyTripleSignal) {
+        list = list.filter(s => s.tripleSignal?.isSignalToday || (s.tripleSignal?.passedCoreCount || 0) >= 2);
+      }
       return list;
     },
     excludedCount() {
@@ -910,6 +1093,20 @@ export default {
         ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
         : this.stocks;
       return base.filter(s => s.financials?.threeRates?.isThreeUp).length;
+    },
+    tripleSignalCount() {
+      const base = this.excludeCyclical
+        ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
+        : this.stocks;
+      return base.filter(s => s.tripleSignal?.isSignalToday || (s.tripleSignal?.passedCoreCount || 0) >= 2).length;
+    },
+    tripleRadarStocks() {
+      const base = this.excludeCyclical
+        ? this.stocks.filter(s => !s.industryFilter?.isExcluded)
+        : this.stocks;
+      return base
+        .filter(s => s.tripleSignal?.isSignalToday || (s.tripleSignal?.passedCoreCount || 0) >= 2)
+        .sort((a, b) => Number(b.tripleSignal?.isSignalToday) - Number(a.tripleSignal?.isSignalToday));
     },
     priorityBuyStocks() {
       return this.visibleStocks.filter(s => (s.buyPriority || 9) <= 2);
@@ -1020,9 +1217,22 @@ export default {
       const xIdx = [...new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1])];
       const xLabels = xIdx.map(i => ({ x: points[i].x, label: points[i].dateLabel }));
 
+      const weekLabels = ['近一週', '近二週', '近三週', '近四週', '近五週', '近六週', '近七週', '近八週'];
+      const weeklyDeltas = [];
+      for (let w = 1; w <= Math.min(8, rows.length - 1); w++) {
+        const prev = rows[rows.length - 1 - w];
+        weeklyDeltas.push({
+          label: weekLabels[w - 1] || `近${w}週`,
+          deltaOver1000: Number((last.over1000 - prev.over1000).toFixed(2)),
+          deltaUnder100: Number((last.under100 - prev.under100).toFixed(2)),
+          deltaHolders: Math.round(last.holders1000 - prev.holders1000),
+        });
+      }
+
       return {
         dates: rows.map(r => r.date),
         rowsDesc: [...rows].reverse(),
+        weeklyDeltas,
         deltaOver1000,
         deltaUnder100,
         deltaHolders1000,
@@ -1231,19 +1441,55 @@ export default {
       }
       return `📌 依買進成本 ${cost} 試算，目前帳面報酬率為 ${retStr}。`;
     },
+    dupont() {
+      const f = this.currentStock?.financials;
+      if (!f) return null;
+      const netMargin = f.netMargin !== null && f.netMargin !== undefined ? Number(f.netMargin) : null;
+      const roe = f.roe !== null && f.roe !== undefined ? Number(f.roe) : null;
+      const roa = f.roa !== null && f.roa !== undefined ? Number(f.roa) : null;
+      const debtRatio = f.debtRatio !== null && f.debtRatio !== undefined ? Number(f.debtRatio) : null;
+      let assetTurnover = f.assetTurnover !== null && f.assetTurnover !== undefined ? Number(f.assetTurnover) : null;
+      if (assetTurnover === null && roa !== null && netMargin !== null && Math.abs(netMargin) > 0.1) {
+        assetTurnover = Number((roa / netMargin).toFixed(2));
+      }
+      const equityMultiplier = (debtRatio !== null && debtRatio < 100)
+        ? Number((1 / (1 - debtRatio / 100)).toFixed(2))
+        : null;
+      if (netMargin === null && roe === null) return null;
+
+      let typeLabel = '均衡型體質';
+      if (netMargin !== null && netMargin >= 20) typeLabel = '💎 高獲利護城河型';
+      else if (assetTurnover !== null && assetTurnover >= 1.5) typeLabel = '⚡ 高週轉效率型';
+      else if (equityMultiplier !== null && equityMultiplier >= 3.0) typeLabel = '⚖️ 高財務槓桿型';
+
+      return { netMargin, assetTurnover, equityMultiplier, roe, typeLabel };
+    },
     riverView() {
       const pts = this.chartPoints;
       if (!pts || pts.length < 2) return null;
       const L = 58, R = 16, T = 16, B = 306, W = 920;
       // 每 5 個交易日取樣一點近似週線
       const sampled = pts.filter((_, i) => i % 5 === 0 || i === pts.length - 1);
-      const multiples = [5, 10, 15, 20, 25, 30];
-      const bandColors = ['#d9f0d3', '#a8ddb5', '#fbe38e', '#fdae61', '#ef6548'];
+      const isPb = this.riverMode === 'pb';
+      const bvps = Number(this.currentStock?.financials?.bvps || (this.currentStock?.price && this.currentStock?.valuation?.pb ? this.currentStock.price / this.currentStock.valuation.pb : 0));
+      const curPb = bvps > 0 && this.currentStock?.price ? this.currentStock.price / bvps : 1.5;
+
+      // PB 依個股位階自適應級距，避免高 PB 科技股超出河道
+      let multiples = [5, 10, 15, 20, 25, 30];
+      if (isPb) {
+        const scale = curPb > 3.0 ? Math.ceil(curPb / 2.2) : 1;
+        multiples = [0.6, 1.0, 1.4, 1.8, 2.2, 2.6].map(m => Number((m * scale).toFixed(1)));
+      }
+      const bandColors = ['#93c5fd', '#86efac', '#fde047', '#fdba74', '#f87171'];
+
+      const baseVal = (p) => (isPb ? (bvps > 0 ? bvps : 0) : (p.eps && p.eps > 0 ? p.eps : 0));
+      const topMult = multiples[multiples.length - 1];
 
       let maxY = 0;
       sampled.forEach((p) => {
         maxY = Math.max(maxY, p.close || 0);
-        if (p.eps && p.eps > 0) maxY = Math.max(maxY, p.eps * 30);
+        const bv = baseVal(p);
+        if (bv > 0) maxY = Math.max(maxY, bv * topMult);
       });
       if (this.effectiveFairPrice) maxY = Math.max(maxY, Number(this.effectiveFairPrice));
       if (this.dynamicCalc.trailStopPrice) maxY = Math.max(maxY, Number(this.dynamicCalc.trailStopPrice));
@@ -1258,15 +1504,15 @@ export default {
       const flush = () => {
         if (seg.length >= 2) {
           for (let k = 0; k < multiples.length - 1; k++) {
-            const top = seg.map((i) => `${xAt(i).toFixed(1)},${yAt(sampled[i].eps * multiples[k + 1]).toFixed(1)}`);
-            const bot = seg.slice().reverse().map((i) => `${xAt(i).toFixed(1)},${yAt(sampled[i].eps * multiples[k]).toFixed(1)}`);
+            const top = seg.map((i) => `${xAt(i).toFixed(1)},${yAt(baseVal(sampled[i]) * multiples[k + 1]).toFixed(1)}`);
+            const bot = seg.slice().reverse().map((i) => `${xAt(i).toFixed(1)},${yAt(baseVal(sampled[i]) * multiples[k]).toFixed(1)}`);
             bands.push({ path: `M${top.join('L')}L${bot.join('L')}Z`, color: bandColors[k] });
           }
         }
         seg = [];
       };
       sampled.forEach((p, i) => {
-        if (p.eps && p.eps > 0) seg.push(i);
+        if (baseVal(p) > 0) seg.push(i);
         else flush();
       });
       flush();
@@ -1303,9 +1549,10 @@ export default {
 
       const lastPt = sampled[sampled.length - 1];
       const latestPe = lastPt?.eps > 0 ? (lastPt.close / lastPt.eps).toFixed(1) : null;
+      const latestPb = bvps > 0 ? (lastPt.close / bvps).toFixed(2) : null;
       const legend = bandColors.map((color, k) => ({ color, label: `${multiples[k]}~${multiples[k + 1]}x` }));
 
-      return { bands, closePath, wma60Path, fairY, trailY, yTicks, xTicks, legend, latestPe };
+      return { bands, closePath, wma60Path, fairY, trailY, yTicks, xTicks, legend, latestPe, latestPb };
     }
   },
   watch: {
@@ -2701,5 +2948,210 @@ export default {
   margin-top: 12px;
   max-height: 260px;
   overflow-y: auto;
+}
+
+/* 三線同出策略卡片與雷達列 */
+.triple-sig-toggle {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.triple-radar-bar {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(245, 158, 11, 0.06));
+}
+
+.triple-hit-badge {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.18));
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  font-weight: 700;
+}
+
+.qb-triple {
+  font-size: 10px;
+  font-weight: 700;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.18);
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+
+.qb-triple-hit {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.triple-card {
+  border-left: 4px solid #10b981;
+}
+
+.triple-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.triple-pill {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  background: var(--vp-c-bg-soft, #f8fafc);
+}
+
+.triple-pill.tp-pass {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.tp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.tp-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.tp-state {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.triple-pill.tp-pass .tp-state {
+  color: #059669;
+}
+
+.tp-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+  margin: 2px 0;
+}
+
+.tp-desc {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.triple-bt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.triple-bt-row b {
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+/* 河流圖 PE/PB 切換 & TDCC 比重/增減切換 */
+.river-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--vp-c-bg-soft, #f1f5f9);
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ms-btn {
+  padding: 3px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-c-text-2, #475569);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ms-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.tdcc-table-mode-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* 杜邦分析拆解卡 */
+.dupont-box {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(16, 185, 129, 0.05));
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.dupont-formula {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dp-cell {
+  flex: 1;
+  min-width: 115px;
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dp-cell.dp-result {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.dp-lbl {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  font-weight: 600;
+}
+
+.dp-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.dp-hint {
+  font-size: 10px;
+  color: var(--vp-c-text-3, #94a3b8);
+}
+
+.dp-op {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--vp-c-text-2, #64748b);
 }
 </style>
