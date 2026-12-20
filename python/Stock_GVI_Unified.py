@@ -245,12 +245,15 @@ def _fetch_single_norway_tdcc(sid, max_weeks=9):
     if t_levels is None:
         return []
 
-    # 解析千張大戶人數 (date -> holders)
+    # 解析千張大戶人數 (date -> holders) — 排除 '800~1000張人數'，精準取 '>1000張人數'
     holders_map = {}
     if t_holders is not None:
         hdr_h = [str(x).strip() for x in t_holders.iloc[0].tolist()]
         idx_dt = hdr_h.index('資料日期')
-        idx_cnt = next((i for i, h in enumerate(hdr_h) if '1000張人數' in h), None)
+        idx_cnt = next(
+            (i for i, h in enumerate(hdr_h) if '>1000張人數' in h.replace(' ', '') or ('1000張人數' in h and '800' not in h and '~' not in h)),
+            None
+        )
         if idx_cnt is not None:
             for _, row in t_holders.iloc[1:].iterrows():
                 dt = str(row.iloc[idx_dt]).strip()
@@ -1304,6 +1307,125 @@ def run_triple_signal_backtest(df_p, fast=12, slow=26, sig=9, bb_len=20, bb_k=2.
     except Exception:
         return res
 
+def calculate_base_breakout_pattern(df_p, box_days=120, recent_days=5, max_amplitude_pct=45.0):
+    """
+    偵測『癌爸選股：低檔盤整 → 試盤小出量 → 爆量起漲突破』型態：
+    1. 箱型築底（藍圈）：過去 box_days 日（不含最近 recent_days 日）價格震幅 <= max_amplitude_pct%
+    2. 試盤出量（前幾次黃圈）：箱型期間內曾出現成交量 >= 2.0 倍 20日均量 的測試量峰
+    3. 爆量發動（第三次黃圈）：近 5 日內出現成交量 >= 2.5 倍 20日均量（或今日 >= 2.0 倍）且收盤突破箱型高點（避免追高 > +25%）
+    """
+    empty = {
+        'status': 'normal',
+        'statusLabel': '未符合型態',
+        'isBoxTight': False,
+        'isBreakout': False,
+        'boxHigh': None,
+        'boxLow': None,
+        'boxAmplitudePct': None,
+        'position1yPct': None,
+        'trialVolCount': 0,
+        'lastTrialDates': [],
+        'recentVolRatio': None,
+        'recent5VolRatio': None,
+        'breakoutPct': None,
+        'maxVolRatio5d': None,
+    }
+    if df_p is None or df_p.empty or len(df_p) < 80:
+        return empty
+    try:
+        df = df_p.copy()
+        for col in ['Close', 'High', 'Low', 'Volume']:
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors='coerce')
+        df = df.dropna(subset=['Close', 'Volume'])
+        if len(df) < 80:
+            return empty
+
+        closes = df['Close']
+        vols = df['Volume']
+        vol_ma20 = vols.rolling(20).mean()
+
+        curr_close = float(closes.iloc[-1])
+        curr_vol = float(vols.iloc[-1])
+        vma20_now = float(vol_ma20.iloc[-1]) if pd.notna(vol_ma20.iloc[-1]) else 0.0
+        vma5_now = float(vols.tail(5).mean())
+
+        recent_vol_ratio = (curr_vol / vma20_now) if vma20_now > 0 else 1.0
+        recent5_vol_ratio = (vma5_now / vma20_now) if vma20_now > 0 else 1.0
+
+        # 近 1 年位置 (0% = 最低, 100% = 最高)
+        yr_slice = closes.tail(250)
+        yr_low, yr_high = float(yr_slice.min()), float(yr_slice.max())
+        pos_1y = ((curr_close - yr_low) / (yr_high - yr_low) * 100.0) if yr_high > yr_low else 50.0
+
+        # 箱型區間（排除最近 recent_days 日，避免突破本身撐大箱型）
+        actual_box_len = min(box_days, len(df) - recent_days - 20)
+        if actual_box_len < 40:
+            return empty
+        box_start = len(df) - recent_days - actual_box_len
+        box_end = len(df) - recent_days
+        box_df = df.iloc[box_start:box_end]
+        box_high = float(box_df['Close'].max())
+        box_low = float(box_df['Close'].min())
+        box_amp = ((box_high - box_low) / box_low * 100.0) if box_low > 0 else 999.0
+        is_box_tight = box_amp <= max_amplitude_pct
+
+        # 偵測箱型期間內的「試盤小出量」事件（連續出量日合併計算為 1 次事件）
+        trial_dates = []
+        last_spike_idx = -999
+        for i in range(box_start, box_end):
+            vi = float(vols.iloc[i])
+            ma_i = float(vol_ma20.iloc[i]) if pd.notna(vol_ma20.iloc[i]) else 0.0
+            if ma_i > 0 and vi >= ma_i * 2.0:
+                if i - last_spike_idx >= 5:
+                    dt = df.index[i]
+                    trial_dates.append(dt.strftime('%m/%d') if hasattr(dt, 'strftime') else str(dt)[5:10])
+                last_spike_idx = i
+
+        # 近 5 日最大爆量倍數
+        max_vr_5d = 0.0
+        for i in range(len(df) - recent_days, len(df)):
+            ma_i = float(vol_ma20.iloc[i]) if pd.notna(vol_ma20.iloc[i]) else 0.0
+            if ma_i > 0:
+                max_vr_5d = max(max_vr_5d, float(vols.iloc[i]) / ma_i)
+
+        breakout_pct = ((curr_close / box_high) - 1.0) * 100.0 if box_high > 0 else 0.0
+        is_fresh_breakout = is_box_tight and (curr_close > box_high) and (breakout_pct <= 25.0) and (max_vr_5d >= 2.0 or recent_vol_ratio >= 1.8)
+        is_trial_phase = is_box_tight and (curr_close <= box_high * 1.02) and (len(trial_dates) >= 1) and (pos_1y <= 65.0)
+        is_consolidating = is_box_tight and (pos_1y <= 55.0)
+
+        if is_fresh_breakout:
+            status = 'breakout'
+            status_label = '🚀 低檔爆量起漲'
+        elif is_trial_phase:
+            status = 'trial_vol'
+            status_label = f'👀 築底試盤 ({len(trial_dates)}次出量)'
+        elif is_consolidating:
+            status = 'consolidating'
+            status_label = '⏳ 低檔箱型盤整'
+        else:
+            status = 'normal'
+            status_label = '未符合型態'
+
+        return {
+            'status': status,
+            'statusLabel': status_label,
+            'isBoxTight': bool(is_box_tight),
+            'isBreakout': bool(is_fresh_breakout),
+            'boxHigh': round(box_high, 2),
+            'boxLow': round(box_low, 2),
+            'boxAmplitudePct': round(box_amp, 2),
+            'position1yPct': round(pos_1y, 1),
+            'trialVolCount': int(len(trial_dates)),
+            'lastTrialDates': trial_dates[-3:],
+            'recentVolRatio': round(recent_vol_ratio, 2),
+            'recent5VolRatio': round(recent5_vol_ratio, 2),
+            'breakoutPct': round(breakout_pct, 2),
+            'maxVolRatio5d': round(max_vr_5d, 2),
+        }
+    except Exception:
+        return empty
+
 def calculate_min_pe_5y(ticker, history_data, symbol):
     """計算近 5 年最低本益比"""
     try:
@@ -2158,6 +2280,7 @@ def main():
         dynamic_bt = run_dynamic_exit_backtest(df_p, fair_price_est, trail_pct=0.10)
         triple_signal = calculate_triple_signal(df_p)
         triple_bt = run_triple_signal_backtest(df_p)
+        base_breakout = calculate_base_breakout_pattern(df_p)
         three_rates = calculate_three_rates_trend(ticker)
         div_history = get_dividend_history_5y(ticker)
         mops_row = mops_info_map.get(sid, {})
@@ -2394,6 +2517,7 @@ def main():
             'dynamicBacktest': dynamic_bt,
             'tripleSignal': triple_signal,
             'tripleBacktest': triple_bt,
+            'baseBreakout': base_breakout,
             'backtest': {
                 'cagr': bt_res['年化報酬率(%)'],
                 'cumReturn': bt_res['累積報酬率(%)'],

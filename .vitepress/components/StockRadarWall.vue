@@ -62,6 +62,7 @@
         <button type="button" class="f-pill" :class="{ active: quickFilter === 'threeUp' }" @click="quickFilter = 'threeUp'">🚀 三率三升</button>
         <button type="button" class="f-pill" :class="{ active: quickFilter === 'triple' }" @click="quickFilter = 'triple'">⚡ 三線同出</button>
         <button type="button" class="f-pill" :class="{ active: quickFilter === 'bigAdd' }" @click="quickFilter = 'bigAdd'">🐋 大戶增持</button>
+        <button type="button" class="f-pill" :class="{ active: quickFilter === 'basePattern' }" @click="quickFilter = 'basePattern'">📦 築底試盤/起漲</button>
 
         <input
           v-model.trim="searchQuery"
@@ -158,6 +159,8 @@
           <span v-if="item.financials?.threeRates?.isThreeUp" class="mini-tag tag-3up">🚀三率三升</span>
           <span v-if="item.tripleSignal?.isSignalToday" class="mini-tag tag-triple">⚡三線</span>
           <span v-else-if="item.tripleSignal?.passedCoreCount === 2" class="mini-tag tag-near">2/3觀察</span>
+          <span v-if="item.baseBreakout?.status === 'breakout'" class="mini-tag tag-bb-go">🚀起漲</span>
+          <span v-else-if="item.baseBreakout?.status === 'trial_vol'" class="mini-tag tag-bb-trial">試盤{{ item.baseBreakout.trialVolCount }}次</span>
         </div>
 
         <!-- 迷你 K 線 + 成交量 SVG -->
@@ -424,6 +427,8 @@ export default {
         list = list.filter(s => s.tripleSignal?.isSignalToday || (s.tripleSignal?.passedCoreCount || 0) >= 2);
       } else if (this.quickFilter === 'bigAdd') {
         list = list.filter(s => (s.deltaOver1000 || 0) > 0);
+      } else if (this.quickFilter === 'basePattern') {
+        list = list.filter(s => ['breakout', 'trial_vol'].includes(s.baseBreakout?.status));
       }
       if (this.selectedIndustry) {
         list = list.filter(s => s.shortIndustry === this.selectedIndustry);
@@ -973,6 +978,8 @@ export default {
 .tag-3up { background: rgba(249, 115, 22, 0.15); color: #c2410c; }
 .tag-triple { background: rgba(16, 185, 129, 0.18); color: #047857; }
 .tag-near { background: rgba(234, 179, 8, 0.18); color: #a16207; }
+.tag-bb-go { background: rgba(239, 68, 68, 0.18); color: #b91c1c; }
+.tag-bb-trial { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
 
 /* Mini K-line SVG */
 .mini-chart-box {

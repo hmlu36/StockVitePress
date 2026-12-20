@@ -160,6 +160,12 @@
             <span v-if="currentStock.tripleSignal?.isSignalToday" class="badge triple-hit-badge">
               🔥 三線同出成立
             </span>
+            <span v-if="currentStock.baseBreakout?.status === 'breakout'" class="badge hot-badge">
+              {{ currentStock.baseBreakout.statusLabel }}
+            </span>
+            <span v-else-if="currentStock.baseBreakout?.status === 'trial_vol'" class="badge good-badge">
+              {{ currentStock.baseBreakout.statusLabel }}
+            </span>
             <span v-if="currentStock.financials?.threeRates?.isThreeUp" class="badge three-up-badge">
               {{ currentStock.financials.threeRates.statusLabel }}
             </span>
@@ -467,6 +473,21 @@
           <span>MDD：<b class="down-text">{{ fmtPct(currentStock.tripleBacktest.mdd) }}</b></span>
           <span>狀態：<b>{{ currentStock.tripleBacktest.status }}</b><template v-if="currentStock.tripleBacktest.entryDate && currentStock.tripleBacktest.entryDate !== '-'"> ({{ currentStock.tripleBacktest.entryDate }})</template></span>
         </div>
+
+        <!-- 📦 癌爸型態：低檔盤整 → 試盤出量 → 爆量起漲 -->
+        <div v-if="currentStock.baseBreakout" class="base-breakout-strip" :class="'bb-' + currentStock.baseBreakout.status">
+          <div class="bb-left">
+            <span class="bb-title">📦 癌爸型態（低檔盤整 × 試盤出量 × 爆量起漲）：</span>
+            <b class="bb-status">{{ currentStock.baseBreakout.statusLabel }}</b>
+          </div>
+          <div class="bb-metrics">
+            <span>箱型區間：<b>{{ fmtNum(currentStock.baseBreakout.boxLow) }} ~ {{ fmtNum(currentStock.baseBreakout.boxHigh) }}</b>（震幅 {{ fmtPct(currentStock.baseBreakout.boxAmplitudePct) }}）</span>
+            <span>年內位階：<b>{{ fmtPct(currentStock.baseBreakout.position1yPct) }}</b></span>
+            <span>試盤出量：<b>{{ currentStock.baseBreakout.trialVolCount }} 次</b><template v-if="currentStock.baseBreakout.lastTrialDates?.length"> ({{ currentStock.baseBreakout.lastTrialDates.join('、') }})</template></span>
+            <span>近5日最大量能：<b>{{ fmtNum(currentStock.baseBreakout.maxVolRatio5d) }}x</b></span>
+            <span>距箱頂：<b>{{ fmtSignedPct(currentStock.baseBreakout.breakoutPct) }}</b></span>
+          </div>
+        </div>
       </div>
 
       <!-- 3. 價量均線 + TDCC 籌碼 雙欄卡片 -->
@@ -559,7 +580,7 @@
           <div class="kv-grid">
             <div class="kv-item"><span>主力時機建議</span><b>{{ currentStock.chips?.timingAdvice || '-' }}</b></div>
             <div class="kv-item"><span>400張以上大戶</span><b>{{ fmtPct(currentStock.chips?.over400Pct) }}</b></div>
-            <div class="kv-item"><span>千張大戶人數</span><b>{{ fmtInt(currentStock.chips?.holders1000) }} 人</b></div>
+            <div class="kv-item"><span>千張大戶人數</span><b>{{ fmtInt(currentStock.chips?.holders1000 ?? tdccTrend?.rowsDesc?.[0]?.holders1000) }} 人</b></div>
             <div class="kv-item"><span>外資持股比例</span><b>{{ fmtPct(currentStock.chips?.foreignPct) }}</b></div>
             <div class="kv-item full"><span>主力籌碼特徵</span><b>{{ currentStock.chips?.features || '-' }}</b></div>
           </div>
@@ -3153,5 +3174,62 @@ export default {
   font-size: 20px;
   font-weight: 800;
   color: var(--vp-c-text-2, #64748b);
+}
+
+/* 癌爸型態：低檔盤整 × 試盤出量 × 爆量起漲 */
+.base-breakout-strip {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-left: 4px solid #64748b;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.base-breakout-strip.bb-breakout {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.07);
+}
+
+.base-breakout-strip.bb-trial_vol {
+  border-left-color: #2563eb;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.base-breakout-strip.bb-consolidating {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.bb-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.bb-title {
+  color: var(--vp-c-text-2, #475569);
+  font-weight: 600;
+}
+
+.bb-status {
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.bb-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.bb-metrics b {
+  color: var(--vp-c-text-1, #0f172a);
 }
 </style>
