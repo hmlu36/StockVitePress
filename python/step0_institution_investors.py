@@ -1,6 +1,8 @@
+import argparse
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from check_tw_market import TWMarketCalendar, taipei_today
 from utils import (
     sleep,
     get_business_day,
@@ -10,6 +12,8 @@ from utils import (
     format_date_to_chinese,
     convert_to_billion
 )
+
+TAIPEI_TZ = timezone(timedelta(hours=8))
 
 
 def fetch_exchange_data(date):
@@ -100,22 +104,32 @@ def process_investors_data(json_data, amount_df, date_str):
     return result, market_info
 
 
-def get_institutional_investors_exchange(day_count=1):
+def get_institutional_investors_exchange(day_count=1, max_lookback=30):
     """Fetch institutional investors exchange data for a given number of days."""
     amount_df = get_daily_exchange_amount(day_count)
     sum_df = pd.DataFrame()
     market_info_df = None
     count = 0
+    today_tw = datetime.now(TAIPEI_TZ).replace(tzinfo=None)
 
-    while sum_df.shape[1] < day_count:
-        temp_date = datetime.today() - pd.tseries.offsets.BDay(count)
+    while sum_df.shape[1] < day_count and count < max_lookback:
+        temp_date = today_tw - pd.tseries.offsets.BDay(count)
         mingo_date_str = str(temp_date.year - 1911) + "/" + temp_date.strftime("%m/%d")
         json_data = fetch_investors_data(temp_date)
 
-        if json_data["stat"] == "OK":
-            df, market_info = process_investors_data(json_data, amount_df, mingo_date_str)
-            sum_df = pd.merge(sum_df, df, on=["項目"]) if not sum_df.empty else df
-            market_info_df = market_info
+        if json_data.get("stat") == "OK":
+            if mingo_date_str not in amount_df.columns:
+                try:
+                    extra_data = fetch_exchange_data(temp_date)
+                    extra_df = process_exchange_data(extra_data)
+                    amount_df = pd.concat([amount_df, extra_df], axis=1) if not amount_df.empty else extra_df
+                    amount_df = amount_df.loc[:, ~amount_df.columns.duplicated()]
+                except Exception:
+                    pass
+            if mingo_date_str in amount_df.columns:
+                df, market_info = process_investors_data(json_data, amount_df, mingo_date_str)
+                sum_df = pd.merge(sum_df, df, on=["項目"]) if not sum_df.empty else df
+                market_info_df = market_info
 
         count += 1
         if day_count > 1:
@@ -328,6 +342,24 @@ def create_flex_message(df, market_info):
 def main():
     """主程式"""
     init()
+    parser = argparse.ArgumentParser(description="抓取台股三大法人買賣超統計")
+    parser.add_argument(
+        "--skip-if-closed",
+        action="store_true",
+        help="若今日為台股休市日（含颱風等臨時休市），直接結束不抓取亦不發送通知",
+    )
+    args = parser.parse_args()
+
+    if args.skip_if_closed:
+        should_run, reason = TWMarketCalendar().evaluate(
+            mode="trading-day",
+            target_date=taipei_today(),
+            verify_trading=True,
+        )
+        if not should_run:
+            print(f"[SKIP] {reason}")
+            return
+
     df, market_info = get_institutional_investors_exchange(1)
 
     if not df.empty:
@@ -360,15 +392,15 @@ def main():
         combined_df.to_csv("public/institutional_investors_exchange.csv", index=False, encoding="utf-8-sig")
 
         print("資料已儲存至 public/institutional_investors_exchange.csv")
+
+        # 發送 LINE 通知
+        response_code = send_line_notify(df, market_info)
+        if response_code == 200:
+            print("LINE 通知已成功發送")
+        else:
+            print(f"LINE 通知發送失敗，錯誤碼: {response_code}")
     else:
         print("無法獲取資料")
-
-    # 發送 LINE 通知
-    response_code = send_line_notify(df, market_info)
-    if response_code == 200:
-        print("LINE 通知已成功發送")
-    else:
-        print(f"LINE 通知發送失敗，錯誤碼: {response_code}")
 
 
 if __name__ == "__main__":

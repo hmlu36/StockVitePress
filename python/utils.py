@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import pandas as pd
 from bs4 import BeautifulSoup
 from io import StringIO
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from dateutil.relativedelta import relativedelta
 from playwright.sync_api import sync_playwright
 import pandas as pd
@@ -197,7 +197,8 @@ def get_dataframe_by_css_selector(url, css_selector, wait_time=5, retries=3, hea
     return pd.DataFrame()
 
 def get_business_day(count=1):
-    end_date = datetime.today()
+    taipei_tz = timezone(timedelta(hours=8))
+    end_date = datetime.now(taipei_tz).replace(tzinfo=None)
     start_date = end_date - relativedelta(months=1)  # 假設從一個月前開始
     business_days = pd.bdate_range(start=start_date, end=end_date)
     if count <= len(business_days):

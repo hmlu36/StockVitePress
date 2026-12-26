@@ -2,7 +2,8 @@ name: Basic Stock Info
 
 on:
   schedule:
-    - cron: '0 0 1 * *'  # 每月1日0點運行
+    # 每月 1～15 日 00:00 UTC（台灣時間 08:00）檢查，僅於「該月首個台股開市日」執行（注意 cron 不可同時限制日與星期，週末由檢查腳本直接略過）
+    - cron: '0 0 1-15 * *'
 
   workflow_dispatch:
 
@@ -10,7 +11,33 @@ permissions:
   contents: write
 
 jobs:
+  check-market:
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+    steps:
+      - name: Checkout holiday checker
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            python/check_tw_market.py
+          sparse-checkout-cone-mode: false
+
+      - name: Check Taiwan stock market status
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "手動觸發 (workflow_dispatch)，略過台股休市日檢查直接執行。"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "### 台股開休市檢查：✅ 手動觸發直接執行" >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 python/check_tw_market.py --mode first-trading-day-of-month --github-output
+          fi
+
   generate-data:
+    needs: check-market
+    if: needs.check-market.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

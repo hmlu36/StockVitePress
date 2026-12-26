@@ -18,6 +18,7 @@ on:
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -28,8 +29,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Check whether deployment should run (skip when upstream scheduled workflow skipped on market holiday)
+  check-deploy:
+    runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.check.outputs.should_deploy }}
+    steps:
+      - name: Check whether deployment should proceed
+        id: check
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName !== 'workflow_run') {
+              core.info(`觸發事件為 ${context.eventName}，執行建置與部署。`);
+              core.setOutput('should_deploy', 'true');
+              return;
+            }
+
+            const run = context.payload.workflow_run;
+            core.info(`上游工作流程：${run.name} (#${run.id})，結論：${run.conclusion}`);
+
+            if (run.conclusion !== 'success') {
+              core.info('上游工作流程未成功，略過建置與部署。');
+              core.setOutput('should_deploy', 'false');
+              await core.summary
+                .addHeading('略過部署', 3)
+                .addRaw(`上游工作流程 **${run.name}** 結論為 \`${run.conclusion}\`，不執行部署。`)
+                .write();
+              return;
+            }
+
+            const { data } = await github.rest.actions.listJobsForWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: run.id,
+              per_page: 100,
+            });
+
+            const dataJob = data.jobs.find((job) => job.name === 'generate-data');
+            if (!dataJob) {
+              core.info('找不到 generate-data job，保守起見仍執行部署。');
+              core.setOutput('should_deploy', 'true');
+              return;
+            }
+
+            core.info(`上游 generate-data job 結論：${dataJob.conclusion}`);
+            if (dataJob.conclusion === 'success') {
+              core.setOutput('should_deploy', 'true');
+            } else {
+              core.info('上游 generate-data 未執行（例如台股休市日或非排程開市日），略過建置與部署。');
+              core.setOutput('should_deploy', 'false');
+              await core.summary
+                .addHeading('⏭️ 略過部署', 3)
+                .addRaw(`上游工作流程 **${run.name}** 的 \`generate-data\` 狀態為 \`${dataJob.conclusion}\`（未更新資料），略過此次建置與部署。`)
+                .write();
+            }
+
   # Build job
   build:
+    needs: check-deploy
+    if: needs.check-deploy.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
