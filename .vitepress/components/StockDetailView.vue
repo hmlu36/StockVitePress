@@ -192,6 +192,14 @@
             </span>
             <span v-if="currentStock.ma?.price?.trend === 'up'" class="badge up-badge">👍 均線多頭</span>
             <span v-else-if="currentStock.ma?.price?.trend === 'down'" class="badge down-badge">👎 均線偏弱</span>
+            <span
+              v-if="macdAnalysis"
+              class="badge"
+              :class="macdBadgeClass(macdAnalysis.summary.tone)"
+              :title="macdAnalysis.summary.headline"
+            >
+              MACD：{{ macdAnalysis.zeroState === 'above_zero' ? '零軸上' : (macdAnalysis.zeroState === 'below_zero' ? '零軸下' : '零軸過渡') }} · {{ macdAnalysis.histShortLabel }}
+            </span>
           </div>
         </div>
 
@@ -505,6 +513,211 @@
             <span>近5日最大量能：<b>{{ fmtNum(currentStock.baseBreakout.maxVolRatio5d) }}x</b></span>
             <span>距箱頂：<b>{{ fmtSignedPct(currentStock.baseBreakout.breakoutPct) }}</b></span>
           </div>
+        </div>
+      </div>
+
+      <!-- 2.9 📊 MACD(12,26,9) 多空動能與轉折分析 -->
+      <div class="info-card macd-card">
+        <div class="card-header">
+          <div class="river-title-wrap">
+            <span class="card-title">📊 MACD(12,26,9) 多空動能與轉折訊號</span>
+            <div v-if="macdAnalysis" class="mode-switch">
+              <button
+                v-for="r in [
+                  { label: '3個月', days: 60 },
+                  { label: '6個月', days: 120 },
+                  { label: '1年', days: 240 }
+                ]"
+                :key="'mr-' + r.days"
+                type="button"
+                class="ms-btn"
+                :class="{ active: macdRange === r.days }"
+                @click="macdRange = r.days"
+              >
+                {{ r.label }}
+              </button>
+            </div>
+          </div>
+          <span class="card-sub" v-if="macdAnalysis">
+            基準日：<b>{{ macdAnalysis.date }}</b> · DIF <b>{{ fmtNum(macdAnalysis.dif) }}</b> / MACD <b>{{ fmtNum(macdAnalysis.macd) }}</b> / 柱狀體 <b :class="changeClass(macdAnalysis.osc)">{{ fmtNum(macdAnalysis.osc) }}</b>
+          </span>
+          <span class="card-sub" v-else>交叉訊號 × 紅綠柱變化 × 零軸基準 × 量價支撐確認</span>
+        </div>
+
+        <div v-if="chartLoading" class="no-data-hint">載入歷史日線並計算 MACD(12,26,9) 動能中…</div>
+        <template v-else-if="macdAnalysis">
+          <!-- 綜合動能解讀橫幅 -->
+          <div class="macd-banner" :class="'mtone-' + macdAnalysis.summary.tone">
+            <div class="macd-banner-head">{{ macdAnalysis.summary.headline }}</div>
+            <div class="macd-banner-advice">{{ macdAnalysis.summary.advice }}</div>
+            <div class="macd-banner-note">
+              💡 提醒：MACD 屬於落後型指標，不單憑黃金交叉即進場，而是用來確認當下多空動能變化，並搭配 K 線趨勢、成交量與支撐壓力操作。
+            </div>
+          </div>
+
+          <!-- 三大核心訊號卡：交叉 / 紅綠柱 / 零軸 -->
+          <div class="macd-core-grid">
+            <div class="macd-pill" :class="'mp-' + macdAnalysis.crossTone">
+              <div class="mp-top">
+                <span class="mp-label">1️⃣ 交叉訊號（DIF vs MACD）</span>
+              </div>
+              <div class="mp-main">{{ macdAnalysis.crossBadge }}</div>
+              <div class="mp-desc">{{ macdAnalysis.crossDesc }}</div>
+              <div class="mp-meta">
+                <span v-if="macdAnalysis.lastGoldenCross">近次金叉：<b>{{ macdAnalysis.lastGoldenCross.date }}</b>（{{ macdAnalysis.lastGoldenCross.zoneLabel }}）</span>
+                <span v-if="macdAnalysis.lastDeathCross">近次死叉：<b>{{ macdAnalysis.lastDeathCross.date }}</b>（{{ macdAnalysis.lastDeathCross.zoneLabel }}）</span>
+              </div>
+            </div>
+
+            <div class="macd-pill" :class="'mp-' + macdAnalysis.histTone">
+              <div class="mp-top">
+                <span class="mp-label">2️⃣ 紅綠柱變化（OSC 力道）</span>
+                <span class="mp-num">今 <b :class="changeClass(macdAnalysis.osc)">{{ fmtNum(macdAnalysis.osc) }}</b> / 昨 {{ fmtNum(macdAnalysis.prevOsc) }}</span>
+              </div>
+              <div class="mp-main">{{ macdAnalysis.histLabel }}</div>
+              <div class="mp-desc">{{ macdAnalysis.histDesc }}</div>
+              <div class="macd-mini-bars" title="近 5 個交易日紅綠柱變化">
+                <span class="mini-bars-lbl">近5日柱體：</span>
+                <span
+                  v-for="(b, idx) in macdAnalysis.recentOsc"
+                  :key="'mb-' + idx"
+                  class="mini-osc-chip"
+                  :class="b.osc >= 0 ? 'osc-red' : 'osc-green'"
+                >
+                  {{ b.date }} <b>{{ b.osc > 0 ? '+' : '' }}{{ fmtNum(b.osc) }}</b>
+                </span>
+              </div>
+            </div>
+
+            <div class="macd-pill" :class="'mp-' + macdAnalysis.zeroTone">
+              <div class="mp-top">
+                <span class="mp-label">3️⃣ 零軸位置（多空趨勢基準）</span>
+              </div>
+              <div class="mp-main">{{ macdAnalysis.zeroLabel }}</div>
+              <div class="mp-desc">{{ macdAnalysis.zeroDesc }}</div>
+              <div class="mp-meta">
+                <span>DIF（快線）：<b :class="changeClass(macdAnalysis.dif)">{{ fmtNum(macdAnalysis.dif) }}</b></span>
+                <span>MACD（慢線）：<b :class="changeClass(macdAnalysis.macd)">{{ fmtNum(macdAnalysis.macd) }}</b></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 雙層同步 SVG：股價均線支撐壓力 + MACD 紅綠柱/DIF/MACD/金死叉 -->
+          <div v-if="macdChartSvg" class="macd-chart-wrap">
+            <svg class="river-svg macd-svg" viewBox="0 0 920 342" role="img" aria-label="MACD 多空動能走勢圖">
+              <!-- 上面板：股價 + 20MA + 60MA + 20日支撐壓力 -->
+              <g v-for="(t, i) in macdChartSvg.priceYTicks" :key="'mpy-' + i">
+                <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="t.y" :y2="t.y" class="svg-grid" />
+                <text :x="macdChartSvg.L - 8" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+              </g>
+              <g v-if="macdChartSvg.resistY !== null">
+                <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="macdChartSvg.resistY" :y2="macdChartSvg.resistY" class="svg-resist-line" />
+                <text :x="macdChartSvg.W - macdChartSvg.R - 4" :y="macdChartSvg.resistY - 4" text-anchor="end" class="svg-line-label resist-lbl">20日壓力 {{ fmtNum(macdChartSvg.resistPrice) }}</text>
+              </g>
+              <g v-if="macdChartSvg.supportY !== null">
+                <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="macdChartSvg.supportY" :y2="macdChartSvg.supportY" class="svg-support-line" />
+                <text :x="macdChartSvg.L + 6" :y="macdChartSvg.supportY - 4" text-anchor="start" class="svg-line-label support-lbl">20日支撐 {{ fmtNum(macdChartSvg.supportPrice) }}</text>
+              </g>
+              <path v-if="macdChartSvg.ma60Path" :d="macdChartSvg.ma60Path" class="svg-macd-ma60" />
+              <path v-if="macdChartSvg.ma20Path" :d="macdChartSvg.ma20Path" class="svg-macd-ma20" />
+              <path :d="macdChartSvg.closePath" class="svg-close" />
+              <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="macdChartSvg.pBot" :y2="macdChartSvg.pBot" class="svg-axis" />
+              <text :x="macdChartSvg.L + 6" :y="macdChartSvg.pTop + 11" class="svg-panel-tag">股價與均線 (20MA / 60MA)</text>
+
+              <!-- 下面板：MACD(12,26,9) 紅綠柱 + DIF + MACD + 0 軸 -->
+              <g v-for="(t, i) in macdChartSvg.macdYTicks" :key="'mmy-' + i">
+                <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="t.y" :y2="t.y" class="svg-grid" />
+                <text :x="macdChartSvg.L - 8" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+              </g>
+              <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="macdChartSvg.zeroY" :y2="macdChartSvg.zeroY" class="svg-zero-axis" />
+              <text :x="macdChartSvg.W - macdChartSvg.R - 4" :y="macdChartSvg.zeroY - 4" text-anchor="end" class="svg-zero-lbl">0 軸</text>
+              <rect
+                v-for="b in macdChartSvg.bars"
+                :key="'oscb-' + b.i"
+                :x="b.x"
+                :y="b.y"
+                :width="b.w"
+                :height="b.h"
+                :fill="b.fill"
+              >
+                <title>{{ b.title }}</title>
+              </rect>
+              <path :d="macdChartSvg.difPath" class="svg-dif-line" />
+              <path :d="macdChartSvg.macdPath" class="svg-macd-line" />
+              <!-- 黃金交叉 ▲ / 死亡交叉 ▼ 標記 -->
+              <g v-for="c in macdChartSvg.crosses" :key="'mc-' + c.i">
+                <title>{{ c.title }}</title>
+                <circle :cx="c.cx" :cy="c.cy" r="3.8" :fill="c.type === 'golden' ? '#dc2626' : '#059669'" stroke="#ffffff" stroke-width="1.2" />
+                <text
+                  :x="c.cx"
+                  :y="c.type === 'golden' ? c.cy - 6 : c.cy + 13"
+                  text-anchor="middle"
+                  class="svg-cross-mark"
+                  :fill="c.type === 'golden' ? '#dc2626' : '#059669'"
+                >{{ c.type === 'golden' ? '▲' : '▼' }}</text>
+              </g>
+              <line :x1="macdChartSvg.L" :x2="macdChartSvg.W - macdChartSvg.R" :y1="macdChartSvg.mBot" :y2="macdChartSvg.mBot" class="svg-axis" />
+              <text :x="macdChartSvg.L + 6" :y="macdChartSvg.mTop + 11" class="svg-panel-tag">MACD(12, 26, 9) 紅綠柱 × DIF / MACD</text>
+              <text v-for="(t, i) in macdChartSvg.xTicks" :key="'mx-' + i" :x="t.x" y="335" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+            </svg>
+
+            <div class="river-legend macd-legend">
+              <span><i class="line-swatch close-sw"></i>收盤價</span>
+              <span><i class="line-swatch ma20-sw"></i>20MA</span>
+              <span><i class="line-swatch wma60-sw"></i>60MA</span>
+              <span><i class="line-swatch dif-sw"></i>DIF 快線</span>
+              <span><i class="line-swatch macd-sw"></i>MACD 慢線</span>
+              <span><i style="background: #dc2626;"></i>紅柱放大</span>
+              <span><i style="background: #f87171;"></i>紅柱縮短</span>
+              <span><i style="background: #059669;"></i>綠柱放大</span>
+              <span><i style="background: #6ee7b7;"></i>綠柱縮短</span>
+              <span><b class="up-text">▲</b> 黃金交叉</span>
+              <span><b class="down-text">▼</b> 死亡交叉</span>
+              <span class="legend-hint">（游標移至柱體或交叉點可看當日數值）</span>
+            </div>
+          </div>
+
+          <!-- 4️⃣ 多維度配合確認（不要只看黃金交叉就進場！） -->
+          <div class="macd-confirm-section">
+            <div class="sub-section-label">4️⃣ 多維度配合確認（避免單看 MACD 落後訊號追高殺低）</div>
+            <div class="macd-confirm-grid">
+              <div class="mc-item" :class="'mp-' + macdAnalysis.trendCheck.tone">
+                <div class="mc-title">📈 K 線與趨勢方向</div>
+                <div class="mc-status">{{ macdAnalysis.trendCheck.status }}</div>
+                <div class="mc-detail">{{ macdAnalysis.trendCheck.detail }}</div>
+              </div>
+              <div class="mc-item" :class="'mp-' + macdAnalysis.volumeCheck.tone">
+                <div class="mc-title">📊 成交量變化</div>
+                <div class="mc-status">{{ macdAnalysis.volumeCheck.status }}</div>
+                <div class="mc-detail">{{ macdAnalysis.volumeCheck.detail }}</div>
+              </div>
+              <div class="mc-item" :class="'mp-' + macdAnalysis.srCheck.tone">
+                <div class="mc-title">🧱 支撐與壓力位置</div>
+                <div class="mc-status">{{ macdAnalysis.srCheck.status }}</div>
+                <div class="mc-detail">{{ macdAnalysis.srCheck.detail }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 📌 MACD 操作口訣即時對照 -->
+          <div class="macd-mantra-box">
+            <div class="sub-section-label">📌 MACD 操作口訣對照（自動高亮目前符合項目）</div>
+            <div class="mantra-grid">
+              <div
+                v-for="m in macdAnalysis.mantras"
+                :key="m.id"
+                class="mantra-pill"
+                :class="[m.active ? 'mantra-active mact-' + m.tone : 'mantra-idle']"
+              >
+                <span class="mantra-dot">{{ m.active ? '●' : '○' }}</span>
+                <span>{{ m.text }}</span>
+                <span v-if="m.active" class="mantra-now">目前符合</span>
+              </div>
+            </div>
+          </div>
+        </template>
+        <div v-else class="no-data-hint">
+          此檔歷史日線資料不足 35 個交易日，暫無法繪製完整 MACD(12,26,9) 走勢。
         </div>
       </div>
 
@@ -1189,6 +1402,7 @@
 
 <script>
 import Papa from 'papaparse';
+import { analyzeMacd, buildMacdPanelSvg } from '../utils/macd';
 
 export default {
   name: 'StockDetailView',
@@ -1221,7 +1435,8 @@ export default {
       myCostPrice: null,
       compareCode: '',
       riverMode: 'pe',
-      tdccTableMode: 'pct'
+      tdccTableMode: 'pct',
+      macdRange: 120
     };
   },
   computed: {
@@ -1733,6 +1948,12 @@ export default {
       const legend = bandColors.map((color, k) => ({ color, label: `${multiples[k]}~${multiples[k + 1]}x` }));
 
       return { bands, closePath, wma60Path, fairY, trailY, yTicks, xTicks, legend, latestPe, latestPb };
+    },
+    macdAnalysis() {
+      return analyzeMacd(this.chartPoints);
+    },
+    macdChartSvg() {
+      return buildMacdPanelSvg(this.macdAnalysis, this.macdRange);
     }
   },
   watch: {
@@ -1816,11 +2037,16 @@ export default {
         }
         const text = await res.text();
         const parsed = Papa.parse(text, { header: true, skipEmptyLines: true }).data || [];
+        const numOrNull = (v) => (v !== undefined && v !== null && v !== '' && isFinite(parseFloat(v)) ? parseFloat(v) : null);
         const pts = parsed
           .map((r) => ({
             date: String(r.date || '').trim(),
+            open: numOrNull(r.open),
+            high: numOrNull(r.high),
+            low: numOrNull(r.low),
             close: parseFloat(r.close),
-            eps: r.eps_ttm !== undefined && r.eps_ttm !== '' ? parseFloat(r.eps_ttm) : null
+            volume: numOrNull(r.volume) ?? 0,
+            eps: numOrNull(r.eps_ttm)
           }))
           .filter((p) => p.date && isFinite(p.close));
         this.chartCache[code] = pts;
@@ -1920,6 +2146,12 @@ export default {
       if (v === 'Pass') return 'pass-gate';
       if (v === 'Fail') return 'fail-gate';
       return 'neutral-gate';
+    },
+    macdBadgeClass(tone) {
+      if (tone === 'bull') return 'up-badge';
+      if (tone === 'bear') return 'down-badge';
+      if (tone === 'caution') return 'excl-warn-badge';
+      return 'good-badge';
     }
   }
 };
@@ -3506,5 +3738,351 @@ export default {
   background: var(--vp-c-bg-soft, #f8fafc);
   border: 1px solid var(--vp-c-divider, #e2e8f0);
   border-left: 4px solid #d97706;
+}
+
+/* 📊 MACD 多空動能與轉折分析 */
+.macd-card {
+  border-left: 4px solid #2563eb;
+}
+
+.macd-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-left: 4px solid #64748b;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.macd-banner.mtone-bull {
+  border-left-color: #dc2626;
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.macd-banner.mtone-watch {
+  border-left-color: #2563eb;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.macd-banner.mtone-caution {
+  border-left-color: #d97706;
+  background: rgba(217, 119, 6, 0.08);
+}
+
+.macd-banner.mtone-bear {
+  border-left-color: #059669;
+  background: rgba(5, 150, 105, 0.07);
+}
+
+.macd-banner-head {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.macd-banner-advice {
+  font-size: 13px;
+  color: var(--vp-c-text-2, #334155);
+  line-height: 1.5;
+}
+
+.macd-banner-note {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  margin-top: 2px;
+}
+
+.macd-core-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.macd-pill,
+.mc-item {
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-top: 3px solid #94a3b8;
+  border-radius: 10px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.macd-pill.mp-bull,
+.mc-item.mp-bull {
+  border-top-color: #dc2626;
+}
+
+.macd-pill.mp-watch,
+.mc-item.mp-watch {
+  border-top-color: #2563eb;
+}
+
+.macd-pill.mp-caution,
+.mc-item.mp-caution {
+  border-top-color: #d97706;
+}
+
+.macd-pill.mp-bear,
+.mc-item.mp-bear {
+  border-top-color: #059669;
+}
+
+.mp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mp-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.mp-num {
+  font-size: 11px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.mp-main {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.mp-desc {
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  line-height: 1.45;
+}
+
+.mp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  margin-top: 2px;
+}
+
+.mp-meta b {
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.macd-mini-bars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.mini-bars-lbl {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.mini-osc-chip {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mini-osc-chip.osc-red {
+  background: rgba(220, 38, 38, 0.1);
+  color: #b91c1c;
+}
+
+.mini-osc-chip.osc-green {
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
+}
+
+.macd-chart-wrap {
+  margin-bottom: 14px;
+}
+
+.svg-panel-tag {
+  fill: var(--vp-c-text-3, #64748b);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.svg-macd-ma20 {
+  fill: none;
+  stroke: #2563eb;
+  stroke-width: 1.5;
+  opacity: 0.9;
+}
+
+.svg-macd-ma60 {
+  fill: none;
+  stroke: #7c3aed;
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+.svg-resist-line {
+  stroke: #ef4444;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  opacity: 0.75;
+}
+
+.svg-support-line {
+  stroke: #059669;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  opacity: 0.75;
+}
+
+.resist-lbl {
+  fill: #dc2626;
+}
+
+.support-lbl {
+  fill: #059669;
+}
+
+.svg-zero-axis {
+  stroke: var(--vp-c-text-2, #475569);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.svg-zero-lbl {
+  fill: var(--vp-c-text-2, #475569);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.svg-dif-line {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 1.8;
+}
+
+.svg-macd-line {
+  fill: none;
+  stroke: #2563eb;
+  stroke-width: 1.8;
+}
+
+.svg-cross-mark {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.ma20-sw { background: #2563eb; }
+.dif-sw { background: #f59e0b; }
+.macd-sw { background: #2563eb; }
+
+.legend-hint {
+  color: var(--vp-c-text-3, #94a3b8);
+  font-size: 11px;
+}
+
+.macd-confirm-section {
+  margin-bottom: 14px;
+}
+
+.macd-confirm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.mc-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.mc-status {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.mc-detail {
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  line-height: 1.45;
+}
+
+.macd-mantra-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.mantra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mantra-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  background: var(--vp-c-bg, #ffffff);
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.mantra-pill.mantra-active {
+  font-weight: 700;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.mantra-pill.mact-bull {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.mantra-pill.mact-watch {
+  border-color: rgba(37, 99, 235, 0.45);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.mantra-pill.mact-caution {
+  border-color: rgba(217, 119, 6, 0.5);
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.mantra-pill.mact-bear {
+  border-color: rgba(5, 150, 105, 0.5);
+  background: rgba(5, 150, 105, 0.1);
+}
+
+.mantra-dot {
+  font-size: 10px;
+}
+
+.mantra-now {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+  color: var(--vp-c-text-1, #0f172a);
+  white-space: nowrap;
 }
 </style>

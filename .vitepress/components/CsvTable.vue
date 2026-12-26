@@ -62,11 +62,16 @@
                 <div v-else-if="chartTab === 'kline'" class="stock-chart-wrap">
                     <div class="chart-range">
                         <button v-for="r in chartRanges" :key="r.value" type="button" :class="{ active: chartRange === r.value }" @click="chartRange = r.value">{{ r.label }}</button>
+                        <button type="button" class="macd-toggle-btn" :class="{ active: showMacd }" @click="showMacd = !showMacd">MACD 副圖</button>
+                    </div>
+                    <div v-if="showMacd && macdSummary" class="kline-macd-strip" :class="'km-' + macdSummary.summary.tone">
+                        <b>{{ macdSummary.summary.headline }}</b>
+                        <span class="km-meta">DIF {{ macdSummary.dif }} · MACD {{ macdSummary.macd }} · OSC {{ macdSummary.osc }} · {{ macdSummary.histLabel }} · {{ macdSummary.zeroLabel }}</span>
                     </div>
                     <div v-if="chartLoading" class="chart-msg">載入本站 K 線資料中…</div>
                     <div v-else-if="chartError" class="chart-msg">{{ chartError }}</div>
                     <template v-else-if="klineView">
-                        <svg class="chart-svg" viewBox="0 0 920 400" role="img" aria-label="本站 K 線圖">
+                        <svg class="chart-svg" :viewBox="showMacd && klineView.macd ? '0 0 920 516' : '0 0 920 400'" role="img" aria-label="本站 K 線圖">
                             <g v-for="(t, i) in klineView.yTicks" :key="'y' + i">
                                 <line x1="60" x2="906" :y1="t.y" :y2="t.y" class="chart-grid" />
                                 <text x="52" :y="t.y + 4" text-anchor="end" class="chart-tick">{{ t.label }}</text>
@@ -82,9 +87,32 @@
                             <line x1="60" x2="906" y1="292" y2="292" class="chart-axis" />
                             <line x1="60" x2="906" y1="362" y2="362" class="chart-axis" />
                             <text x="52" y="312" text-anchor="end" class="chart-tick">量</text>
-                            <text v-for="(t, i) in klineView.xTicks" :key="'x' + i" :x="t.x" y="384" text-anchor="middle" class="chart-tick">{{ t.label }}</text>
+                            <g v-if="showMacd && klineView.macd">
+                                <line x1="60" x2="906" :y1="klineView.macd.zeroY" :y2="klineView.macd.zeroY" class="macd-zero-axis" />
+                                <text x="52" :y="klineView.macd.zeroY + 4" text-anchor="end" class="chart-tick">0</text>
+                                <text x="52" y="388" text-anchor="end" class="chart-tick">MACD</text>
+                                <rect
+                                    v-for="b in klineView.macd.bars"
+                                    :key="'km-' + b.i"
+                                    :x="b.x"
+                                    :y="b.y"
+                                    :width="b.w"
+                                    :height="b.h"
+                                    :fill="b.fill"
+                                >
+                                    <title>{{ b.title }}</title>
+                                </rect>
+                                <path :d="klineView.macd.difPath" class="ma-line macd-dif" />
+                                <path :d="klineView.macd.macdPath" class="ma-line macd-sig" />
+                                <g v-for="cr in klineView.macd.crosses" :key="'kmc-' + cr.i">
+                                    <title>{{ cr.title }}</title>
+                                    <circle :cx="cr.cx" :cy="cr.cy" r="3.2" :fill="cr.type === 'golden' ? '#dc2626' : '#059669'" stroke="#fff" stroke-width="1" />
+                                </g>
+                                <line x1="60" x2="906" y1="486" y2="486" class="chart-axis" />
+                            </g>
+                            <text v-for="(t, i) in klineView.xTicks" :key="'x' + i" :x="t.x" :y="showMacd && klineView.macd ? 504 : 384" text-anchor="middle" class="chart-tick">{{ t.label }}</text>
                         </svg>
-                        <p class="stock-note">近 3 年日 K（auto_adjust 還原權息，本站 SVG 繪製；紅漲綠跌，橘線 MA5、藍線 MA20）。游標停在任一根 K 線可看 OHLC。</p>
+                        <p class="stock-note">近 3 年日 K（auto_adjust 還原權息，本站 SVG 繪製；紅漲綠跌，橘線 MA5、藍線 MA20；副圖 MACD(12,26,9) 橘線 DIF、藍線 MACD，深/淺紅綠柱區分動能放大與縮短，紅點金叉／綠點死叉）。</p>
                     </template>
                 </div>
 
@@ -145,6 +173,7 @@
 <script>
 import Papa from 'papaparse';
 import StockDetailView from './StockDetailView.vue';
+import { analyzeMacd, buildAlignedMacdSubpanel } from '../utils/macd';
 
 export default {
     components: {
@@ -173,6 +202,7 @@ export default {
             selectedStock: null,
             chartTab: 'kline',
             chartRange: 180,
+            showMacd: true,
             chartRanges: [
                 { label: '近3月', value: 90 },
                 { label: '近6月', value: 180 },
@@ -298,7 +328,11 @@ export default {
             const yTicks = [0, 1, 2, 3, 4].map((i) => { const v = min + ((max - min) * i) / 4; return { y: y(v), label: v.toFixed(dec) }; });
             const xIdx = [...new Set([0, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range * 0.75), range - 1])];
             const xTicks = xIdx.map((j) => ({ x: Math.min(W - R - 16, Math.max(L + 16, L + step * (j + 0.5))), label: view[j].date.slice(0, 7) }));
-            return { candles, ma5Path: maPath(5), ma20Path: maPath(20), yTicks, xTicks };
+            const macd = buildAlignedMacdSubpanel(pts, start, L, W, R, 376, 486);
+            return { candles, ma5Path: maPath(5), ma20Path: maPath(20), yTicks, xTicks, macd };
+        },
+        macdSummary() {
+            return analyzeMacd(this.chartPoints);
         },
         riverView() {
             const pts = this.chartPoints;
@@ -867,6 +901,65 @@ export default {
 
 .ma20 {
     stroke: #1971c2;
+}
+
+.macd-dif {
+    stroke: #f59e0b;
+    stroke-width: 1.5;
+}
+
+.macd-sig {
+    stroke: #2563eb;
+    stroke-width: 1.5;
+}
+
+.macd-zero-axis {
+    stroke: var(--vp-c-text-2);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+.macd-toggle-btn {
+    margin-left: auto;
+}
+
+.kline-macd-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: var(--vp-c-bg-soft);
+    border: 1px solid var(--vp-c-divider);
+    border-left: 4px solid #64748b;
+    color: var(--vp-c-text-1);
+}
+
+.kline-macd-strip.km-bull {
+    border-left-color: #dc2626;
+    background: rgba(220, 38, 38, 0.06);
+}
+
+.kline-macd-strip.km-watch {
+    border-left-color: #2563eb;
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.kline-macd-strip.km-caution {
+    border-left-color: #d97706;
+    background: rgba(217, 119, 6, 0.08);
+}
+
+.kline-macd-strip.km-bear {
+    border-left-color: #059669;
+    background: rgba(5, 150, 105, 0.07);
+}
+
+.km-meta {
+    font-size: 11px;
+    color: var(--vp-c-text-2);
 }
 
 .river-close {
