@@ -1,140 +1,169 @@
 <template>
   <div class="stock-detail-root">
-    <!-- 搜尋與個股切換列 -->
-    <div v-if="!hideSelector" class="selector-bar">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input
-          v-model.trim="searchQuery"
-          type="text"
-          class="search-input"
-          placeholder="輸入代號或名稱搜尋（例如：2330、台積電）..."
-          @focus="dropdownOpen = true"
-          @click="dropdownOpen = true"
-          @blur="onSearchBlur"
-          @keydown.enter="selectFirstMatch"
-        />
-        <button v-if="searchQuery" class="clear-btn" @mousedown.prevent="searchQuery = ''; dropdownOpen = false">✕</button>
-        <div v-if="dropdownOpen && filteredStocks.length" class="search-dropdown">
-          <div
-            v-for="item in filteredStocks.slice(0, 20)"
-            :key="item.code"
-            class="dropdown-item"
-            :class="{ active: currentStock && currentStock.code === item.code }"
-            @mousedown.prevent="selectStock(item.code)"
-          >
-            <span class="dd-code">{{ item.code }}</span>
-            <span class="dd-name">{{ item.name }}</span>
-            <span class="dd-price">{{ fmtNum(item.price) }}</span>
-            <span class="dd-score" :class="'st-' + (scoreMap[item.code]?.grade?.tone || 'neutral')">總分 {{ Math.round(scoreMap[item.code]?.total ?? 0) }}</span>
+    <!-- 搜尋與個股切換列（精簡單列 + 可收合進階篩選抽屜） -->
+    <div v-if="!hideSelector" class="top-control-wrap">
+      <div class="selector-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            v-model.trim="searchQuery"
+            type="text"
+            class="search-input"
+            placeholder="輸入代號或名稱搜尋（例如：2330、台積電）..."
+            @focus="dropdownOpen = true"
+            @click="dropdownOpen = true"
+            @blur="onSearchBlur"
+            @keydown.enter="selectFirstMatch"
+          />
+          <button v-if="searchQuery" class="clear-btn" @mousedown.prevent="searchQuery = ''; dropdownOpen = false">✕</button>
+          <div v-if="dropdownOpen && filteredStocks.length" class="search-dropdown">
+            <div
+              v-for="item in filteredStocks.slice(0, 20)"
+              :key="item.code"
+              class="dropdown-item"
+              :class="{ active: currentStock && currentStock.code === item.code }"
+              @mousedown.prevent="selectStock(item.code)"
+            >
+              <span class="dd-code">{{ item.code }}</span>
+              <span class="dd-name">{{ item.name }}</span>
+              <span class="dd-price">{{ fmtNum(item.price) }}</span>
+              <span class="dd-score" :class="'st-' + (scoreMap[item.code]?.grade?.tone || 'neutral')">總分 {{ Math.round(scoreMap[item.code]?.total ?? 0) }}</span>
+            </div>
           </div>
+        </div>
+
+        <select
+          v-if="visibleStocks.length"
+          class="stock-select"
+          :value="selectedCode"
+          aria-label="選擇個股"
+          @change="selectStock($event.target.value)"
+        >
+          <option v-for="item in visibleStocks" :key="item.code" :value="item.code">
+            {{ Math.round(scoreMap[item.code]?.total ?? 0) }}分｜{{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} (GVI {{ fmtNum(item.valuation?.gvi) }} · {{ item.scores?.fourLevelsStatus || '-' }})
+          </option>
+        </select>
+
+        <select class="stock-select sort-select" v-model="sortMode" aria-label="排序方式" title="依評分排序個股（分數高者排在前面）">
+          <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+
+        <button
+          type="button"
+          class="filter-drawer-btn"
+          :class="{ active: showFilterDrawer || activeExtraFilterCount > 0 }"
+          @click="showFilterDrawer = !showFilterDrawer"
+        >
+          <span>🎛️ 篩選與雷達</span>
+          <span v-if="activeFilterCount > 0" class="fd-count">{{ activeFilterCount }}</span>
+          <span class="fd-caret">{{ showFilterDrawer ? '▲' : '▼' }}</span>
+        </button>
+
+        <div class="nav-controls" v-if="visibleStocks.length">
+          <button class="nav-btn" @click="stepStock(-1)" title="上一檔">◀</button>
+          <span class="nav-counter">{{ currentIndex + 1 }} / {{ visibleStocks.length }}</span>
+          <button class="nav-btn" @click="stepStock(1)" title="下一檔">▶</button>
         </div>
       </div>
 
-      <select
-        v-if="visibleStocks.length"
-        class="stock-select"
-        :value="selectedCode"
-        aria-label="選擇個股"
-        @change="selectStock($event.target.value)"
-      >
-        <option v-for="item in visibleStocks" :key="item.code" :value="item.code">
-          {{ Math.round(scoreMap[item.code]?.total ?? 0) }}分｜{{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} (GVI {{ fmtNum(item.valuation?.gvi) }} · {{ item.scores?.fourLevelsStatus || '-' }} · {{ item.scores?.decision || '-' }})
-        </option>
-      </select>
-
-      <select class="stock-select sort-select" v-model="sortMode" aria-label="排序方式" title="依評分排序個股（分數高者排在前面）">
-        <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-      </select>
-
-      <label class="exclude-toggle" title="自動過濾 DRAM/面板/太陽能/LED 四大慘業與鋼鐵/塑化/水泥/航運/營建等景氣循環股">
-        <input v-model="excludeCyclical" type="checkbox" />
-        <span>🛡️ 排除慘業/循環</span>
-        <span v-if="excludedCount" class="excl-count">({{ excludedCount }})</span>
-      </label>
-
-      <label class="exclude-toggle three-up-toggle" title="僅篩選毛利率/營益率/淨利率「三率三升」(QoQ 或 YoY) 之基本面回升股">
-        <input v-model="onlyThreeUp" type="checkbox" />
-        <span>🚀 僅看三率三升</span>
-        <span class="excl-count">({{ threeUpCount }})</span>
-      </label>
-
-      <label class="exclude-toggle triple-sig-toggle" title="僅篩選『MACD翻正 + 布林開口放大 + 站上向上20MA + 量>=500張』三線同出訊號股">
-        <input v-model="onlyTripleSignal" type="checkbox" />
-        <span>⚡ 僅看三線同出</span>
-        <span class="excl-count">({{ tripleSignalCount }})</span>
-      </label>
-
-      <label class="exclude-toggle fv-toggle" title="僅篩選『價值五條件（連2~3年獲利增 + 殖利率>=3% + 配發率>=30% + 經常性收入 + PE<=15）』符合 4~5 項之個股">
-        <input v-model="onlyFiveValue" type="checkbox" />
-        <span>💎 價值五條件(4+)</span>
-        <span class="excl-count">({{ fiveValueCount }})</span>
-      </label>
-
-      <label class="exclude-toggle emily-toggle" title="僅篩選『艾蜜莉企業體質 10 大條件』評為優良之個股">
-        <input v-model="onlyEmilyGood" type="checkbox" />
-        <span>🏛️ 艾蜜莉優良</span>
-        <span class="excl-count">({{ emilyGoodCount }})</span>
-      </label>
-
-      <label class="exclude-toggle zulu-toggle" title="僅篩選『祖魯法則（小型高成長股）』評為強勢成長之個股">
-        <input v-model="onlyZuluStrong" type="checkbox" />
-        <span>🦅 祖魯成長</span>
-        <span class="excl-count">({{ zuluStrongCount }})</span>
-      </label>
-
-      <div class="nav-controls" v-if="visibleStocks.length">
-        <button class="nav-btn" @click="stepStock(-1)" title="上一檔">◀ 上一檔</button>
-        <span class="nav-counter">{{ currentIndex + 1 }} / {{ visibleStocks.length }}</span>
-        <button class="nav-btn" @click="stepStock(1)" title="下一檔">下一檔 ▶</button>
+      <!-- 已套用額外篩選提示條（抽屜收合時仍清楚可見） -->
+      <div v-if="!showFilterDrawer && activeExtraFilterCount > 0" class="active-filter-strip">
+        <span class="afs-lbl">已套用進階篩選：</span>
+        <span v-if="onlyThreeUp" class="afs-chip" @click="onlyThreeUp = false">🚀 三率三升 ✕</span>
+        <span v-if="onlyTripleSignal" class="afs-chip" @click="onlyTripleSignal = false">⚡ 三線同出 ✕</span>
+        <span v-if="onlyFiveValue" class="afs-chip" @click="onlyFiveValue = false">💎 價值五條件(4+) ✕</span>
+        <span v-if="onlyEmilyGood" class="afs-chip" @click="onlyEmilyGood = false">🏛️ 艾蜜莉優良 ✕</span>
+        <span v-if="onlyZuluStrong" class="afs-chip" @click="onlyZuluStrong = false">🦅 祖魯成長 ✕</span>
+        <button type="button" class="afs-reset" @click="resetExtraFilters">清除進階篩選</button>
       </div>
-    </div>
 
-    <!-- 🔥 四關卡全過 (L1+L2+L3 Pass) × GVI 優先快選列 -->
-    <div v-if="!hideSelector && !loading && priorityBuyStocks.length" class="quick-buy-bar">
-      <span class="qb-label">🔥 四關卡優良 (L1~L3 Pass) × GVI 優先推薦：</span>
-      <div class="qb-chips">
-        <button
-          v-for="item in priorityBuyStocks"
-          :key="'qb-' + item.code"
-          type="button"
-          class="qb-chip"
-          :class="{
-            'qb-strong': item.buyPriority === 1,
-            'qb-active': currentStock && currentStock.code === item.code
-          }"
-          @click="selectStock(item.code)"
-        >
-          <span class="qb-tag">{{ item.buyPriority === 1 ? '★強烈買進' : '四關卡優良' }}</span>
-          <span class="qb-code">{{ item.code }}</span>
-          <span class="qb-name">{{ item.name }}</span>
-          <span class="qb-gvi">GVI {{ fmtNum(item.valuation?.gvi) }}</span>
-          <span v-if="item.financials?.threeRates?.isThreeUp" class="qb-3up" :title="item.financials.threeRates.statusLabel">🚀三率三升</span>
-          <span v-if="item.tripleSignal?.isSignalToday" class="qb-triple" title="今日三線同出成立">⚡三線</span>
-        </button>
-      </div>
-    </div>
+      <!-- 可收合：篩選條件與快選雷達抽屜 -->
+      <div v-show="showFilterDrawer" class="filter-drawer-panel">
+        <div class="fd-toggles">
+          <label class="exclude-toggle" title="自動過濾 DRAM/面板/太陽能/LED 四大慘業與鋼鐵/塑化/水泥/航運/營建等景氣循環股">
+            <input v-model="excludeCyclical" type="checkbox" />
+            <span>🛡️ 排除慘業/循環</span>
+            <span v-if="excludedCount" class="excl-count">({{ excludedCount }})</span>
+          </label>
 
-    <!-- ⚡ 三線同出雷達列（今日成立 + 滿足 2/3 條件） -->
-    <div v-if="!hideSelector && !loading && tripleRadarStocks.length" class="quick-buy-bar triple-radar-bar">
-      <span class="qb-label">⚡ 三線同出雷達（MACD翻正 × 布林開口 × 上揚20MA）：</span>
-      <div class="qb-chips">
-        <button
-          v-for="item in tripleRadarStocks"
-          :key="'tr-' + item.code"
-          type="button"
-          class="qb-chip"
-          :class="{
-            'qb-triple-hit': item.tripleSignal?.isSignalToday,
-            'qb-active': currentStock && currentStock.code === item.code
-          }"
-          @click="selectStock(item.code)"
-        >
-          <span class="qb-tag">{{ item.tripleSignal?.isSignalToday ? '🔥三線成立' : '2/3觀察' }}</span>
-          <span class="qb-code">{{ item.code }}</span>
-          <span class="qb-name">{{ item.name }}</span>
-          <span class="qb-gvi">帶寬 {{ fmtPct(item.tripleSignal?.bbWidth) }}</span>
-        </button>
+          <label class="exclude-toggle three-up-toggle" title="僅篩選毛利率/營益率/淨利率「三率三升」(QoQ 或 YoY) 之基本面回升股">
+            <input v-model="onlyThreeUp" type="checkbox" />
+            <span>🚀 僅看三率三升</span>
+            <span class="excl-count">({{ threeUpCount }})</span>
+          </label>
+
+          <label class="exclude-toggle triple-sig-toggle" title="僅篩選『MACD翻正 + 布林開口放大 + 站上向上20MA + 量>=500張』三線同出訊號股">
+            <input v-model="onlyTripleSignal" type="checkbox" />
+            <span>⚡ 僅看三線同出</span>
+            <span class="excl-count">({{ tripleSignalCount }})</span>
+          </label>
+
+          <label class="exclude-toggle fv-toggle" title="僅篩選『價值五條件』符合 4~5 項之個股">
+            <input v-model="onlyFiveValue" type="checkbox" />
+            <span>💎 價值五條件(4+)</span>
+            <span class="excl-count">({{ fiveValueCount }})</span>
+          </label>
+
+          <label class="exclude-toggle emily-toggle" title="僅篩選『艾蜜莉企業體質 10 大條件』評為優良之個股">
+            <input v-model="onlyEmilyGood" type="checkbox" />
+            <span>🏛️ 艾蜜莉優良</span>
+            <span class="excl-count">({{ emilyGoodCount }})</span>
+          </label>
+
+          <label class="exclude-toggle zulu-toggle" title="僅篩選『祖魯法則（小型高成長股）』評為強勢成長之個股">
+            <input v-model="onlyZuluStrong" type="checkbox" />
+            <span>🦅 祖魯成長</span>
+            <span class="excl-count">({{ zuluStrongCount }})</span>
+          </label>
+
+          <button v-if="activeExtraFilterCount > 0" type="button" class="afs-reset" @click="resetExtraFilters">重置篩選</button>
+        </div>
+
+        <div v-if="!loading && priorityBuyStocks.length" class="quick-buy-bar">
+          <span class="qb-label">🔥 四關卡優良 × GVI 推薦：</span>
+          <div class="qb-chips">
+            <button
+              v-for="item in priorityBuyStocks"
+              :key="'qb-' + item.code"
+              type="button"
+              class="qb-chip"
+              :class="{
+                'qb-strong': item.buyPriority === 1,
+                'qb-active': currentStock && currentStock.code === item.code
+              }"
+              @click="selectStock(item.code)"
+            >
+              <span class="qb-tag">{{ item.buyPriority === 1 ? '★首選' : '優良' }}</span>
+              <span class="qb-code">{{ item.code }}</span>
+              <span class="qb-name">{{ item.name }}</span>
+              <span class="qb-gvi">GVI {{ fmtNum(item.valuation?.gvi) }}</span>
+              <span v-if="item.financials?.threeRates?.isThreeUp" class="qb-3up">🚀三率</span>
+              <span v-if="item.tripleSignal?.isSignalToday" class="qb-triple">⚡三線</span>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="!loading && tripleRadarStocks.length" class="quick-buy-bar triple-radar-bar">
+          <span class="qb-label">⚡ 三線同出技術雷達：</span>
+          <div class="qb-chips">
+            <button
+              v-for="item in tripleRadarStocks"
+              :key="'tr-' + item.code"
+              type="button"
+              class="qb-chip"
+              :class="{
+                'qb-triple-hit': item.tripleSignal?.isSignalToday,
+                'qb-active': currentStock && currentStock.code === item.code
+              }"
+              @click="selectStock(item.code)"
+            >
+              <span class="qb-tag">{{ item.tripleSignal?.isSignalToday ? '🔥成立' : '2/3觀察' }}</span>
+              <span class="qb-code">{{ item.code }}</span>
+              <span class="qb-name">{{ item.name }}</span>
+              <span class="qb-gvi">帶寬 {{ fmtPct(item.tripleSignal?.bbWidth) }}</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -152,8 +181,8 @@
 
     <!-- 個股詳細健檢內容 -->
     <div v-else class="detail-content">
-      <!-- 1. 標頭總覽卡 -->
-      <div class="hero-card">
+      <!-- 1. 標頭總覽卡（精簡高辨識度徽章，左邊框反映實戰定調燈號） -->
+      <div class="hero-card" :class="'hero-tone-' + (decisionBoard?.stance?.tone || 'neutral')">
         <div class="hero-left">
           <div class="title-row">
             <span class="stock-code">{{ currentStock.code }}</span>
@@ -165,27 +194,21 @@
           </div>
           <div class="company-meta">
             <span v-if="currentStock.companyName && currentStock.companyName !== currentStock.name">{{ currentStock.companyName }}</span>
-            <span v-if="currentStock.capital">實收資本額：{{ fmtCapital(currentStock.capital) }}</span>
-            <span v-if="currentStock.foundedDate">成立：{{ fmtDate(currentStock.foundedDate) }}</span>
-            <span v-if="currentStock.listedDate">上市：{{ fmtDate(currentStock.listedDate) }}</span>
-            <span v-if="currentStock.closeDate">資料日期：{{ currentStock.closeDate }}</span>
+            <span v-if="currentStock.capital">股本 {{ fmtCapital(currentStock.capital) }}</span>
+            <span v-if="currentStock.listedDate">上市 {{ fmtDate(currentStock.listedDate) }}</span>
+            <span v-if="currentStock.closeDate">資料日 {{ currentStock.closeDate }}</span>
           </div>
           <div class="badge-row">
-            <span class="badge decision-badge" :class="decisionClass(currentStock.scores?.decision)">
-              {{ currentStock.scores?.decision || '觀望' }}
+            <span v-if="decisionBoard" class="badge stance-hero-badge" :class="'dtone-' + decisionBoard.stance.tone">
+              {{ decisionBoard.stance.badge }}
             </span>
-            <span class="badge" :class="scoreBadgeClass(currentStock.chips?.smartScore)">
-              主力評分 {{ currentStock.chips?.smartScore ?? '-' }}
+            <span v-if="currentScore" class="badge score-hero-badge" :class="'st-bg-' + currentScore.grade.tone">
+              🎯 綜合 {{ currentScore.total }} 分 ({{ currentScore.grade.letter }} · {{ currentScore.grade.label }})
             </span>
-            <span class="badge neutral-badge">體質：{{ currentStock.financials?.qualityGrade || '-' }}</span>
-            <span class="badge neutral-badge">三好一公道：{{ currentStock.scores?.threeGoodGrade || '-' }}</span>
             <span v-if="currentStock.tripleSignal?.isSignalToday" class="badge triple-hit-badge">
               🔥 三線同出成立
             </span>
-            <span v-if="currentStock.baseBreakout?.status === 'breakout'" class="badge hot-badge">
-              {{ currentStock.baseBreakout.statusLabel }}
-            </span>
-            <span v-else-if="currentStock.baseBreakout?.status === 'trial_vol'" class="badge good-badge">
+            <span v-else-if="currentStock.baseBreakout?.status === 'breakout'" class="badge hot-badge">
               {{ currentStock.baseBreakout.statusLabel }}
             </span>
             <span v-if="currentStock.financials?.threeRates?.isThreeUp" class="badge three-up-badge">
@@ -194,37 +217,187 @@
             <span v-if="currentStock.industryFilter?.isExcluded" class="badge excl-warn-badge">
               ⚠️ {{ currentStock.industryFilter.reason }}
             </span>
-            <span v-if="currentStock.ma?.price?.trend === 'up'" class="badge up-badge">👍 均線多頭</span>
-            <span v-else-if="currentStock.ma?.price?.trend === 'down'" class="badge down-badge">👎 均線偏弱</span>
-            <span
-              v-if="macdAnalysis"
-              class="badge"
-              :class="macdBadgeClass(macdAnalysis.summary.tone)"
-              :title="macdAnalysis.summary.headline"
-            >
-              MACD：{{ macdAnalysis.zeroState === 'above_zero' ? '零軸上' : (macdAnalysis.zeroState === 'below_zero' ? '零軸下' : '零軸過渡') }} · {{ macdAnalysis.histShortLabel }}
-            </span>
           </div>
         </div>
 
         <div class="hero-right">
           <div class="price-big">{{ fmtNum(currentStock.price) }}</div>
           <div class="change-pct" :class="changeClass(currentStock.changePct)">
-            {{ fmtSignedPct(currentStock.changePct) }}
+            {{ currentStock.changePct > 0 ? '▲ ' : (currentStock.changePct < 0 ? '▼ ' : '') }}{{ fmtSignedPct(currentStock.changePct) }}
           </div>
           <div class="mini-val-row">
-            <span>GVI <b>{{ fmtNum(currentStock.valuation?.gvi) }}</b></span>
+            <span>PE <b>{{ fmtNum(currentStock.valuation?.pe) }}x</b></span>
             <span>殖利率 <b>{{ fmtPct(currentStock.valuation?.dividendYield) }}</b></span>
+            <span>GVI <b>{{ fmtNum(currentStock.valuation?.gvi) }}</b></span>
           </div>
         </div>
       </div>
 
-      <!-- 1.5 🎯 三面向評分總覽 -->
-      <div v-if="currentScore" class="info-card score-card">
+      <!-- 置頂分頁導覽列（預設「🎯 核心決策」單屏吸收，亦可切換各面向或全部展開） -->
+      <div class="dim-tab-bar">
+        <div class="dim-tab-list">
+          <button
+            v-for="t in dimTabs"
+            :key="t.key"
+            type="button"
+            class="dim-tab"
+            :class="{ active: dimFilter === t.key }"
+            @click="dimFilter = t.key"
+          >
+            {{ t.label }}
+          </button>
+        </div>
+        <span class="dim-tab-hint" v-if="currentRank.rank">
+          排名 <b>#{{ currentRank.rank }}</b> / {{ currentRank.total }}
+        </span>
+      </div>
+
+      <!-- 1.2 🧭 4 問實戰決策儀表板（收斂 7 套門派訊號，直擊買賣核心） -->
+      <div v-if="decisionBoard" v-show="dimFilter === 'decision' || dimFilter === 'all'" class="decision-grid">
+        <!-- ① 操作定調燈 -->
+        <div class="dec-card" :class="'dec-border-' + decisionBoard.stance.tone">
+          <div class="dec-head">
+            <span class="dec-step">① 操作定調（好公司 vs 好買點）</span>
+            <span class="dec-pill" :class="'dtone-' + decisionBoard.stance.tone">{{ decisionBoard.stance.quadrant }}</span>
+          </div>
+          <div class="dec-headline">{{ decisionBoard.stance.headline }}</div>
+          <p class="dec-desc">{{ decisionBoard.stance.action }}</p>
+          <div v-if="decisionBoard.stance.conflictNote" class="dec-conflict-note">
+            {{ decisionBoard.stance.conflictNote }}
+          </div>
+          <div class="dec-foot">
+            <span class="dec-meta">均線：{{ currentStock.ma?.price?.trend === 'up' ? '多頭上揚' : (currentStock.ma?.price?.trend === 'down' ? '偏弱整理' : '糾結') }} · 估值：{{ currentStock.scores?.valuationStatus || '-' }}</span>
+            <button v-if="dimFilter === 'decision'" type="button" class="dec-jump-btn" @click="dimFilter = 'technical'">技術出場 →</button>
+          </div>
+        </div>
+
+        <!-- ② 風報比（Risk / Reward）與關鍵價位尺 -->
+        <div class="dec-card" :class="'dec-border-' + decisionBoard.riskReward.verdict.tone">
+          <div class="dec-head">
+            <span class="dec-step">② 風報比與關鍵價位尺</span>
+            <span class="dec-pill" :class="'dtone-' + decisionBoard.riskReward.verdict.tone">
+              賠率 {{ decisionBoard.riskReward.verdict.label }}
+            </span>
+          </div>
+
+          <div class="rr-kpi-row">
+            <div class="rr-kpi rr-risk">
+              <span class="rr-lbl">防守支撐 ({{ decisionBoard.riskReward.support?.label || '-' }})</span>
+              <b class="rr-val">{{ fmtNum(decisionBoard.riskReward.support?.price) }}</b>
+              <span class="rr-sub down-text">風險 -{{ decisionBoard.riskReward.downsidePct ?? '-' }}%</span>
+            </div>
+            <div class="rr-kpi rr-cur">
+              <span class="rr-lbl">目前股價</span>
+              <b class="rr-val">{{ fmtNum(currentStock.price) }}</b>
+              <span class="rr-sub">
+                <template v-if="decisionBoard.riskReward.peg !== null">PEG {{ decisionBoard.riskReward.peg }}</template>
+                <template v-if="decisionBoard.riskReward.peg !== null && decisionBoard.riskReward.pos1yPct !== null"> · </template>
+                <template v-if="decisionBoard.riskReward.pos1yPct !== null">年位階 {{ decisionBoard.riskReward.pos1yPct }}%</template>
+              </span>
+            </div>
+            <div class="rr-kpi rr-reward">
+              <span class="rr-lbl">目標參考 ({{ decisionBoard.riskReward.target?.label || '-' }})</span>
+              <b class="rr-val">{{ fmtNum(decisionBoard.riskReward.target?.price) }}</b>
+              <span class="rr-sub" :class="(decisionBoard.riskReward.upsidePct || 0) > 0 ? 'up-text' : 'down-text'">
+                空間 {{ fmtSignedPct(decisionBoard.riskReward.upsidePct) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- 視覺化橫向關鍵價位尺 -->
+          <div v-if="decisionBoard.riskReward.rulerPoints.length >= 2" class="rr-ruler-box">
+            <div class="rr-track">
+              <div
+                v-for="pt in decisionBoard.riskReward.rulerPoints"
+                :key="'rp-' + pt.key"
+                class="rr-node"
+                :class="'rr-node-' + pt.key"
+                :style="{ left: pt.pct + '%' }"
+                :title="`${pt.role}（${pt.label}）：${pt.price}`"
+              >
+                <span class="rr-node-role">{{ pt.role }}</span>
+                <span class="rr-node-dot"></span>
+                <span class="rr-node-price">{{ fmtNum(pt.price) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dec-foot">
+            <span class="dec-meta">{{ decisionBoard.riskReward.verdict.desc }}</span>
+            <button v-if="dimFilter === 'decision'" type="button" class="dec-jump-btn" @click="dimFilter = 'fundamental'">估值河流 →</button>
+          </div>
+        </div>
+
+        <!-- ③ 體質濃縮與紅旗異常清單（Red Flags Only） -->
+        <div class="dec-card" :class="decisionBoard.redFlagScan.count === 0 ? 'dec-border-go' : (decisionBoard.redFlagScan.count <= 2 ? 'dec-border-wait' : 'dec-border-avoid')">
+          <div class="dec-head">
+            <span class="dec-step">③ 多門派體質濃縮與紅旗掃描</span>
+            <span class="dec-pill" :class="decisionBoard.redFlagScan.count === 0 ? 'dtone-go' : (decisionBoard.redFlagScan.count <= 2 ? 'dtone-wait' : 'dtone-avoid')">
+              {{ decisionBoard.redFlagScan.count === 0 ? '✅ 0 項紅旗' : `⚠️ ${decisionBoard.redFlagScan.count} 項注意` }}
+            </span>
+          </div>
+
+          <div class="suite-chips-row">
+            <span
+              v-for="st in decisionBoard.redFlagScan.suites"
+              :key="st.key"
+              class="suite-chip"
+              :class="'dtone-' + st.tone"
+            >
+              {{ st.label }}：<b>{{ st.value }}</b>
+            </span>
+          </div>
+
+          <div v-if="decisionBoard.redFlagScan.flags.length" class="redflag-list">
+            <div v-for="(rf, rfi) in decisionBoard.redFlagScan.flags" :key="'rf-' + rfi" class="redflag-item" :class="'rf-' + rf.level">
+              <span class="rf-icon">{{ rf.level === 'high' ? '🔴' : (rf.level === 'med' ? '🟠' : '🟡') }}</span>
+              <div class="rf-body">
+                <b class="rf-title">{{ rf.title }}</b>
+                <span class="rf-detail">{{ rf.detail }}</span>
+              </div>
+            </div>
+          </div>
+          <div v-else class="redflag-clean">
+            ✅ 獲利能力、自由現金流、負債結構與流動性皆通過檢核，未發現異常紅旗。
+          </div>
+
+          <div class="dec-foot">
+            <span class="dec-meta">ROE {{ fmtPct(currentStock.financials?.roe) }} · 自由現金流 {{ fmtNum(currentStock.financials?.fcfPerShare) }} 元/股</span>
+            <button v-if="dimFilter === 'decision'" type="button" class="dec-jump-btn" @click="dimFilter = 'fundamental'">完整財報 →</button>
+          </div>
+        </div>
+
+        <!-- ④ 土洋大戶籌碼同步率 -->
+        <div class="dec-card" :class="'dec-border-' + decisionBoard.chipSync.tone">
+          <div class="dec-head">
+            <span class="dec-step">④ 土洋大戶籌碼同步率</span>
+            <span class="dec-pill" :class="'dtone-' + decisionBoard.chipSync.tone">{{ decisionBoard.chipSync.badge }}</span>
+          </div>
+
+          <div class="dec-headline">{{ decisionBoard.chipSync.headline }}</div>
+          <p v-if="decisionBoard.chipSync.subNote" class="dec-desc">{{ decisionBoard.chipSync.subNote }}</p>
+
+          <div class="chip-sync-pills">
+            <div v-for="(cp, cpi) in decisionBoard.chipSync.pills" :key="'cp-' + cpi" class="cs-pill">
+              <span class="cs-lbl">{{ cp.label }}</span>
+              <b class="cs-val" :class="cp.delta > 0 ? 'up-text' : (cp.delta < 0 ? 'down-text' : '')">{{ cp.value }}</b>
+              <span class="cs-sub">{{ cp.sub }}</span>
+            </div>
+          </div>
+
+          <div class="dec-foot">
+            <span class="dec-meta">集保特徵：{{ currentStock.chips?.features || currentStock.chips?.timingAdvice || '-' }}</span>
+            <button v-if="dimFilter === 'decision'" type="button" class="dec-jump-btn" @click="dimFilter = 'chip'">籌碼明細 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 🎯 三面向評分總覽（主視覺保留三大面向分數，19項細項與跨股TOP 10改為按需展開） -->
+      <div v-if="currentScore" v-show="dimFilter === 'decision' || dimFilter === 'all'" class="info-card score-card">
         <div class="card-header">
-          <span class="card-title">🎯 三面向評分總覽（基本面 × 技術面 × 籌碼面）</span>
+          <span class="card-title">🎯 三面向評分總覽（基本面 40% × 技術面 30% × 籌碼面 30%）</span>
           <span class="card-sub" v-if="currentRank.rank">
-            綜合評分排名：<b>第 {{ currentRank.rank }} / {{ currentRank.total }} 名</b>（依綜合評分高→低）
+            目前篩選清單排名：<b>第 {{ currentRank.rank }} / {{ currentRank.total }} 名</b>
           </span>
         </div>
 
@@ -237,10 +410,17 @@
             <div class="score-total-text">{{ currentScore.verdict.text }}</div>
           </div>
           <div class="score-dims">
-            <div v-for="d in currentScore.dims" :key="d.key" class="score-dim-card" :class="'st-' + gradeTone(d.score)">
+            <div
+              v-for="d in currentScore.dims"
+              :key="d.key"
+              class="score-dim-card clickable-dim"
+              :class="'st-' + gradeTone(d.score)"
+              :title="`點擊切換至「${d.label}」詳細分頁`"
+              @click="dimFilter = d.key"
+            >
               <div class="sd-head">
                 <span class="sd-name">{{ d.icon }} {{ d.label }}</span>
-                <span class="sd-weight">權重 {{ Math.round(d.weight * 100) }}%</span>
+                <span class="sd-weight">權重 {{ Math.round(d.weight * 100) }}% →</span>
               </div>
               <div class="sd-score-row">
                 <span class="sd-score">{{ d.score ?? '-' }}</span>
@@ -252,63 +432,176 @@
           </div>
         </div>
 
-        <div class="score-breakdown-grid">
-          <div v-for="d in currentScore.dims" :key="'bd-' + d.key" class="score-bd-card">
-            <div class="score-bd-title">{{ d.icon }} {{ d.label }}明細</div>
-            <div v-for="it in d.items" :key="it.key" class="score-bd-row">
-              <div class="sbr-head">
-                <span class="sbr-label">{{ it.label }}</span>
-                <span class="sbr-score" :class="'st-' + gradeTone(it.score)">{{ it.score === null || it.score === undefined ? '-' : Math.round(it.score) }}</span>
+        <div class="score-folds-row">
+          <details class="fold-panel">
+            <summary class="fold-summary">
+              <span>📋 展開三面向 19 項評分細項明細</span>
+              <span class="fold-hint">查看 ROE、成長、本益比、均線、MACD、法人與大戶各項單獨得分</span>
+            </summary>
+            <div class="fold-body">
+              <div class="score-breakdown-grid">
+                <div v-for="d in currentScore.dims" :key="'bd-' + d.key" class="score-bd-card">
+                  <div class="score-bd-title">{{ d.icon }} {{ d.label }}明細</div>
+                  <div v-for="it in d.items" :key="it.key" class="score-bd-row">
+                    <div class="sbr-head">
+                      <span class="sbr-label">{{ it.label }}</span>
+                      <span class="sbr-score" :class="'st-' + gradeTone(it.score)">{{ it.score === null || it.score === undefined ? '-' : Math.round(it.score) }}</span>
+                    </div>
+                    <div class="sbr-bar-wrap"><div class="sbr-bar" :class="'st-' + gradeTone(it.score)" :style="{ width: (it.score || 0) + '%' }"></div></div>
+                    <div class="sbr-val">{{ it.value }}<template v-if="it.note"> · {{ it.note }}</template></div>
+                  </div>
+                </div>
               </div>
-              <div class="sbr-bar-wrap"><div class="sbr-bar" :class="'st-' + gradeTone(it.score)" :style="{ width: (it.score || 0) + '%' }"></div></div>
-              <div class="sbr-val">{{ it.value }}<template v-if="it.note"> · {{ it.note }}</template></div>
             </div>
-          </div>
-        </div>
+          </details>
 
-        <div class="score-rank-wrap">
-          <div class="score-rank-title">🏆 綜合評分 TOP 10（目前篩選清單，點擊列可切換個股）</div>
-          <div class="chip-table-scroll">
-            <table class="chip-table score-rank-table">
-              <thead>
-                <tr>
-                  <th>排名</th><th>代號 / 名稱</th><th>綜合</th><th>基本面</th><th>技術面</th><th>籌碼面</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="(it, idx) in topRankedStocks"
-                  :key="'rk-' + it.code"
-                  :class="{ 'rk-current': currentStock && currentStock.code === it.code }"
-                  @click="selectStock(it.code)"
-                >
-                  <td class="chip-date">{{ idx + 1 }}</td>
-                  <td class="chip-date">{{ it.code }} {{ it.name }}</td>
-                  <td :class="'st-' + (scoreMap[it.code]?.grade.tone || 'neutral')"><b>{{ scoreMap[it.code]?.total ?? '-' }}</b></td>
-                  <td>{{ scoreMap[it.code]?.dimension.fundamental.score ?? '-' }}</td>
-                  <td>{{ scoreMap[it.code]?.dimension.technical.score ?? '-' }}</td>
-                  <td>{{ scoreMap[it.code]?.dimension.chip.score ?? '-' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <details class="fold-panel">
+            <summary class="fold-summary">
+              <span>🏆 查看目前篩選清單 綜合評分 TOP 10 排行榜</span>
+              <span class="fold-hint">點擊任一列可快速切換個股</span>
+            </summary>
+            <div class="fold-body">
+              <div class="chip-table-scroll">
+                <table class="chip-table score-rank-table">
+                  <thead>
+                    <tr>
+                      <th>排名</th><th>代號 / 名稱</th><th>綜合</th><th>基本面</th><th>技術面</th><th>籌碼面</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="(it, idx) in topRankedStocks"
+                      :key="'rk-' + it.code"
+                      :class="{ 'rk-current': currentStock && currentStock.code === it.code }"
+                      @click="selectStock(it.code)"
+                    >
+                      <td class="chip-date">{{ idx + 1 }}</td>
+                      <td class="chip-date">{{ it.code }} {{ it.name }}</td>
+                      <td :class="'st-' + (scoreMap[it.code]?.grade.tone || 'neutral')"><b>{{ scoreMap[it.code]?.total ?? '-' }}</b></td>
+                      <td>{{ scoreMap[it.code]?.dimension.fundamental.score ?? '-' }}</td>
+                      <td>{{ scoreMap[it.code]?.dimension.technical.score ?? '-' }}</td>
+                      <td>{{ scoreMap[it.code]?.dimension.chip.score ?? '-' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
         </div>
-        <p class="kline-note">評分由本站依 Stock_GVI_Details.json（＋法人／融資融券摘要）自動計算；權重：基本面 40%／技術面 30%／籌碼面 30%。分數僅供參考、非投資建議，實際決策請搭配風險控管與停損。</p>
       </div>
 
-      <!-- 面向篩選分頁 -->
-      <div class="dim-tab-bar">
-        <button
-          v-for="t in dimTabs"
-          :key="t.key"
-          type="button"
-          class="dim-tab"
-          :class="{ active: dimFilter === t.key }"
-          @click="dimFilter = t.key"
-        >
-          {{ t.label }}
-        </button>
-        <span class="dim-tab-hint">目前顯示：{{ activeDimLabel }}</span>
+      <!-- 1.8 📈 核心決策頁專屬：主圖快速切換卡（一張圖切換「日K+MACD聯動」與「本益比河流圖」，免上下來回捲動） -->
+      <div v-if="dimFilter === 'decision'" class="info-card quick-chart-card">
+        <div class="card-header">
+          <div class="river-title-wrap">
+            <span class="card-title">📈 核心走勢快覽</span>
+            <div class="mode-switch">
+              <button type="button" class="ms-btn" :class="{ active: quickChartMode === 'kline' }" @click="quickChartMode = 'kline'">🕯️ 日K × 量 × MACD</button>
+              <button type="button" class="ms-btn" :class="{ active: quickChartMode === 'river' }" @click="quickChartMode = 'river'">🌊 估值河流圖</button>
+            </div>
+            <div v-if="quickChartMode === 'kline'" class="mode-switch">
+              <button
+                v-for="r in klineRanges"
+                :key="'qkr-' + r.days"
+                type="button"
+                class="ms-btn"
+                :class="{ active: klineRange === r.days }"
+                @click="klineRange = r.days"
+              >
+                {{ r.label }}
+              </button>
+            </div>
+            <div v-else class="mode-switch">
+              <button type="button" class="ms-btn" :class="{ active: riverMode === 'pe' }" @click="riverMode = 'pe'">PE 盈餘法</button>
+              <button type="button" class="ms-btn" :class="{ active: riverMode === 'pb' }" @click="riverMode = 'pb'">PB 淨值法</button>
+            </div>
+          </div>
+          <span class="card-sub" v-if="quickChartMode === 'kline' && klineView">
+            {{ klineView.last.date }} 收 <b :class="changeClass(klineView.change)">{{ fmtNum(klineView.last.close) }}</b>
+            <template v-if="macdAnalysis"> · {{ macdAnalysis.histLabel }}</template>
+          </span>
+          <span class="card-sub" v-else-if="quickChartMode === 'river' && riverView">
+            最新估算 {{ riverMode === 'pb' ? `PB ${riverView.latestPb || '-'}x` : `PE ${riverView.latestPe || '-'}x` }} · 合理估價 <b>{{ fmtNum(effectiveFairPrice) }}</b>
+          </span>
+        </div>
+
+        <div v-if="chartLoading" class="no-data-hint">載入歷史走勢圖表中…</div>
+        <template v-else-if="quickChartMode === 'kline' && klineView">
+          <svg class="river-svg" :viewBox="klineView.macd ? '0 0 920 486' : '0 0 920 370'" role="img" aria-label="日K與MACD聯動看盤圖">
+            <g v-for="(t, i) in klineView.yTicks" :key="'qky-' + i">
+              <line x1="58" x2="904" :y1="t.y" :y2="t.y" class="svg-grid" />
+              <text x="50" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+            </g>
+            <g v-for="c in klineView.candles" :key="'qkc' + c.i">
+              <title>{{ c.title }}</title>
+              <line :x1="c.x" :x2="c.x" :y1="c.wickTop" :y2="c.wickBot" :stroke="c.up ? '#d92d20' : '#12805c'" stroke-width="1" />
+              <rect :x="c.rectX" :y="c.rectY" :width="c.w" :height="c.h" :fill="c.up ? '#d92d20' : '#12805c'" />
+              <rect :x="c.rectX" :y="c.volY" :width="c.w" :height="c.volH" :fill="c.up ? '#d92d20' : '#12805c'" opacity="0.5" />
+            </g>
+            <path v-if="klineView.ma60Path" :d="klineView.ma60Path" class="svg-wma60" />
+            <path v-if="klineView.ma20Path" :d="klineView.ma20Path" class="svg-ma20" />
+            <path v-if="klineView.ma5Path" :d="klineView.ma5Path" class="svg-ma5" />
+            <line x1="58" x2="904" :y1="klineView.priceBottom" :y2="klineView.priceBottom" class="svg-axis" />
+            <line x1="58" x2="904" :y1="klineView.volTop + klineView.volH" :y2="klineView.volTop + klineView.volH" class="svg-axis" />
+            <text x="50" :y="klineView.volTop + 12" text-anchor="end" class="svg-tick">量</text>
+            <g v-if="klineView.macd">
+              <line x1="58" x2="904" :y1="klineView.macd.zeroY" :y2="klineView.macd.zeroY" class="svg-zero-axis" />
+              <text x="50" :y="klineView.macd.zeroY + 4" text-anchor="end" class="svg-tick">0</text>
+              <text x="64" y="382" class="svg-panel-tag">MACD(12,26,9)</text>
+              <rect v-for="b in klineView.macd.bars" :key="'qmb-' + b.i" :x="b.x" :y="b.y" :width="b.w" :height="b.h" :fill="b.fill">
+                <title>{{ b.title }}</title>
+              </rect>
+              <path :d="klineView.macd.difPath" class="svg-dif-line" />
+              <path :d="klineView.macd.macdPath" class="svg-macd-line" />
+              <g v-for="cr in klineView.macd.crosses" :key="'qmc-' + cr.i">
+                <title>{{ cr.title }}</title>
+                <circle :cx="cr.cx" :cy="cr.cy" r="3.4" :fill="cr.type === 'golden' ? '#dc2626' : '#059669'" stroke="#fff" stroke-width="1.1" />
+              </g>
+              <line x1="58" x2="904" y1="462" y2="462" class="svg-axis" />
+            </g>
+            <text v-for="(t, i) in klineView.xTicks" :key="'qkx' + i" :x="t.x" :y="klineView.macd ? 480 : 366" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+          </svg>
+          <div class="river-legend">
+            <span><i class="line-swatch ma5-sw"></i>5MA</span>
+            <span><i class="line-swatch ma20-sw"></i>20MA(月)</span>
+            <span><i class="line-swatch wma60-sw"></i>60MA(季)</span>
+            <span><i class="line-swatch dif-sw"></i>DIF</span>
+            <span><i class="line-swatch macd-sw"></i>MACD</span>
+            <span><i class="kline-sw-up"></i>紅K / 紅柱</span>
+            <span><i class="kline-sw-down"></i>綠K / 綠柱</span>
+          </div>
+        </template>
+        <template v-else-if="quickChartMode === 'river' && riverView && riverView.closePath">
+          <svg class="river-svg" viewBox="0 0 920 340" role="img" aria-label="本益比河流圖">
+            <g v-for="(t, i) in riverView.yTicks" :key="'qry' + i">
+              <line x1="58" x2="904" :y1="t.y" :y2="t.y" class="svg-grid" />
+              <text x="50" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+            </g>
+            <path v-for="(b, i) in riverView.bands" :key="'qrb' + i" :d="b.path" :fill="b.color" fill-opacity="0.62" stroke="none" />
+            <path v-if="riverView.wma60Path" :d="riverView.wma60Path" class="svg-wma60" />
+            <path :d="riverView.closePath" class="svg-close" />
+            <g v-if="riverView.fairY !== null">
+              <line x1="58" x2="904" :y1="riverView.fairY" :y2="riverView.fairY" class="svg-fair-line" />
+              <text x="898" :y="riverView.fairY - 5" text-anchor="end" class="svg-line-label fair-lbl">合理估價 {{ fmtNum(effectiveFairPrice) }}</text>
+            </g>
+            <g v-if="riverView.trailY !== null">
+              <line x1="58" x2="904" :y1="riverView.trailY" :y2="riverView.trailY" class="svg-trail-line" />
+              <text x="64" :y="riverView.trailY - 5" text-anchor="start" class="svg-line-label trail-lbl">警戒價(-{{ trailPctInput }}%) {{ fmtNum(dynamicCalc.trailStopPrice) }}</text>
+            </g>
+            <line x1="58" x2="904" y1="306" y2="306" class="svg-axis" />
+            <text v-for="(t, i) in riverView.xTicks" :key="'qrx' + i" :x="t.x" y="328" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+          </svg>
+          <div class="river-legend">
+            <span v-for="lg in riverView.legend" :key="'qlg-' + lg.label"><i :style="{ background: lg.color }"></i>{{ lg.label }}</span>
+            <span><i class="line-swatch close-sw"></i>收盤價</span>
+            <span v-if="riverView.wma60Path"><i class="line-swatch wma60-sw"></i>60週線</span>
+            <span v-if="riverView.fairY !== null"><i class="line-swatch fair-sw"></i>合理估價</span>
+            <span v-if="riverView.trailY !== null"><i class="line-swatch trail-sw"></i>移動警戒價</span>
+          </div>
+        </template>
+        <div v-else class="no-data-hint">
+          此檔暫無 <code>chart_history/{{ currentStock.code }}.csv</code> 歷史走勢資料。
+        </div>
       </div>
 
       <!-- 2. 本益比 6 級距河流估價尺 -->
@@ -1617,7 +1910,7 @@
 <script>
 import Papa from 'papaparse';
 import { analyzeMacd, buildMacdPanelSvg } from '../utils/macd';
-import { scoreStock, gradeOf } from '../utils/stockScore';
+import { scoreStock, gradeOf, buildDecisionDashboard } from '../utils/stockScore';
 
 export default {
   name: 'StockDetailView',
@@ -1665,7 +1958,9 @@ export default {
       chipSummaryMap: {},
       chipSummaryLoaded: false,
       sortMode: 'total',
-      dimFilter: 'all',
+      dimFilter: 'decision',
+      showFilterDrawer: false,
+      quickChartMode: 'kline',
       sortOptions: [
         { value: 'total', label: '🎯 綜合評分 高→低' },
         { value: 'fundamental', label: '📊 基本面 高→低' },
@@ -1674,14 +1969,37 @@ export default {
         { value: 'default', label: '原順序（優先序/GVI）' }
       ],
       dimTabs: [
-        { key: 'all', label: '全部面向' },
+        { key: 'decision', label: '🎯 核心決策' },
         { key: 'fundamental', label: '📊 基本面' },
         { key: 'technical', label: '📈 技術面' },
-        { key: 'chip', label: '🧾 籌碼面' }
+        { key: 'chip', label: '🧾 籌碼面' },
+        { key: 'all', label: '全部展開' }
       ]
     };
   },
   computed: {
+    decisionBoard() {
+      if (!this.currentStock) return null;
+      return buildDecisionDashboard(this.currentStock, {
+        scoreResult: this.currentScore,
+        chipSummary: this.chipSummaryMap[this.currentStock.code] || null,
+        macdAnalysis: this.macdAnalysis,
+        dynamicCalc: this.dynamicCalc,
+        effectiveFairPrice: this.effectiveFairPrice
+      });
+    },
+    activeExtraFilterCount() {
+      return [
+        this.onlyThreeUp,
+        this.onlyTripleSignal,
+        this.onlyFiveValue,
+        this.onlyEmilyGood,
+        this.onlyZuluStrong
+      ].filter(Boolean).length;
+    },
+    activeFilterCount() {
+      return this.activeExtraFilterCount + (this.excludeCyclical ? 1 : 0);
+    },
     scoreMap() {
       const map = {};
       for (const s of this.stocks) {
@@ -2458,6 +2776,13 @@ export default {
     },
     showDim(dim) {
       return this.dimFilter === 'all' || this.dimFilter === dim;
+    },
+    resetExtraFilters() {
+      this.onlyThreeUp = false;
+      this.onlyTripleSignal = false;
+      this.onlyFiveValue = false;
+      this.onlyEmilyGood = false;
+      this.onlyZuluStrong = false;
     },
     gradeTone(score) {
       return gradeOf(score).tone;
@@ -4769,8 +5094,500 @@ export default {
 .st-weak { color: #0d9488; }
 .st-bad { color: #12805c; }
 
+/* ====== 精簡單列搜尋 + 可收合篩選抽屜 ====== */
+.top-control-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.filter-drawer-btn:hover,
+.filter-drawer-btn.active {
+  border-color: #7c3aed;
+  background: rgba(124, 58, 237, 0.08);
+  color: #6d28d9;
+}
+
+.fd-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #7c3aed;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fd-caret {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.active-filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(124, 58, 237, 0.06);
+  border: 1px dashed rgba(124, 58, 237, 0.3);
+  font-size: 12px;
+}
+
+.afs-lbl {
+  color: var(--vp-c-text-2, #475569);
+  font-weight: 600;
+}
+
+.afs-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.14);
+  color: #6d28d9;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.afs-chip:hover {
+  background: rgba(124, 58, 237, 0.24);
+}
+
+.afs-reset {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.afs-reset:hover {
+  text-decoration: underline;
+}
+
+.filter-drawer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.fd-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ====== Hero 燈號邊框與徽章 ====== */
+.hero-tone-go { border-left: 5px solid #059669; }
+.hero-tone-good { border-left: 5px solid #16a34a; }
+.hero-tone-wait { border-left: 5px solid #d97706; }
+.hero-tone-caution { border-left: 5px solid #ea580c; }
+.hero-tone-avoid { border-left: 5px solid #dc2626; }
+.hero-tone-neutral { border-left: 5px solid #64748b; }
+
+.stance-hero-badge,
+.score-hero-badge {
+  font-weight: 700;
+}
+
+.st-bg-strong { background: rgba(217, 45, 32, 0.12); color: #b91c1c; }
+.st-bg-good { background: rgba(234, 88, 12, 0.12); color: #c2410c; }
+.st-bg-ok { background: rgba(202, 138, 4, 0.14); color: #a16207; }
+.st-bg-neutral { background: rgba(100, 116, 139, 0.12); color: #475569; }
+.st-bg-weak { background: rgba(13, 148, 136, 0.12); color: #0f766e; }
+.st-bg-bad { background: rgba(18, 128, 92, 0.12); color: #065f46; }
+
+/* ====== 分頁列 ====== */
+.dim-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ====== 4 問實戰決策儀表板 ====== */
+.decision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-top-width: 4px;
+}
+
+.dec-border-go { border-top-color: #059669; }
+.dec-border-good { border-top-color: #16a34a; }
+.dec-border-wait { border-top-color: #d97706; }
+.dec-border-caution { border-top-color: #ea580c; }
+.dec-border-avoid { border-top-color: #dc2626; }
+.dec-border-neutral { border-top-color: #64748b; }
+
+.dec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dec-step {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.dec-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.dtone-go { background: rgba(5, 150, 105, 0.14); color: #047857; }
+.dtone-good { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+.dtone-wait { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+.dtone-caution { background: rgba(234, 88, 12, 0.14); color: #c2410c; }
+.dtone-avoid { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+.dtone-neutral { background: rgba(100, 116, 139, 0.14); color: #475569; }
+
+.dec-headline {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.dec-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.dec-conflict-note {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(217, 119, 6, 0.1);
+  border-left: 3px solid #d97706;
+  font-size: 12px;
+  color: var(--vp-c-text-1, #78350f);
+  line-height: 1.45;
+}
+
+.dec-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--vp-c-divider, #cbd5e1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dec-meta {
+  font-size: 11.5px;
+  color: var(--vp-c-text-3, #64748b);
+  line-height: 1.4;
+}
+
+.dec-jump-btn {
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  background: rgba(124, 58, 237, 0.08);
+  color: #6d28d9;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dec-jump-btn:hover {
+  background: rgba(124, 58, 237, 0.16);
+}
+
+/* ====== ② 風報比 KPI & 橫向關鍵價位尺 ====== */
+.rr-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rr-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.rr-lbl {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rr-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.rr-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.rr-ruler-box {
+  padding: 20px 10px 22px;
+}
+
+.rr-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #94a3b8 48%, #f59e0b 75%, #ef4444 100%);
+}
+
+.rr-node {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.rr-node-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background: #475569;
+}
+
+.rr-node-support .rr-node-dot { background: #059669; }
+.rr-node-current .rr-node-dot { background: #7c3aed; width: 14px; height: 14px; }
+.rr-node-resist .rr-node-dot { background: #ea580c; }
+.rr-node-target .rr-node-dot { background: #dc2626; }
+
+.rr-node-role {
+  position: absolute;
+  bottom: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.rr-node-price {
+  position: absolute;
+  top: 14px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+/* ====== ③ 紅旗掃描 ====== */
+.suite-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suite-chip {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.redflag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.redflag-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  font-size: 12px;
+}
+
+.rf-high { border-left: 3px solid #dc2626; }
+.rf-med { border-left: 3px solid #ea580c; }
+.rf-low { border-left: 3px solid #d97706; }
+
+.rf-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rf-title {
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 12px;
+}
+
+.rf-detail {
+  color: var(--vp-c-text-2, #475569);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.redflag-clean {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(5, 150, 105, 0.08);
+  color: #065f46;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ====== ④ 籌碼同步率 ====== */
+.chip-sync-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cs-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.cs-lbl {
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.cs-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.cs-sub {
+  font-size: 11px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+/* ====== 可點擊面向卡與折疊明細 ====== */
+.clickable-dim {
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.clickable-dim:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.score-folds-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.fold-panel {
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  background: var(--vp-c-bg, #ffffff);
+  overflow: hidden;
+}
+
+.fold-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vp-c-text-1, #0f172a);
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold-summary:hover {
+  background: var(--vp-c-bg-soft, #f8fafc);
+}
+
+.fold-hint {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.fold-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.quick-chart-card {
+  margin-top: 0;
+}
+
 @media (max-width: 900px) {
-  .score-top {
+  .score-top,
+  .decision-grid,
+  .rr-kpi-row,
+  .chip-sync-pills {
     grid-template-columns: 1fr;
   }
   .score-dims,
