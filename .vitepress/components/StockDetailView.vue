@@ -26,7 +26,7 @@
             <span class="dd-code">{{ item.code }}</span>
             <span class="dd-name">{{ item.name }}</span>
             <span class="dd-price">{{ fmtNum(item.price) }}</span>
-            <span class="dd-score" :class="scoreBadgeClass(item.chips?.smartScore)">主力 {{ item.chips?.smartScore ?? '-' }}</span>
+            <span class="dd-score" :class="'st-' + (scoreMap[item.code]?.grade?.tone || 'neutral')">總分 {{ Math.round(scoreMap[item.code]?.total ?? 0) }}</span>
           </div>
         </div>
       </div>
@@ -39,8 +39,12 @@
         @change="selectStock($event.target.value)"
       >
         <option v-for="item in visibleStocks" :key="item.code" :value="item.code">
-          {{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} (GVI {{ fmtNum(item.valuation?.gvi) }} · {{ item.scores?.fourLevelsStatus || '-' }} · {{ item.scores?.decision || '-' }})
+          {{ Math.round(scoreMap[item.code]?.total ?? 0) }}分｜{{ item.buyPriority === 1 ? '★ ' : (item.buyPriority === 2 ? '● ' : '') }}{{ item.code }} {{ item.name }} (GVI {{ fmtNum(item.valuation?.gvi) }} · {{ item.scores?.fourLevelsStatus || '-' }} · {{ item.scores?.decision || '-' }})
         </option>
+      </select>
+
+      <select class="stock-select sort-select" v-model="sortMode" aria-label="排序方式" title="依評分排序個股（分數高者排在前面）">
+        <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
       </select>
 
       <label class="exclude-toggle" title="自動過濾 DRAM/面板/太陽能/LED 四大慘業與鋼鐵/塑化/水泥/航運/營建等景氣循環股">
@@ -215,8 +219,100 @@
         </div>
       </div>
 
+      <!-- 1.5 🎯 三面向評分總覽 -->
+      <div v-if="currentScore" class="info-card score-card">
+        <div class="card-header">
+          <span class="card-title">🎯 三面向評分總覽（基本面 × 技術面 × 籌碼面）</span>
+          <span class="card-sub" v-if="currentRank.rank">
+            綜合評分排名：<b>第 {{ currentRank.rank }} / {{ currentRank.total }} 名</b>（依綜合評分高→低）
+          </span>
+        </div>
+
+        <div class="score-top">
+          <div class="score-total-box" :class="'st-' + currentScore.grade.tone">
+            <div class="score-total-label">綜合評分</div>
+            <div class="score-total-value">{{ currentScore.total }}</div>
+            <div class="score-total-grade">{{ currentScore.grade.letter }} · {{ currentScore.grade.label }}</div>
+            <div class="score-total-verdict">買進優先度：{{ currentScore.verdict.priority }}</div>
+            <div class="score-total-text">{{ currentScore.verdict.text }}</div>
+          </div>
+          <div class="score-dims">
+            <div v-for="d in currentScore.dims" :key="d.key" class="score-dim-card" :class="'st-' + gradeTone(d.score)">
+              <div class="sd-head">
+                <span class="sd-name">{{ d.icon }} {{ d.label }}</span>
+                <span class="sd-weight">權重 {{ Math.round(d.weight * 100) }}%</span>
+              </div>
+              <div class="sd-score-row">
+                <span class="sd-score">{{ d.score ?? '-' }}</span>
+                <span class="sd-grade">{{ gradeLabel(d.score) }}</span>
+              </div>
+              <div class="score-bar"><div class="score-bar-fill" :style="{ width: (d.score || 0) + '%' }"></div></div>
+              <div class="sd-desc">{{ d.desc }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-breakdown-grid">
+          <div v-for="d in currentScore.dims" :key="'bd-' + d.key" class="score-bd-card">
+            <div class="score-bd-title">{{ d.icon }} {{ d.label }}明細</div>
+            <div v-for="it in d.items" :key="it.key" class="score-bd-row">
+              <div class="sbr-head">
+                <span class="sbr-label">{{ it.label }}</span>
+                <span class="sbr-score" :class="'st-' + gradeTone(it.score)">{{ it.score === null || it.score === undefined ? '-' : Math.round(it.score) }}</span>
+              </div>
+              <div class="sbr-bar-wrap"><div class="sbr-bar" :class="'st-' + gradeTone(it.score)" :style="{ width: (it.score || 0) + '%' }"></div></div>
+              <div class="sbr-val">{{ it.value }}<template v-if="it.note"> · {{ it.note }}</template></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-rank-wrap">
+          <div class="score-rank-title">🏆 綜合評分 TOP 10（目前篩選清單，點擊列可切換個股）</div>
+          <div class="chip-table-scroll">
+            <table class="chip-table score-rank-table">
+              <thead>
+                <tr>
+                  <th>排名</th><th>代號 / 名稱</th><th>綜合</th><th>基本面</th><th>技術面</th><th>籌碼面</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(it, idx) in topRankedStocks"
+                  :key="'rk-' + it.code"
+                  :class="{ 'rk-current': currentStock && currentStock.code === it.code }"
+                  @click="selectStock(it.code)"
+                >
+                  <td class="chip-date">{{ idx + 1 }}</td>
+                  <td class="chip-date">{{ it.code }} {{ it.name }}</td>
+                  <td :class="'st-' + (scoreMap[it.code]?.grade.tone || 'neutral')"><b>{{ scoreMap[it.code]?.total ?? '-' }}</b></td>
+                  <td>{{ scoreMap[it.code]?.dimension.fundamental.score ?? '-' }}</td>
+                  <td>{{ scoreMap[it.code]?.dimension.technical.score ?? '-' }}</td>
+                  <td>{{ scoreMap[it.code]?.dimension.chip.score ?? '-' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="kline-note">評分由本站依 Stock_GVI_Details.json（＋法人／融資融券摘要）自動計算；權重：基本面 40%／技術面 30%／籌碼面 30%。分數僅供參考、非投資建議，實際決策請搭配風險控管與停損。</p>
+      </div>
+
+      <!-- 面向篩選分頁 -->
+      <div class="dim-tab-bar">
+        <button
+          v-for="t in dimTabs"
+          :key="t.key"
+          type="button"
+          class="dim-tab"
+          :class="{ active: dimFilter === t.key }"
+          @click="dimFilter = t.key"
+        >
+          {{ t.label }}
+        </button>
+        <span class="dim-tab-hint">目前顯示：{{ activeDimLabel }}</span>
+      </div>
+
       <!-- 2. 本益比 6 級距河流估價尺 -->
-      <div class="info-card">
+      <div v-show="showDim('fundamental')" class="info-card">
         <div class="card-header">
           <span class="card-title">📏 本益比 6 級距估價尺與核心估值</span>
           <span class="card-sub">參考級距 1 (便宜) ～ 級距 6 (昂貴)，快速判斷目前股價位階</span>
@@ -351,7 +447,7 @@
       </div>
 
       <!-- 2.5 🛡️ 動態出場策略與互動試算儀表板 -->
-      <div class="info-card dynamic-card">
+      <div v-show="showDim('technical')" class="info-card dynamic-card">
         <div class="card-header">
           <span class="card-title">🛡️ 動態出場策略與移動停利試算（估值分層 × 週線回落 × 60 週線）</span>
           <span class="card-sub">避免「賺 20% 就賣飛好公司」，調整合理估價與回落 % 即時連動上方河流圖</span>
@@ -436,7 +532,7 @@
       </div>
 
       <!-- 2.8 ⚡ 三線同出策略檢核（MACD翻正 × 布林開口 × 上揚20MA） -->
-      <div v-if="currentStock.tripleSignal" class="info-card triple-card">
+      <div v-if="currentStock.tripleSignal" v-show="showDim('technical')" class="info-card triple-card">
         <div class="card-header">
           <span class="card-title">⚡ 三線同出策略（動能 × 波動 × 趨勢）</span>
           <div class="rev-badges">
@@ -516,8 +612,126 @@
         </div>
       </div>
 
+      <!-- 2.8 🕯️ 日K線參考：OHLC 蠟燭 + MA5/MA20 + 成交量 -->
+      <div v-show="showDim('technical')" class="info-card kline-card">
+        <div class="card-header">
+          <div class="river-title-wrap">
+            <span class="card-title">🕯️ 日K線參考（MA5 / MA20 · 成交量）</span>
+            <div class="mode-switch">
+              <button
+                v-for="r in klineRanges"
+                :key="'kr-' + r.days"
+                type="button"
+                class="ms-btn"
+                :class="{ active: klineRange === r.days }"
+                @click="klineRange = r.days"
+              >
+                {{ r.label }}
+              </button>
+            </div>
+          </div>
+          <span class="card-sub" v-if="klineView">
+            最新 <b>{{ klineView.last.date }}</b>：開 {{ fmtNum(klineView.last.open) }} · 高 {{ fmtNum(klineView.last.high) }} · 低 {{ fmtNum(klineView.last.low) }} · 收 <b :class="changeClass(klineView.change)">{{ fmtNum(klineView.last.close) }}</b>
+          </span>
+        </div>
+
+        <div v-if="chartLoading" class="no-data-hint">載入日K線資料中…</div>
+        <template v-else-if="klineView">
+          <svg class="river-svg" viewBox="0 0 920 370" role="img" aria-label="日K線圖">
+            <g v-for="(t, i) in klineView.yTicks" :key="'ky' + i">
+              <line x1="58" x2="904" :y1="t.y" :y2="t.y" class="svg-grid" />
+              <text x="50" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+            </g>
+            <g v-for="c in klineView.candles" :key="'kc' + c.i">
+              <title>{{ c.title }}</title>
+              <line :x1="c.x" :x2="c.x" :y1="c.wickTop" :y2="c.wickBot" :stroke="c.up ? '#d92d20' : '#12805c'" stroke-width="1" />
+              <rect :x="c.rectX" :y="c.rectY" :width="c.w" :height="c.h" :fill="c.up ? '#d92d20' : '#12805c'" />
+              <rect :x="c.rectX" :y="c.volY" :width="c.w" :height="c.volH" :fill="c.up ? '#d92d20' : '#12805c'" opacity="0.5" />
+            </g>
+            <path v-if="klineView.ma5Path" :d="klineView.ma5Path" class="svg-ma5" />
+            <path v-if="klineView.ma20Path" :d="klineView.ma20Path" class="svg-ma20" />
+            <line x1="58" x2="904" :y1="klineView.priceBottom" :y2="klineView.priceBottom" class="svg-axis" />
+            <line x1="58" x2="904" :y1="klineView.volTop + klineView.volH" :y2="klineView.volTop + klineView.volH" class="svg-axis" />
+            <text x="50" :y="klineView.volTop + 12" text-anchor="end" class="svg-tick">量</text>
+            <text v-for="(t, i) in klineView.xTicks" :key="'kx' + i" :x="t.x" y="366" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+          </svg>
+          <div class="river-legend">
+            <span><i class="line-swatch ma5-sw"></i>MA5</span>
+            <span><i class="line-swatch ma20-sw"></i>MA20</span>
+            <span><i class="kline-sw-up"></i>上漲（紅）</span>
+            <span><i class="kline-sw-down"></i>下跌（綠）</span>
+          </div>
+          <p class="kline-note">日K用於觀察型態與均線位置（資料為還原權息後的歷史日線）；本站繪製、非券商原圖，僅作技術面輔助判讀。</p>
+        </template>
+        <div v-else class="no-data-hint">
+          此檔暫無 <code>chart_history/{{ currentStock.code }}.csv</code> 日K資料。
+        </div>
+      </div>
+
+      <!-- 2.85 🧾 成交・三大法人・融資融券明細（近 20 日，上市個股） -->
+      <div v-show="showDim('chip')" class="info-card chip-card">
+        <div class="card-header">
+          <span class="card-title">🧾 成交・三大法人・融資融券明細（近 20 日）</span>
+          <span class="card-sub" v-if="chipRecent.length">
+            資料日 <b>{{ chipRecent[0].date }}</b> · 單位：張（上櫃個股暫無此資料）
+          </span>
+        </div>
+
+        <div v-if="chipLoading" class="no-data-hint">載入籌碼明細中…</div>
+        <div v-else-if="chipRecent.length" class="chip-table-scroll">
+          <table class="chip-table">
+            <thead>
+              <tr>
+                <th rowspan="2">日期</th>
+                <th colspan="4">成交資料</th>
+                <th colspan="4">法人買賣超 (張)</th>
+                <th colspan="2">融資 (張)</th>
+                <th colspan="2">融券 (張)</th>
+                <th rowspan="2">券資比<br>(%)</th>
+              </tr>
+              <tr>
+                <th>張數</th>
+                <th>筆數</th>
+                <th>均張</th>
+                <th>億元</th>
+                <th>外資</th>
+                <th>投信</th>
+                <th>自營</th>
+                <th>合計</th>
+                <th>增減</th>
+                <th>餘額</th>
+                <th>增減</th>
+                <th>餘額</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in chipRecent" :key="'chip-' + r.date">
+                <td class="chip-date">{{ r.date.slice(5) }}</td>
+                <td>{{ chipNum(r.volume) }}</td>
+                <td>{{ chipNum(r.trades) }}</td>
+                <td>{{ chipNum(r.avgLots, 2) }}</td>
+                <td>{{ chipNum(r.amountYi, 2) }}</td>
+                <td :class="chipCls(r.foreign)">{{ chipSigned(r.foreign) }}</td>
+                <td :class="chipCls(r.trust)">{{ chipSigned(r.trust) }}</td>
+                <td :class="chipCls(r.dealer)">{{ chipSigned(r.dealer) }}</td>
+                <td :class="chipCls(r.instTotal)">{{ chipSigned(r.instTotal) }}</td>
+                <td :class="chipCls(r.marginChg)">{{ chipSigned(r.marginChg) }}</td>
+                <td>{{ chipNum(r.marginBal) }}</td>
+                <td :class="chipCls(r.shortChg)">{{ chipSigned(r.shortChg) }}</td>
+                <td>{{ chipNum(r.shortBal) }}</td>
+                <td>{{ chipNum(r.shortRatio, 2) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="no-data-hint">
+          此檔暫無 <code>chip_history/{{ currentStock.code }}.csv</code> 籌碼明細（上櫃個股或尚未產生）。
+        </div>
+        <p class="kline-note">外資含外陸資與外資自營商；融資融券餘額為證交所 MI_MARGN 當日資料；券資比 = 融券餘額 ÷ 融資餘額。</p>
+      </div>
+
       <!-- 2.9 📊 MACD(12,26,9) 多空動能與轉折分析 -->
-      <div class="info-card macd-card">
+      <div v-show="showDim('technical')" class="info-card macd-card">
         <div class="card-header">
           <div class="river-title-wrap">
             <span class="card-title">📊 MACD(12,26,9) 多空動能與轉折訊號</span>
@@ -722,9 +936,9 @@
       </div>
 
       <!-- 3. 價量均線 + TDCC 籌碼 雙欄卡片 -->
-      <div class="grid-2">
+      <div v-show="showDim('technical') || showDim('chip')" class="grid-2" :class="{ 'single-col': dimFilter !== 'all' }">
         <!-- 價量多週期均線與技術時機 -->
-        <div class="info-card">
+        <div v-show="showDim('technical')" class="info-card">
           <div class="card-header">
             <span class="card-title">📈 價量多週期均線與技術時機</span>
             <span class="card-sub">1MA / 5MA / 20MA / 60MA</span>
@@ -771,7 +985,7 @@
         </div>
 
         <!-- TDCC 集保大戶籌碼 -->
-        <div class="info-card">
+        <div v-show="showDim('chip')" class="info-card">
           <div class="card-header">
             <span class="card-title">💎 TDCC 集保大戶籌碼結構</span>
             <span class="card-sub">{{ currentStock.chips?.concentrationTier || '-' }}</span>
@@ -914,7 +1128,7 @@
       </div>
 
       <!-- 4. 財報體質、6 大獲利能力與同業 PK 比較 -->
-      <div class="info-card">
+      <div v-show="showDim('fundamental')" class="info-card">
         <div class="card-header">
           <span class="card-title">📊 財報六大獲利能力、現金流與同業 PK</span>
           <span class="card-sub">財務健康評分：<b>{{ fmtNum(currentStock.scores?.financialHealthScore) }}</b> / 100 · CS 評等：<b>{{ currentStock.scores?.csGrade || '-' }}</b></span>
@@ -1228,7 +1442,7 @@
       </div>
 
       <!-- 4.5 📅 每月營收趨勢（近 12 個月） -->
-      <div v-if="revChartView" class="info-card">
+      <div v-if="revChartView" v-show="showDim('fundamental')" class="info-card">
         <div class="card-header">
           <span class="card-title">📅 每月營收趨勢（近 12 個月）</span>
           <div class="rev-badges">
@@ -1324,8 +1538,8 @@
       </div>
 
       <!-- 5. 近 5 年股利政策 + 3 年策略回測 -->
-      <div class="grid-2">
-        <div class="info-card">
+      <div v-show="showDim('fundamental') || showDim('technical')" class="grid-2" :class="{ 'single-col': dimFilter !== 'all' }">
+        <div v-show="showDim('fundamental')" class="info-card">
           <div class="card-header">
             <span class="card-title">💰 股利政策 (現金 / 股票)</span>
             <span class="card-sub">近 5 年配息紀錄</span>
@@ -1345,7 +1559,7 @@
           </div>
         </div>
 
-        <div class="info-card">
+        <div v-show="showDim('technical')" class="info-card">
           <div class="card-header">
             <span class="card-title">🎯 3 年策略回測對比（三策略並排驗證）</span>
             <span class="card-sub">原策略 vs 動態出場 vs 三線同出 (隔日開盤進出)</span>
@@ -1403,6 +1617,7 @@
 <script>
 import Papa from 'papaparse';
 import { analyzeMacd, buildMacdPanelSvg } from '../utils/macd';
+import { scoreStock, gradeOf } from '../utils/stockScore';
 
 export default {
   name: 'StockDetailView',
@@ -1436,10 +1651,63 @@ export default {
       compareCode: '',
       riverMode: 'pe',
       tdccTableMode: 'pct',
-      macdRange: 120
+      macdRange: 120,
+      klineRange: 120,
+      klineRanges: [
+        { label: '3個月', days: 60 },
+        { label: '6個月', days: 120 },
+        { label: '1年', days: 240 },
+        { label: '3年', days: 0 }
+      ],
+      chipCache: {},
+      chipRows: [],
+      chipLoading: false,
+      chipSummaryMap: {},
+      chipSummaryLoaded: false,
+      sortMode: 'total',
+      dimFilter: 'all',
+      sortOptions: [
+        { value: 'total', label: '🎯 綜合評分 高→低' },
+        { value: 'fundamental', label: '📊 基本面 高→低' },
+        { value: 'technical', label: '📈 技術面 高→低' },
+        { value: 'chip', label: '🧾 籌碼面 高→低' },
+        { value: 'default', label: '原順序（優先序/GVI）' }
+      ],
+      dimTabs: [
+        { key: 'all', label: '全部面向' },
+        { key: 'fundamental', label: '📊 基本面' },
+        { key: 'technical', label: '📈 技術面' },
+        { key: 'chip', label: '🧾 籌碼面' }
+      ]
     };
   },
   computed: {
+    scoreMap() {
+      const map = {};
+      for (const s of this.stocks) {
+        map[s.code] = scoreStock(s, { chipSummary: this.chipSummaryMap[s.code] || null });
+      }
+      return map;
+    },
+    currentScore() {
+      return this.currentStock ? this.scoreMap[this.currentStock.code] || null : null;
+    },
+    rankedStocks() {
+      const sm = this.scoreMap;
+      return this.visibleStocks.slice().sort((a, b) => (sm[b.code]?.total ?? -1) - (sm[a.code]?.total ?? -1));
+    },
+    topRankedStocks() {
+      return this.rankedStocks.slice(0, 10);
+    },
+    currentRank() {
+      if (!this.currentStock) return { rank: null, total: this.rankedStocks.length };
+      const idx = this.rankedStocks.findIndex(s => s.code === this.currentStock.code);
+      return { rank: idx >= 0 ? idx + 1 : null, total: this.rankedStocks.length };
+    },
+    activeDimLabel() {
+      const t = this.dimTabs.find(x => x.key === this.dimFilter);
+      return t ? t.label : '全部面向';
+    },
     visibleStocks() {
       let list = this.stocks;
       if (this.excludeCyclical) {
@@ -1460,7 +1728,15 @@ export default {
       if (this.onlyZuluStrong) {
         list = list.filter(s => s.zuluCheck?.grade === '強勢成長');
       }
-      return list;
+      if (this.sortMode === 'default') return list;
+      const sm = this.scoreMap;
+      const scoreOf = (s) => {
+        const r = sm[s.code];
+        if (!r) return -1;
+        if (this.sortMode === 'total') return r.total ?? -1;
+        return r.dimension?.[this.sortMode]?.score ?? -1;
+      };
+      return list.slice().sort((a, b) => scoreOf(b) - scoreOf(a));
     },
     zuluStrongCount() {
       const base = this.excludeCyclical
@@ -1949,6 +2225,70 @@ export default {
 
       return { bands, closePath, wma60Path, fairY, trailY, yTicks, xTicks, legend, latestPe, latestPb };
     },
+    chipRecent() {
+      return this.chipRows.slice(-20).reverse();
+    },
+    klineView() {
+      const pts = this.chartPoints;
+      if (!pts || !pts.length) return null;
+      const L = 58, R = 16, W = 920, priceBottom = 268, volTop = 284, volH = 70;
+      const range = this.klineRange === 0 ? pts.length : Math.min(this.klineRange, pts.length);
+      const start = pts.length - range;
+      const view = pts.slice(start);
+      const prefix = [0];
+      pts.forEach((p) => prefix.push(prefix[prefix.length - 1] + p.close));
+      const maAt = (idx, win) => (idx + 1 < win ? null : (prefix[idx + 1] - prefix[idx + 1 - win]) / win);
+      let min = Math.min(...view.map((p) => (p.low === null ? p.close : p.low)));
+      let max = Math.max(...view.map((p) => (p.high === null ? p.close : p.high)));
+      if (!isFinite(min) || !isFinite(max) || max <= min) max = (min || 0) + 1;
+      const pad = (max - min) * 0.08;
+      min = Math.max(0, min - pad);
+      max += pad;
+      const step = (W - L - R) / view.length;
+      const bodyW = Math.max(1, step * 0.65);
+      const y = (v) => 14 + ((max - v) / (max - min)) * (priceBottom - 14);
+      const volMax = Math.max(...view.map((p) => p.volume || 0), 1);
+      const dec = max >= 100 ? 0 : (max >= 10 ? 1 : 2);
+      const fmt = (v) => (v === null || v === undefined ? '-' : Number(v).toFixed(2));
+      const candles = view.map((p, i) => {
+        const x = L + step * (i + 0.5);
+        const o = p.open === null ? p.close : p.open;
+        const up = p.close >= o;
+        const yTop = y(Math.max(o, p.close));
+        const yBot = y(Math.min(o, p.close));
+        const vh = volH * ((p.volume || 0) / volMax);
+        return {
+          i, x, w: bodyW, up,
+          wickTop: y(p.high === null ? p.close : p.high),
+          wickBot: y(p.low === null ? p.close : p.low),
+          rectX: x - bodyW / 2, rectY: yTop, h: Math.max(1, yBot - yTop),
+          volY: volTop + volH - vh, volH: vh,
+          title: `${p.date} 開 ${fmt(p.open)} 高 ${fmt(p.high)} 低 ${fmt(p.low)} 收 ${fmt(p.close)} 量 ${Number(p.volume || 0).toLocaleString()}`
+        };
+      });
+      const maPath = (win) => {
+        let d = '';
+        view.forEach((p, j) => {
+          const v = maAt(start + j, win);
+          if (v === null) return;
+          d += `${d ? 'L' : 'M'}${(L + step * (j + 0.5)).toFixed(1)},${y(v).toFixed(1)}`;
+        });
+        return d;
+      };
+      const yTicks = [0, 1, 2, 3, 4].map((i) => {
+        const v = min + ((max - min) * i) / 4;
+        return { y: y(v), label: v.toFixed(dec) };
+      });
+      const xIdx = [...new Set([0, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range * 0.75), range - 1])];
+      const xTicks = xIdx.map((j) => ({
+        x: Math.min(W - R - 16, Math.max(L + 16, L + step * (j + 0.5))),
+        label: view[j].date.slice(0, 7)
+      }));
+      const last = view[view.length - 1];
+      const prev = pts.length > 1 ? pts[pts.length - 2] : null;
+      const change = prev ? last.close - prev.close : 0;
+      return { candles, ma5Path: maPath(5), ma20Path: maPath(20), yTicks, xTicks, last, change, volH, volTop, priceBottom };
+    },
     macdAnalysis() {
       return analyzeMacd(this.chartPoints);
     },
@@ -1969,6 +2309,7 @@ export default {
           this.resetDynamicInputs();
           this.myCostPrice = null;
           this.loadChartHistory(stock.code);
+          this.loadChipHistory(stock.code);
         }
       }
     },
@@ -1981,6 +2322,7 @@ export default {
     }
   },
   async mounted() {
+    this.loadChipSummary();
     if (Array.isArray(this.externalStocks) && this.externalStocks.length) {
       this.stocks = this.externalStocks;
       this.loading = false;
@@ -2056,6 +2398,86 @@ export default {
       } finally {
         this.chartLoading = false;
       }
+    },
+    async loadChipHistory(code) {
+      if (!code || typeof window === 'undefined') return;
+      if (this.chipCache[code]) {
+        this.chipRows = this.chipCache[code];
+        return;
+      }
+      this.chipLoading = true;
+      try {
+        const url = `${import.meta.env.BASE_URL}chip_history/${code}.csv`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          this.chipRows = [];
+          return;
+        }
+        const text = await res.text();
+        const parsed = Papa.parse(text, { header: true, skipEmptyLines: true }).data || [];
+        const numOrNull = (v) => (v !== undefined && v !== null && v !== '' && isFinite(parseFloat(v)) ? parseFloat(v) : null);
+        const rows = parsed
+          .map((r) => ({
+            date: String(r.date || '').trim(),
+            volume: numOrNull(r.volume_lots),
+            trades: numOrNull(r.trades),
+            avgLots: numOrNull(r.avg_lots),
+            amountYi: numOrNull(r.amount_yi),
+            foreign: numOrNull(r.foreign_lots),
+            trust: numOrNull(r.trust_lots),
+            dealer: numOrNull(r.dealer_lots),
+            instTotal: numOrNull(r.inst_total_lots),
+            marginChg: numOrNull(r.margin_chg),
+            marginBal: numOrNull(r.margin_bal),
+            shortChg: numOrNull(r.short_chg),
+            shortBal: numOrNull(r.short_bal),
+            shortRatio: numOrNull(r.short_margin_ratio)
+          }))
+          .filter((r) => r.date);
+        this.chipCache[code] = rows;
+        this.chipRows = rows;
+      } catch (e) {
+        this.chipRows = [];
+      } finally {
+        this.chipLoading = false;
+      }
+    },
+    async loadChipSummary() {
+      if (this.chipSummaryLoaded || typeof window === 'undefined') return;
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}chip_history_summary.json`);
+        if (res.ok) {
+          const json = await res.json();
+          this.chipSummaryMap = json.stocks || {};
+        }
+      } catch (e) {
+        this.chipSummaryMap = {};
+      } finally {
+        this.chipSummaryLoaded = true;
+      }
+    },
+    showDim(dim) {
+      return this.dimFilter === 'all' || this.dimFilter === dim;
+    },
+    gradeTone(score) {
+      return gradeOf(score).tone;
+    },
+    gradeLabel(score) {
+      const g = gradeOf(score);
+      return `${g.letter} · ${g.label}`;
+    },
+    chipSigned(v) {
+      if (v === null || v === undefined) return '-';
+      return (v > 0 ? '+' : '') + Number(v).toLocaleString('zh-TW');
+    },
+    chipNum(v, digits = 0) {
+      if (v === null || v === undefined) return '-';
+      return Number(v).toLocaleString('zh-TW', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    },
+    chipCls(v) {
+      if (v > 0) return 'chip-up';
+      if (v < 0) return 'chip-down';
+      return '';
     },
     ensureSelected() {
       if (this.initialCode) {
@@ -2472,6 +2894,10 @@ export default {
   gap: 16px;
 }
 
+.grid-2.single-col {
+  grid-template-columns: 1fr;
+}
+
 @media (max-width: 900px) {
   .grid-2 {
     grid-template-columns: 1fr;
@@ -2854,6 +3280,21 @@ export default {
 .wma60-sw { background: #7c3aed; }
 .fair-sw { background: #2563eb; }
 .trail-sw { background: #ea580c; }
+.ma5-sw { background: #f59e0b; }
+.ma20-sw { background: #2563eb; }
+.kline-sw-up, .kline-sw-down { width: 12px; height: 10px; }
+.kline-sw-up { background: #d92d20; }
+.kline-sw-down { background: #12805c; }
+.svg-ma5 { fill: none; stroke: #f59e0b; stroke-width: 1.6; }
+.svg-ma20 { fill: none; stroke: #2563eb; stroke-width: 1.6; }
+.kline-note { margin: 8px 0 0; font-size: 12px; color: var(--vp-c-text-2, #64748b); }
+.chip-table-scroll { overflow-x: auto; }
+.chip-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.chip-table th, .chip-table td { border: 1px solid var(--vp-c-divider, #e2e8f0); padding: 4px 6px; text-align: right; white-space: nowrap; }
+.chip-table th { text-align: center; font-weight: 700; background: var(--vp-c-bg-soft, #f8fafc); }
+.chip-table .chip-date { text-align: left; }
+.chip-up { color: #d92d20; }
+.chip-down { color: #12805c; }
 
 /* 動態出場試算面板 */
 .dynamic-card {
@@ -4084,5 +4525,257 @@ export default {
   background: rgba(15, 23, 42, 0.1);
   color: var(--vp-c-text-1, #0f172a);
   white-space: nowrap;
+}
+
+/* === 三面向評分總覽 === */
+.score-card {
+  border-left: 4px solid #7c3aed;
+}
+
+.score-top {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.score-total-box {
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.score-total-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.score-total-value {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.score-total-grade {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.score-total-verdict {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.score-total-text {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2, #64748b);
+}
+
+.score-dims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.score-dim-card {
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  background: var(--vp-c-bg-soft, #f8fafc);
+}
+
+.sd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.sd-weight {
+  font-size: 10px;
+  color: var(--vp-c-text-3, #64748b);
+  white-space: nowrap;
+}
+
+.sd-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.sd-score {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sd-grade {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.score-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.sd-desc {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--vp-c-text-3, #64748b);
+  margin-top: 6px;
+}
+
+.score-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.score-bd-card {
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.score-bd-title {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.score-bd-row {
+  margin-bottom: 9px;
+}
+
+.sbr-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.sbr-label {
+  color: var(--vp-c-text-2, #475569);
+}
+
+.sbr-score {
+  font-weight: 800;
+}
+
+.sbr-bar-wrap {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin: 3px 0;
+}
+
+.sbr-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.sbr-val {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--vp-c-text-3, #64748b);
+  word-break: break-word;
+}
+
+.score-rank-wrap {
+  margin-top: 14px;
+}
+
+.score-rank-title {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.score-rank-table tbody tr {
+  cursor: pointer;
+}
+
+.score-rank-table tbody tr:hover {
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.score-rank-table tbody tr.rk-current {
+  background: rgba(124, 58, 237, 0.15);
+  font-weight: 700;
+}
+
+.dim-tab-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+
+.dim-tab {
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  color: var(--vp-c-text-2, #475569);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dim-tab.active {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+.dim-tab-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.st-strong { color: #d92d20; }
+.st-good { color: #ea580c; }
+.st-ok { color: #ca8a04; }
+.st-neutral { color: #64748b; }
+.st-weak { color: #0d9488; }
+.st-bad { color: #12805c; }
+
+@media (max-width: 900px) {
+  .score-top {
+    grid-template-columns: 1fr;
+  }
+  .score-dims,
+  .score-breakdown-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
