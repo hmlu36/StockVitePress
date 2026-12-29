@@ -1625,6 +1625,28 @@
           </div>
         </div>
 
+        <!-- 本業獲利透視：營益率、本業佔比與近四季趨勢 -->
+        <div v-if="opProfitInfo" v-show="showDim('fundamental')" class="info-card op-profit-card">
+          <div class="card-header">
+            <span class="card-title">🏭 本業獲利透視</span>
+            <span class="card-sub">本業佔稅前比越高，代表獲利越靠本業</span>
+          </div>
+          <div class="op-kpi-grid">
+            <div class="op-kpi"><span>營業利益率</span><b>{{ fmtPct(opProfitInfo.opMargin) }}</b></div>
+            <div class="op-kpi"><span>本業佔稅前比</span><b>{{ fmtPct(opProfitInfo.coreRatio) }}</b></div>
+            <div class="op-kpi"><span>營益率 較上季</span><b :class="changeClass(opProfitInfo.qoq)">{{ fmtSignedPct(opProfitInfo.qoq) }}</b></div>
+            <div class="op-kpi"><span>營益率 較去年同期</span><b :class="changeClass(opProfitInfo.yoy)">{{ fmtSignedPct(opProfitInfo.yoy) }}</b></div>
+          </div>
+          <div v-if="opProfitInfo.quarters.length" class="op-quarters">
+            <div class="op-q-title">近四季營業利益率（新 → 舊）</div>
+            <div v-for="q in opProfitInfo.quarters" :key="q.quarter" class="op-q-row">
+              <span class="op-q-label">{{ q.quarter }}</span>
+              <div class="op-q-track"><div class="op-q-fill" :style="{ width: q.width + '%' }"></div></div>
+              <b>{{ fmtPct(q.opMargin) }}</b>
+            </div>
+          </div>
+        </div>
+
         <!-- 其他每股與財務安全指標 -->
         <div class="fin-grid">
           <div class="fin-cell"><span>稅前淨利率</span><b>{{ fmtPct(currentStock.financials?.pretaxMargin) }}</b></div>
@@ -2659,6 +2681,24 @@ export default {
     },
     chipRecent() {
       return this.chipRows.slice(-20).reverse();
+    },
+    opProfitInfo() {
+      const f = this.currentStock?.financials;
+      if (!f) return null;
+      const tr = f.threeRates || {};
+      const quarters = (tr.quarters || []).slice(0, 4);
+      const maxOp = Math.max(1, ...quarters.map((q) => Number(q.opMargin) || 0));
+      return {
+        opMargin: f.opMargin,
+        coreRatio: f.coreRatio,
+        qoq: tr.qoqDelta?.op,
+        yoy: tr.yoyDelta?.op,
+        quarters: quarters.map((q) => ({
+          quarter: q.quarter,
+          opMargin: q.opMargin,
+          width: (((Number(q.opMargin) || 0) / maxOp) * 100).toFixed(1)
+        }))
+      };
     },
     gviRow() {
       if (!this.currentStock) return null;
@@ -5870,6 +5910,68 @@ export default {
 .cs-sub {
   font-size: 11px;
   color: var(--vp-c-text-2, #475569);
+}
+
+.op-profit-card {
+  margin-top: 12px;
+}
+
+.op-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.op-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  font-size: 12px;
+}
+
+.op-kpi span {
+  color: var(--vp-c-text-2, #475569);
+}
+
+.op-kpi b {
+  font-size: 16px;
+}
+
+.op-quarters {
+  margin-top: 12px;
+}
+
+.op-q-title {
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  margin-bottom: 6px;
+}
+
+.op-q-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 56px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.op-q-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--vp-c-divider, #e2e8f0);
+  overflow: hidden;
+}
+
+.op-q-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 5px;
 }
 
 .gvi-grid {
