@@ -1606,6 +1606,7 @@
               </template>
             </div>
             <div class="p6-desc">本業佔比 {{ fmtPct(currentStock.financials?.coreRatio) }}（業外越低越專注本業）</div>
+            <div v-if="(currentStock.financials?.nonOpMargin ?? currentStock.financials?.nonOpRatio) < 0" class="p6-desc warn-text">⚠ 業外虧損：業外為負，代表業外吃掉部分獲利</div>
           </div>
           <div class="profit6-card">
             <div class="p6-title">4️⃣ 稅後淨利率</div>
