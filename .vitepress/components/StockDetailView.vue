@@ -385,6 +385,38 @@
             </div>
           </div>
 
+          <div v-if="chipSyncChart" class="chipsync-wrap">
+            <div class="chipsync-head">
+              <span class="sub-section-label">📈 法人 5 日買超佔比 × 千張大戶持股（近 {{ chipSyncChart.days }} 個交易日 / {{ chipSyncChart.weekCount }} 週）</span>
+            </div>
+            <svg class="tdcc-svg" viewBox="0 0 520 160" role="img" aria-label="法人 5 日買超佔比與千張大戶持股趨勢折線圖">
+              <template v-for="(t, i) in chipSyncChart.instTicks" :key="'csy-' + i">
+                <line x1="46" x2="464" :y1="t.y" :y2="t.y" :class="t.zero ? 'chipsync-zero' : 'svg-grid'" />
+                <text x="40" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}%</text>
+              </template>
+              <template v-for="(t, i) in chipSyncChart.bigTicks" :key="'csr-' + i">
+                <text x="471" :y="t.y + 4" text-anchor="start" class="svg-tick chipsync-big-txt">{{ t.label }}%</text>
+              </template>
+              <path v-for="(seg, i) in chipSyncChart.instSegs" :key="'csl-' + i" :d="seg.d" :class="seg.cls" />
+              <path v-if="chipSyncChart.bigPath" :d="chipSyncChart.bigPath" class="chipsync-big-line" />
+              <g v-for="pt in chipSyncChart.bigPoints" :key="'csb-' + pt.date">
+                <circle :cx="pt.x" :cy="pt.y" r="3" fill="#7c3aed" stroke="#ffffff" stroke-width="1">
+                  <title>{{ pt.date }} 千張大戶持股 {{ pt.label }}%</title>
+                </circle>
+              </g>
+              <text v-for="(xt, i) in chipSyncChart.xTicks" :key="'csx-' + i" :x="xt.x" y="152" :text-anchor="xt.anchor" class="svg-tick">{{ xt.label }}</text>
+            </svg>
+            <div class="tdcc-legend chipsync-legend">
+              <span><i class="line-swatch chipsync-buy-sw"></i>法人 5 日買超（左軸）</span>
+              <span><i class="line-swatch chipsync-sell-sw"></i>法人 5 日賣超（左軸）</span>
+              <span v-if="chipSyncChart.hasBig"><i class="line-swatch chipsync-big-sw"></i>千張大戶%（右軸・週）</span>
+              <span>最新 {{ chipSyncChart.latestDate.slice(5).replace('-', '/') }}：<b :class="chipSyncChart.latestInst >= 0 ? 'up-text' : 'down-text'">{{ chipSyncChart.latestInst > 0 ? '+' : '' }}{{ chipSyncChart.latestInst }}%</b></span>
+            </div>
+            <p class="chipsync-note">法人買超佔比＝近 5 日三大法人合計買賣超 ÷ 近 5 日成交量；千張大戶持股為 TDCC 每週集保資料（階梯線）。</p>
+          </div>
+          <div v-else-if="chipLoading" class="chipsync-empty">載入籌碼歷史中…</div>
+          <div v-else class="chipsync-empty">此檔暫無每日法人買賣超歷史（上櫃個股或尚未產生），無法繪製籌碼趨勢圖。</div>
+
           <div class="dec-foot">
             <span class="dec-meta">集保特徵：{{ currentStock.chips?.features || currentStock.chips?.timingAdvice || '-' }}</span>
             <button v-if="dimFilter === 'decision'" type="button" class="dec-jump-btn" @click="dimFilter = 'chip'">籌碼明細 →</button>
@@ -2545,6 +2577,166 @@ export default {
     },
     chipRecent() {
       return this.chipRows.slice(-20).reverse();
+    },
+    chipSyncChart() {
+      const rows = (this.chipRows || []).filter(
+        (r) => r && r.date && Number.isFinite(r.instTotal) && Number.isFinite(r.volume)
+      );
+      if (rows.length < 5) return null;
+
+      // 每日「法人 5 日買超佔比」＝ 近 5 日三大法人合計買賣超 ÷ 近 5 日成交量 × 100
+      const daily = [];
+      let sumInst = 0;
+      let sumVol = 0;
+      for (let i = 0; i < rows.length; i++) {
+        sumInst += rows[i].instTotal;
+        sumVol += rows[i].volume;
+        if (i >= 5) {
+          sumInst -= rows[i - 5].instTotal;
+          sumVol -= rows[i - 5].volume;
+        }
+        if (i >= 4 && sumVol > 0) {
+          daily.push({ date: rows[i].date, ratio: (sumInst / sumVol) * 100 });
+        }
+      }
+      if (daily.length < 2) return null;
+
+      const recent = daily.slice(-60);
+      const n = recent.length;
+      const L = 46;
+      const R = 464;
+      const T = 12;
+      const B = 134;
+      const xAt = (i) => (n === 1 ? (L + R) / 2 : L + ((R - L) * i) / (n - 1));
+
+      // 左軸：法人 5 日買超佔比（以 0 為對稱中心）
+      const maxAbsRaw = Math.max(1, ...recent.map((p) => Math.abs(p.ratio))) * 1.08;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(maxAbsRaw)));
+      const norm = maxAbsRaw / pow10;
+      const niceStep = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+      const yMax = niceStep * pow10;
+      const yInst = (v) => T + ((yMax - v) / (2 * yMax)) * (B - T);
+      const zeroY = yInst(0);
+      const tickDec = yMax >= 10 ? 0 : 1;
+      const instTicks = [1, 0.5, 0, -0.5, -1].map((k) => {
+        const v = yMax * k;
+        return {
+          y: Number(yInst(v).toFixed(1)),
+          label: Math.abs(v) < 1e-9 ? '0' : v.toFixed(tickDec),
+          zero: Math.abs(v) < 1e-9
+        };
+      });
+
+      // 買超（紅）／賣超（綠）分段折線；跨越 0 軸時內插切點
+      const pts = recent.map((p, i) => ({ date: p.date, ratio: p.ratio, x: xAt(i), y: yInst(p.ratio) }));
+      const instSegs = [];
+      const pushSeg = (x1, y1, x2, y2, positive) => {
+        instSegs.push({
+          d: `M${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}`,
+          cls: positive ? 'chipsync-buy-line' : 'chipsync-sell-line'
+        });
+      };
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        if (a.ratio >= 0 && b.ratio >= 0) {
+          pushSeg(a.x, a.y, b.x, b.y, true);
+        } else if (a.ratio <= 0 && b.ratio <= 0) {
+          pushSeg(a.x, a.y, b.x, b.y, false);
+        } else {
+          const crossX = a.x + ((0 - a.ratio) / (b.ratio - a.ratio)) * (b.x - a.x);
+          pushSeg(a.x, a.y, crossX, zeroY, a.ratio >= 0);
+          pushSeg(crossX, zeroY, b.x, b.y, b.ratio >= 0);
+        }
+      }
+      const lastPt = pts[pts.length - 1];
+
+      // 右軸：千張大戶持股％（TDCC 週資料，階梯線）
+      const h5 = this.currentStock?.chips?.history5w || {};
+      const wDates = Array.isArray(h5.dates) ? h5.dates : [];
+      const wVals = Array.isArray(h5.over1000) ? h5.over1000 : [];
+      const normDate = (s) => {
+        const t = String(s ?? '').trim();
+        if (/^\d{8}$/.test(t)) return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`;
+        if (/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(t)) {
+          const [y, m, d] = t.split('/');
+          return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        }
+        return t.replace(/\//g, '-');
+      };
+      const weekly = [];
+      wDates.forEach((d, i) => {
+        const value = Number(wVals[i]);
+        const date = normDate(d);
+        if (!date || !Number.isFinite(value)) return;
+        // 對齊到日期不晚於該週結算日的最後一個交易日
+        let idx = -1;
+        for (let j = 0; j < recent.length; j++) {
+          if (recent[j].date <= date) idx = j;
+          else break;
+        }
+        if (idx < 0) return;
+        if (weekly.length && weekly[weekly.length - 1].xi === idx) {
+          weekly[weekly.length - 1] = { date, value, xi: idx };
+        } else {
+          weekly.push({ date, value, xi: idx });
+        }
+      });
+      weekly.sort((a, b) => a.xi - b.xi);
+
+      let bigPath = '';
+      let bigPoints = [];
+      let bigTicks = [];
+      if (weekly.length) {
+        const vals = weekly.map((p) => p.value);
+        const rawMin = Math.min(...vals);
+        const rawMax = Math.max(...vals);
+        const pad = Math.max(0.05, (rawMax - rawMin) * 0.25);
+        const bigMin = rawMin - pad;
+        const bigMax = rawMax + pad;
+        const yBig = (v) => T + ((bigMax - v) / Math.max(0.01, bigMax - bigMin)) * (B - T);
+        bigPoints = weekly.map((p) => ({
+          date: p.date,
+          value: p.value,
+          label: p.value.toFixed(2),
+          x: Number(xAt(p.xi).toFixed(1)),
+          y: Number(yBig(p.value).toFixed(1))
+        }));
+        if (bigPoints.length === 1) {
+          bigPath = `M${bigPoints[0].x},${bigPoints[0].y}H${R}`;
+        } else {
+          let d = `M${bigPoints[0].x},${bigPoints[0].y}`;
+          for (let i = 1; i < bigPoints.length; i++) {
+            d += `H${bigPoints[i].x}V${bigPoints[i].y}`;
+          }
+          bigPath = d + `H${R}`;
+        }
+        bigTicks = [bigMax, (bigMax + bigMin) / 2, bigMin].map((v) => ({
+          y: Number(yBig(v).toFixed(1)),
+          label: v.toFixed(2)
+        }));
+      }
+
+      const xIdx = [...new Set([0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1])];
+      const xTicks = xIdx.map((i) => ({
+        x: Number(xAt(i).toFixed(1)),
+        label: recent[i].date.slice(5).replace('-', '/'),
+        anchor: i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')
+      }));
+
+      return {
+        days: n,
+        weekCount: weekly.length,
+        instSegs,
+        instTicks,
+        xTicks,
+        bigPath,
+        bigPoints,
+        bigTicks,
+        hasBig: bigPoints.length > 0,
+        latestDate: lastPt.date,
+        latestInst: Number(lastPt.ratio.toFixed(2))
+      };
     },
     klineView() {
       const pts = this.chartPoints;
@@ -5523,6 +5715,82 @@ export default {
 .cs-sub {
   font-size: 11px;
   color: var(--vp-c-text-2, #475569);
+}
+
+.chipsync-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chipsync-head {
+  margin-bottom: 4px;
+}
+
+.chipsync-zero {
+  stroke: #94a3b8;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.chipsync-buy-line {
+  fill: none;
+  stroke: #d92d20;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chipsync-sell-line {
+  fill: none;
+  stroke: #12805c;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chipsync-big-line {
+  fill: none;
+  stroke: #7c3aed;
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+}
+
+.chipsync-big-txt {
+  fill: #7c3aed !important;
+  font-weight: 600;
+}
+
+.chipsync-legend {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+}
+
+.chipsync-legend i.line-swatch {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.chipsync-buy-sw { background: #d92d20; }
+.chipsync-sell-sw { background: #12805c; }
+.chipsync-big-sw { background: #7c3aed; }
+
+.chipsync-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.chipsync-empty {
+  font-size: 12px;
+  color: var(--vp-c-text-2, #475569);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px dashed var(--vp-c-divider, #cbd5e1);
 }
 
 /* ====== 可點擊面向卡與折疊明細 ====== */
