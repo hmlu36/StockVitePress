@@ -1452,6 +1452,84 @@
         </div>
       </div>
 
+      <!-- 0. GVI 評等：三好一公道、CS 選股、三因子評分（資料來源 Stock_GVI_ThreeFactor.csv） -->
+      <div v-show="showDim('gvi')" class="info-card gvi-card">
+        <div class="card-header">
+          <span class="card-title">🏆 GVI 評等（三好一公道 · CS · 三因子）</span>
+          <span class="card-sub">
+            <template v-if="gviRankInfo">三因子排名 <b>{{ gviRankInfo.rank }}</b> / {{ gviRankInfo.total }}</template>
+            <template v-else>三因子評分：-</template>
+          </span>
+        </div>
+
+        <div v-if="!gviRow" class="chipsync-empty">此個股不在 GVI 三因子名單中（可能為上櫃或資料不足），請至全市場頁面查看。</div>
+
+        <template v-else>
+          <div class="gvi-grid">
+            <div class="gvi-block">
+              <div class="gvi-block-head">
+                <span class="sub-section-label">三好一公道</span>
+                <b class="gvi-score">{{ gviRow['三好一公道分數'] || '-' }}</b>
+                <span class="badge good-badge">{{ gviRow['三好一公道評等'] || '-' }}</span>
+              </div>
+              <ul class="gvi-list">
+                <li v-for="it in gviGoodItems" :key="it.label" :class="it.ok ? 'pass' : 'fail'">
+                  <span>{{ it.label }}</span><b>{{ it.val }}</b>
+                </li>
+              </ul>
+            </div>
+
+            <div class="gvi-block">
+              <div class="gvi-block-head">
+                <span class="sub-section-label">CS 選股</span>
+                <b class="gvi-score">{{ gviRow['CS_總得分'] || '-' }}</b>
+                <span class="badge neutral-badge">{{ gviRow['CS選股評等'] || '-' }}</span>
+              </div>
+              <ul class="gvi-list">
+                <li v-for="it in gviCsItems" :key="it.label" :class="it.ok ? 'pass' : 'fail'">
+                  <span>{{ it.label }}</span><b>{{ it.ok ? 'Pass' : 'Fail' }}</b>
+                </li>
+              </ul>
+            </div>
+
+            <div class="gvi-block">
+              <div class="gvi-block-head">
+                <span class="sub-section-label">三因子與品質篩選</span>
+                <b class="gvi-score">{{ gviNum(gviRow['三因子評分'], 2) }}</b>
+                <span class="badge" :class="gviRow['通過品質篩選'] === 'True' ? 'fv5-badge' : 'warn-badge'">
+                  {{ gviRow['通過品質篩選'] === 'True' ? '通過品質篩選' : '未通過品質篩選' }}
+                </span>
+              </div>
+              <ul class="gvi-list">
+                <li class="neutral"><span>GVI 指標</span><b>{{ gviNum(gviRow['GVI指標'], 2) }}</b></li>
+                <li class="neutral"><span>ROE / 淨值比</span><b>{{ gviNum(gviRow['ROE'], 2) }}% / {{ gviNum(gviRow['淨值比'], 2) }}</b></li>
+                <li class="neutral"><span>20 日報酬率</span><b>{{ gviPct(gviRow['20日報酬率']) }}</b></li>
+                <li class="neutral"><span>量能訊號</span><b>{{ gviRow['量能訊號'] || '-' }}（{{ gviNum(gviRow['量能倍數'], 2) }}x）</b></li>
+                <li class="neutral"><span>排除原因</span><b>{{ gviRow['排除原因'] || '無' }}</b></li>
+              </ul>
+            </div>
+
+            <div class="gvi-block">
+              <div class="gvi-block-head">
+                <span class="sub-section-label">五大守則與回測持股</span>
+              </div>
+              <ul class="gvi-list">
+                <li class="neutral"><span>五大守則建議</span><b>{{ currentStock.technical?.fiveRules || gviRow['五大守則建議'] || '-' }}</b></li>
+                <li class="neutral"><span>回測持股狀態</span><b>{{ currentStock.backtest?.status || '-' }}</b></li>
+                <li class="neutral"><span>進場日期</span><b>{{ currentStock.backtest?.entryDate || '-' }}</b></li>
+                <li class="neutral"><span>當前損益</span><b :class="changeClass(currentStock.backtest?.currentPnl)">{{ fmtSignedPct(currentStock.backtest?.currentPnl) }}</b></li>
+              </ul>
+            </div>
+          </div>
+        </template>
+
+        <div class="gvi-links">
+          <a :href="gviLink('Stock_GVI_ThreeFactor')">📊 三因子全市場表</a>
+          <a :href="gviLink('Stock_GVI_Backtest')">📈 GVI 回測報告</a>
+          <a :href="gviLink('Stock_GVI_Radar')">🎯 台股全覽雷達</a>
+        </div>
+      </div>
+
       <!-- 4. 財報體質、6 大獲利能力與同業 PK 比較 -->
       <div v-show="showDim('fundamental')" class="info-card">
         <div class="card-header">
@@ -1989,6 +2067,8 @@ export default {
       chipLoading: false,
       chipSummaryMap: {},
       chipSummaryLoaded: false,
+      threeFactorMap: {},
+      threeFactorLoaded: false,
       sortMode: 'total',
       dimFilter: 'decision',
       showFilterDrawer: false,
@@ -2005,6 +2085,7 @@ export default {
         { key: 'fundamental', label: '📊 基本面' },
         { key: 'technical', label: '📈 技術面' },
         { key: 'chip', label: '🧾 籌碼面' },
+        { key: 'gvi', label: '🏆 GVI 評等' },
         { key: 'all', label: '全部展開' }
       ]
     };
@@ -2578,6 +2659,45 @@ export default {
     chipRecent() {
       return this.chipRows.slice(-20).reverse();
     },
+    gviRow() {
+      if (!this.currentStock) return null;
+      return this.threeFactorMap[this.currentStock.code] || null;
+    },
+    gviRankInfo() {
+      const code = this.currentStock?.code;
+      if (!code) return null;
+      const list = Object.values(this.threeFactorMap)
+        .map((r) => ({ code: r.code, score: Number(r['三因子評分']) }))
+        .filter((r) => Number.isFinite(r.score))
+        .sort((a, b) => b.score - a.score);
+      const idx = list.findIndex((r) => r.code === code);
+      return idx < 0 ? null : { rank: idx + 1, total: list.length };
+    },
+    gviGoodItems() {
+      const r = this.gviRow;
+      if (!r) return [];
+      return [
+        { label: 'ROE ≥ 12%', ok: r['三好_ROE'] === 'Pass', val: `${this.gviNum(r.ROE)}%` },
+        { label: '負債比率 ≤ 50%', ok: r['三好_淨負債'] === 'Pass', val: `${this.gviNum(r['負債比率'])}%` },
+        { label: '淨利成長率 > 0', ok: r['三好_EPS成長'] === 'Pass', val: `${this.gviNum(r['淨利成長率'])}%` },
+        { label: '本益比 0 ~ 20', ok: r['一公道_本益比'] === 'Pass', val: this.gviNum(r['本益比']) }
+      ];
+    },
+    gviCsItems() {
+      const r = this.gviRow;
+      if (!r) return [];
+      return [
+        ['A1 本益比 < 15', 'CS_A1_本益比<15'],
+        ['A2 殖利率 > 5%', 'CS_A2_殖利率>5%'],
+        ['B1 本益比 < 10', 'CS_B1_本益比<10'],
+        ['B2 低於五年最低 PE', 'CS_B2_低於五年最低PE'],
+        ['C1 營收成長 > 0', 'CS_C1_營收成長>0'],
+        ['C2 毛利率 > 0', 'CS_C2_毛利率>0'],
+        ['C3 營業利益率 > 0', 'CS_C3_營業利益率>0'],
+        ['C6 本業比例 > 60%', 'CS_C6_本業比例>60%'],
+        ['C7 ROE > 10', 'CS_C7_ROE>10']
+      ].map(([label, key]) => ({ label, ok: r[key] === 'Pass' }));
+    },
     chipSyncChart() {
       const rows = (this.chipRows || []).filter(
         (r) => r && r.date && Number.isFinite(r.instTotal) && Number.isFinite(r.volume)
@@ -2833,6 +2953,7 @@ export default {
   },
   async mounted() {
     this.loadChipSummary();
+    this.loadThreeFactor();
     if (Array.isArray(this.externalStocks) && this.externalStocks.length) {
       this.stocks = this.externalStocks;
       this.loading = false;
@@ -2965,6 +3086,39 @@ export default {
       } finally {
         this.chipSummaryLoaded = true;
       }
+    },
+    async loadThreeFactor() {
+      if (this.threeFactorLoaded || typeof window === 'undefined') return;
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}Stock_GVI_ThreeFactor.csv`);
+        if (res.ok) {
+          const text = (await res.text()).replace(/^\uFEFF/, '');
+          const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
+          const map = {};
+          parsed.data.forEach((r) => {
+            const code = String(r['證券代號'] || '').split('.')[0];
+            if (code) map[code] = { ...r, code };
+          });
+          this.threeFactorMap = map;
+        }
+      } catch (e) {
+        this.threeFactorMap = {};
+      } finally {
+        this.threeFactorLoaded = true;
+      }
+    },
+    gviLink(page) {
+      return `${import.meta.env.BASE_URL}${page}`;
+    },
+    gviNum(v, digits = 2) {
+      if (v === undefined || v === null || v === '') return '-';
+      const n = Number(v);
+      return Number.isFinite(n) ? n.toFixed(digits) : '-';
+    },
+    gviPct(v) {
+      if (v === undefined || v === null || v === '') return '-';
+      const n = Number(v);
+      return Number.isFinite(n) ? `${(n * 100).toFixed(2)}%` : '-';
     },
     showDim(dim) {
       return this.dimFilter === 'all' || this.dimFilter === dim;
@@ -5715,6 +5869,80 @@ export default {
 .cs-sub {
   font-size: 11px;
   color: var(--vp-c-text-2, #475569);
+}
+
+.gvi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.gvi-block {
+  background: var(--vp-c-bg, #ffffff);
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.gvi-block-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gvi-score {
+  font-size: 18px;
+}
+
+.gvi-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.gvi-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--vp-c-divider, #e2e8f0);
+}
+
+.gvi-list li:last-child {
+  border-bottom: none;
+}
+
+.gvi-list li span::before {
+  display: inline-block;
+  width: 16px;
+  font-weight: 700;
+}
+
+.gvi-list li.pass span::before {
+  content: '✔';
+  color: #12805c;
+}
+
+.gvi-list li.fail span::before {
+  content: '✘';
+  color: #d92d20;
+}
+
+.gvi-list li.neutral span::before {
+  content: '•';
+  color: #94a3b8;
+}
+
+.gvi-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
 }
 
 .chipsync-wrap {
