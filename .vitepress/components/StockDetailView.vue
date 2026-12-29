@@ -1638,11 +1638,32 @@
             <div class="op-kpi"><span>營益率 較去年同期</span><b :class="changeClass(opProfitInfo.yoy)">{{ fmtSignedPct(opProfitInfo.yoy) }}</b></div>
           </div>
           <div v-if="opProfitInfo.quarters.length" class="op-quarters">
-            <div class="op-q-title">近四季營業利益率（新 → 舊）</div>
+            <div class="op-q-title">近四季獲利結構（營業利益率 = 本業；業外 = 稅前 − 本業）</div>
+            <div class="op-q-legend">
+              <span><i class="op-sw op-sw-core"></i>本業（營業利益）</span>
+              <span><i class="op-sw op-sw-gain"></i>業外收益</span>
+              <span><i class="op-sw op-sw-loss"></i>業外虧損</span>
+            </div>
             <div v-for="q in opProfitInfo.quarters" :key="q.quarter" class="op-q-row">
               <span class="op-q-label">{{ q.quarter }}</span>
-              <div class="op-q-track"><div class="op-q-fill" :style="{ width: q.width + '%' }"></div></div>
-              <b>{{ fmtPct(q.opMargin) }}</b>
+              <div class="op-q-track">
+                <div class="op-q-fill op-q-core" :style="{ left: q.core.left + '%', width: q.core.width + '%' }"></div>
+                <div
+                  v-if="q.nonOp"
+                  class="op-q-fill"
+                  :class="q.nonOpCls === 'loss' ? 'op-q-loss' : 'op-q-gain'"
+                  :style="{ left: q.nonOp.left + '%', width: q.nonOp.width + '%' }"
+                ></div>
+              </div>
+              <span class="op-q-val">
+                <b>{{ fmtPct(q.opMargin) }}</b>
+                <template v-if="q.hasPretax">
+                  <small :class="q.nonOpMargin < 0 ? 'down-text' : 'up-text'">業外 {{ fmtSignedPct(q.nonOpMargin) }}</small>
+                </template>
+              </span>
+            </div>
+            <div v-if="!opProfitInfo.quarters.some((q) => q.hasPretax)" class="chipsync-note">
+              尚未有稅前淨利的季資料，下次 GVI 資料更新後會顯示業外部分。
             </div>
           </div>
         </div>
@@ -2687,17 +2708,39 @@ export default {
       if (!f) return null;
       const tr = f.threeRates || {};
       const quarters = (tr.quarters || []).slice(0, 4);
-      const maxOp = Math.max(1, ...quarters.map((q) => Number(q.opMargin) || 0));
+      const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+      const scale = Math.max(
+        1,
+        ...quarters.flatMap((q) => [Math.abs(num(q.opMargin) || 0), Math.abs(num(q.pretaxMargin) || 0)])
+      );
+      const pct = (v) => ((Math.abs(v) / scale) * 100).toFixed(2);
       return {
         opMargin: f.opMargin,
         coreRatio: f.coreRatio,
         qoq: tr.qoqDelta?.op,
         yoy: tr.yoyDelta?.op,
-        quarters: quarters.map((q) => ({
-          quarter: q.quarter,
-          opMargin: q.opMargin,
-          width: (((Number(q.opMargin) || 0) / maxOp) * 100).toFixed(1)
-        }))
+        quarters: quarters.map((q) => {
+          const op = num(q.opMargin) || 0;
+          const pt = num(q.pretaxMargin);
+          const seg = { core: { left: 0, width: pct(op) }, nonOp: null, nonOpCls: '' };
+          if (pt !== null) {
+            const diff = pt - op;
+            if (diff >= 0) {
+              seg.nonOp = { left: pct(op), width: pct(diff) };
+              seg.nonOpCls = 'gain';
+            } else {
+              seg.nonOp = { left: pct(pt), width: pct(op - pt) };
+              seg.nonOpCls = 'loss';
+            }
+          }
+          return {
+            quarter: q.quarter,
+            opMargin: q.opMargin,
+            nonOpMargin: num(q.nonOpMargin),
+            hasPretax: pt !== null,
+            ...seg
+          };
+        })
       };
     },
     gviRow() {
@@ -5952,9 +5995,55 @@ export default {
   margin-bottom: 6px;
 }
 
+.op-q-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--vp-c-text-2, #475569);
+  margin-bottom: 6px;
+}
+
+.op-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.op-sw-core { background: #2563eb; }
+.op-sw-gain { background: #f59e0b; }
+.op-sw-loss { background: #d92d20; }
+
+.op-q-core {
+  background: #2563eb;
+  border-radius: 5px 0 0 5px;
+}
+
+.op-q-gain {
+  background: #f59e0b;
+}
+
+.op-q-loss {
+  background: #d92d20;
+}
+
+.op-q-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.op-q-val small {
+  font-size: 10px;
+}
+
 .op-q-row {
   display: grid;
-  grid-template-columns: 64px 1fr 56px;
+  grid-template-columns: 64px 1fr 96px;
   align-items: center;
   gap: 8px;
   font-size: 12px;
@@ -5962,6 +6051,7 @@ export default {
 }
 
 .op-q-track {
+  position: relative;
   height: 10px;
   border-radius: 5px;
   background: var(--vp-c-divider, #e2e8f0);
@@ -5969,9 +6059,10 @@ export default {
 }
 
 .op-q-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   height: 100%;
-  background: #2563eb;
-  border-radius: 5px;
 }
 
 .gvi-grid {

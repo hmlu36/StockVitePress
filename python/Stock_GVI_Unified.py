@@ -844,10 +844,13 @@ def calculate_three_rates_trend(ticker):
             gp = parse_float(qf.loc['Gross Profit', col]) if 'Gross Profit' in qf.index else np.nan
             op = parse_float(qf.loc['Operating Income', col]) if 'Operating Income' in qf.index else np.nan
             ni = parse_float(qf.loc['Net Income', col]) if 'Net Income' in qf.index else np.nan
+            pt = parse_float(qf.loc['Pretax Income', col]) if 'Pretax Income' in qf.index else np.nan
 
             gm = round((gp / rev) * 100.0, 2) if pd.notna(gp) else None
             om = round((op / rev) * 100.0, 2) if pd.notna(op) else None
             nm = round((ni / rev) * 100.0, 2) if pd.notna(ni) else None
+            pm = round((pt / rev) * 100.0, 2) if pd.notna(pt) else None
+            nom = round(pm - om, 2) if pm is not None and om is not None else None
 
             if hasattr(col, 'year'):
                 q_num = (col.month - 1) // 3 + 1
@@ -860,6 +863,8 @@ def calculate_three_rates_trend(ticker):
                 'grossMargin': gm,
                 'opMargin': om,
                 'netMargin': nm,
+                'pretaxMargin': pm,
+                'nonOpMargin': nom,
             })
 
         if len(records) < 2:
