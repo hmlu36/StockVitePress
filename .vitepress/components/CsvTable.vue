@@ -2,19 +2,31 @@
     <div class="table-wrapper">
         <!-- 載入狀態 -->
         <div v-if="loading" class="loading">Loading...</div>
-        <div v-else-if="error" class="error">Error loading data: {{ csvFilePath }}</div>
+        <div v-else-if="error" class="error">
+            <strong>Error loading data: {{ csvFilePath }}</strong>
+            <span class="error-detail">{{ error }}</span>
+            <span class="error-hint">請確認檔案是否存在於 public/ 資料夾，並重新整理頁面。</span>
+        </div>
 
-        <!-- 單一表格結構 -->
-        <div v-else class="table-scroll-container">
+        <template v-else>
+            <div class="table-toolbar">
+                <input v-model="searchQuery" type="search" class="table-search" placeholder="搜尋代號、名稱或任一欄位…" aria-label="搜尋表格" />
+                <span class="table-count" role="status">{{ data.length === originalData.length ? `共 ${data.length} 筆` : `符合 ${data.length} / ${originalData.length} 筆` }}</span>
+            </div>
+
+            <!-- 單一表格結構 -->
+            <div class="table-scroll-container">
             <table class="sticky-table">
                 <thead>
                     <tr>
-                        <th v-for="(header, index) in headers" :key="index" class="sortable"
+                        <th v-for="(header, index) in headers" :key="index" class="sortable" tabindex="0"
                             :class="{ 'sticky-col': index < fixedColumns, 'first-col': index === 0, sorted: sortIndex === index }"
                             :style="getStickyStyle(index, true)"
                             :aria-sort="sortIndex === index ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'"
                             :title="`點擊依「${header}」排序`"
-                            @click="sortBy(index)">
+                            @click="sortBy(index)"
+                            @keydown.enter.prevent="sortBy(index)"
+                            @keydown.space.prevent="sortBy(index)">
                             <span class="th-label">{{ header }}</span>
                             <span class="sort-indicator">{{ sortIndex === index ? (sortDir === 'asc' ? '▲' : '▼') : '↕' }}</span>
                         </th>
@@ -27,20 +39,21 @@
                             'sticky-col': cellIndex < fixedColumns,
                             'first-col': cellIndex === 0
                         }" :style="getStickyStyle(cellIndex)">
-                            <button v-if="isStockCell(row, cellIndex)" type="button" class="stock-link" :title="`查看 ${stockCodeOf(row)} 個股資訊（GoodInfo 本益比河流圖 / K線 / 持股分級）`" @click="openStockDetail(row)">{{ cell }}</button><template v-else>{{ cell }}</template>
+                            <button v-if="isStockCell(row, cellIndex)" type="button" class="stock-link" :title="`查看 ${stockCodeOf(row)} 個股資訊（GoodInfo 本益比河流圖 / K線 / 持股分級）`" @click="openStockDetail(row)">{{ formatCell(cell, cellIndex) }}</button><template v-else>{{ formatCell(cell, cellIndex) }}</template>
                         </td>
                     </tr>
                 </tbody>
             </table>
-        </div>
+            </div>
+        </template>
 
         <!-- 個股資訊 modal：GoodInfo 本益比河流圖 / K線 / 持股分級(周) + 本地持股結構快照
              GoodInfo 設定 X-Frame-Options: sameorigin，iframe 會被瀏覽器拒絕，故圖表連結改以新分頁開啟。 -->
         <div v-if="selectedStock" class="stock-modal-backdrop" @click.self="closeStockDetail">
-            <div class="stock-modal" role="dialog" aria-modal="true" :aria-label="`${selectedStock.code} ${selectedStock.name} 個股資訊`">
+            <div ref="modal" class="stock-modal" role="dialog" aria-modal="true" :aria-label="`${selectedStock.code} ${selectedStock.name} 個股資訊`">
                 <div class="stock-modal-header">
                     <div class="stock-modal-title">{{ selectedStock.code }} {{ selectedStock.name }}</div>
-                    <button type="button" class="stock-modal-close" aria-label="關閉" @click="closeStockDetail">×</button>
+                    <button ref="closeBtn" type="button" class="stock-modal-close" aria-label="關閉" @click="closeStockDetail">×</button>
                 </div>
                 <div class="stock-modal-tabs">
                     <button type="button" :class="{ active: chartTab === 'detail' }" @click="chartTab = 'detail'">📋 全方位健檢</button>
@@ -195,12 +208,14 @@ export default {
             data: [],
             originalData: [],
             loading: true,
-            error: false,
+            error: '',
             columnWidths: [],
             sortIndex: null,
             sortDir: 'asc',
+            searchQuery: '',
             selectedStock: null,
-            chartTab: 'kline',
+            lastFocused: null,
+            chartTab: 'detail',
             chartRange: 180,
             showMacd: true,
             chartRanges: [
@@ -223,7 +238,15 @@ export default {
         window.removeEventListener('resize', this.calculateColumnWidths);
         window.removeEventListener('keydown', this.onModalKeydown);
     },
+    watch: {
+        searchQuery() {
+            this.applySort();
+        }
+    },
     computed: {
+        storageKey() {
+            return `csvTable:sort:${this.csvFilePath}`;
+        },
         stockCodeIndex() {
             return this.headers.indexOf('證券代號');
         },
@@ -382,7 +405,7 @@ export default {
                 // dev: '/'  production(GitHub Pages): '/StockVitePress/'
                 const csvPath = `${import.meta.env.BASE_URL}${this.csvFilePath}`;
                 const response = await fetch(csvPath);
-                if (!response.ok) throw new Error('Network response was not ok');
+                if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
 
                 const csvText = await response.text();
                 // 以陣列列解析：header:true 會產生物件列，模板 v-for 第二參數變成
@@ -397,14 +420,11 @@ export default {
                     while (padded.length < width) padded.push('');
                     return padded;
                 });
-                this.data = this.originalData;
-
-                this.$nextTick(() => {
-                    this.calculateColumnWidths();
-                });
+                this.restoreSortState();
+                this.applySort();
             } catch (error) {
                 console.error('Error loading CSV:', error);
-                this.error = true;
+                this.error = error?.message || '未知錯誤';
             } finally {
                 this.loading = false;
             }
@@ -430,15 +450,35 @@ export default {
             };
             this.chartTab = 'detail';
             this.chartRange = 180;
+            this.lastFocused = document.activeElement;
             window.addEventListener('keydown', this.onModalKeydown);
+            this.$nextTick(() => this.$refs.closeBtn?.focus());
             this.loadChart(this.selectedStock.code);
         },
         closeStockDetail() {
             this.selectedStock = null;
             window.removeEventListener('keydown', this.onModalKeydown);
+            if (this.lastFocused && typeof this.lastFocused.focus === 'function') this.lastFocused.focus();
+            this.lastFocused = null;
         },
         onModalKeydown(event) {
-            if (event.key === 'Escape') this.closeStockDetail();
+            if (event.key === 'Escape') {
+                this.closeStockDetail();
+                return;
+            }
+            if (event.key !== 'Tab' || !this.$refs.modal) return;
+            const focusable = Array.from(this.$refs.modal.querySelectorAll('button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+                .filter((el) => el.offsetParent !== null);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         },
         async loadChart(code) {
             if (this.chartCache[code]) {
@@ -481,18 +521,23 @@ export default {
             this.applySort();
         },
         applySort() {
+            const query = this.searchQuery.trim().toLowerCase();
+            const base = query
+                ? this.originalData.filter((row) => row.some((cell) => String(cell ?? '').toLowerCase().includes(query)))
+                : this.originalData;
+
             if (this.sortIndex === null) {
-                this.data = [...this.originalData];
+                this.data = [...base];
             } else {
                 const colIndex = this.sortIndex;
                 const dir = this.sortDir === 'asc' ? 1 : -1;
-                const values = this.originalData
+                const values = base
                     .map(row => this.parseSortValue(row[colIndex]))
                     .filter(value => value !== null);
                 const isNumericColumn = values.length > 0
                     && values.every(value => typeof value === 'number');
 
-                this.data = [...this.originalData].sort((a, b) => {
+                this.data = [...base].sort((a, b) => {
                     const av = this.parseSortValue(a[colIndex]);
                     const bv = this.parseSortValue(b[colIndex]);
                     // 空值一律排在最後
@@ -505,9 +550,42 @@ export default {
                 });
             }
 
+            this.saveSortState();
             this.$nextTick(() => {
                 this.calculateColumnWidths();
             });
+        },
+        saveSortState() {
+            try {
+                if (this.sortIndex === null) {
+                    localStorage.removeItem(this.storageKey);
+                } else {
+                    localStorage.setItem(this.storageKey, JSON.stringify({ header: this.headers[this.sortIndex], dir: this.sortDir }));
+                }
+            } catch (e) {
+                // 無痕模式或儲存空間不足時略過
+            }
+        },
+        restoreSortState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
+                const idx = saved ? this.headers.indexOf(saved.header) : -1;
+                if (idx >= 0) {
+                    this.sortIndex = idx;
+                    this.sortDir = saved.dir === 'desc' ? 'desc' : 'asc';
+                }
+            } catch (e) {
+                // 忽略損毀的設定
+            }
+        },
+        formatCell(cell, index) {
+            const text = String(cell ?? '');
+            if (index === this.stockCodeIndex) return text;
+            const header = this.headers[index] || '';
+            if (/代號|代碼|代码|年|月|日|期|季|時間|ID/i.test(header)) return text;
+            const match = text.replace(/,/g, '').match(/^([+-]?)(\d{4,})(\.\d+)?$/);
+            if (!match) return text;
+            return match[1] + match[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (match[3] || '');
         },
         parseSortValue(raw) {
             if (raw === undefined || raw === null) return null;
@@ -1047,6 +1125,108 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.error {
+    flex-direction: column;
+    gap: 6px;
+    color: var(--vp-c-danger-1);
+    line-height: normal;
+}
+
+.error-detail,
+.error-hint {
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+}
+
+.table-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: var(--vp-c-bg-soft);
+    border-bottom: 1px solid var(--vp-c-divider);
+    line-height: normal;
+}
+
+.table-search {
+    flex: 1;
+    min-width: 180px;
+    max-width: 360px;
+    padding: 6px 10px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 6px;
+    background: var(--vp-c-bg);
+    color: var(--vp-c-text-1);
+    font-size: 14px;
+}
+
+.table-search:focus {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: -1px;
+}
+
+.table-count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.sticky-table thead th:focus-visible {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: -2px;
+}
+
+.stock-modal-close:focus-visible,
+.stock-modal-tabs button:focus-visible,
+.chart-range button:focus-visible,
+.stock-link:focus-visible {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .table-wrapper {
+        height: calc(100vh - 210px);
+    }
+
+    .sticky-table th,
+    .sticky-table td {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .table-count {
+        margin-left: 0;
+    }
+
+    .stock-modal {
+        width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .stock-modal-title {
+        font-size: 16px;
+    }
+
+    .stock-modal-tabs button {
+        font-size: 13px;
+        padding: 5px 10px;
+    }
+
+    .tier-label {
+        width: 96px;
+    }
+
+    .tier-value {
+        min-width: 90px;
+    }
 }
 </style>
 

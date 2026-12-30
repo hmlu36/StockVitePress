@@ -3900,8 +3900,14 @@ export default {
 
 .fin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .fin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .fin-cell {
@@ -4346,9 +4352,21 @@ export default {
 /* 6 大獲利能力重點卡 */
 .profit6-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 14px;
+}
+
+@media (max-width: 900px) {
+  .profit6-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .profit6-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .profit6-card {
