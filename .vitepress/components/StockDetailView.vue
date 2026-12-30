@@ -1260,6 +1260,86 @@
         </div>
       </div>
 
+      <!-- 2.10 📉 RSI(14) 相對強弱：超買超賣、50 軸交叉、價量背離 -->
+      <div v-show="showDim('technical')" class="info-card rsi-card">
+        <div class="card-header">
+          <div class="river-title-wrap">
+            <span class="card-title">📉 RSI(14) 相對強弱指標</span>
+            <div v-if="rsiAnalysis" class="mode-switch">
+              <button
+                v-for="r in [
+                  { label: '3個月', days: 60 },
+                  { label: '6個月', days: 120 },
+                  { label: '1年', days: 240 }
+                ]"
+                :key="'rr-' + r.days"
+                type="button"
+                class="ms-btn"
+                :class="{ active: rsiRange === r.days }"
+                @click="rsiRange = r.days"
+              >
+                {{ r.label }}
+              </button>
+            </div>
+          </div>
+          <span class="card-sub" v-if="rsiAnalysis">
+            基準日：<b>{{ rsiAnalysis.date }}</b> · RSI <b :class="changeClass(rsiAnalysis.change)">{{ fmtNum(rsiAnalysis.value) }}</b>
+          </span>
+          <span class="card-sub" v-else>超買超賣 × 50 軸趨勢 × 價量背離</span>
+        </div>
+
+        <div v-if="chartLoading" class="no-data-hint">載入歷史日線並計算 RSI(14) 中…</div>
+        <template v-else-if="rsiAnalysis">
+          <div class="rsi-banner" :class="'rtone-' + rsiAnalysis.tone">
+            <div class="rsi-banner-head">{{ rsiAnalysis.headline }}（{{ rsiAnalysis.zoneLabel }}）</div>
+            <div class="rsi-banner-advice">{{ rsiAnalysis.advice }}</div>
+          </div>
+
+          <div class="kv-grid rsi-kv-grid">
+            <div class="kv-item">
+              <span>RSI 數值</span>
+              <b>{{ fmtNum(rsiAnalysis.value) }}<small v-if="rsiAnalysis.change !== null" :class="changeClass(rsiAnalysis.change)"> {{ rsiAnalysis.change >= 0 ? '+' : '' }}{{ fmtNum(rsiAnalysis.change) }}</small></b>
+            </div>
+            <div class="kv-item">
+              <span>50 軸近期交叉</span>
+              <b v-if="rsiAnalysis.lastCross" :class="rsiAnalysis.lastCross.dir === 'up' ? 'up-text' : 'down-text'">
+                {{ rsiAnalysis.lastCross.dir === 'up' ? '上穿 50 轉強' : '下破 50 轉弱' }}（{{ rsiAnalysis.lastCross.date }}）
+              </b>
+              <b v-else>近 {{ rsiAnalysis.series.length }} 日無交叉</b>
+            </div>
+            <div class="kv-item">
+              <span>價量背離偵測</span>
+              <b v-if="rsiAnalysis.divergence" :class="rsiAnalysis.divergence.type === 'top' ? 'down-text' : 'up-text'">{{ rsiAnalysis.divergence.label }}</b>
+              <b v-else>無背離</b>
+            </div>
+          </div>
+          <p v-if="rsiAnalysis.divergence" class="rsi-divergence-desc">⚠ {{ rsiAnalysis.divergence.desc }}</p>
+
+          <div v-if="rsiChartSvg" class="macd-chart-wrap">
+            <svg class="river-svg rsi-svg" :viewBox="`0 0 ${rsiChartSvg.W} ${rsiChartSvg.H}`" role="img" aria-label="RSI(14) 走勢圖">
+              <rect :x="rsiChartSvg.L" :y="rsiChartSvg.T" :width="rsiChartSvg.W - rsiChartSvg.L - rsiChartSvg.R" :height="rsiChartSvg.y70 - rsiChartSvg.T" class="rsi-zone-hi" />
+              <rect :x="rsiChartSvg.L" :y="rsiChartSvg.y30" :width="rsiChartSvg.W - rsiChartSvg.L - rsiChartSvg.R" :height="rsiChartSvg.B - rsiChartSvg.y30" class="rsi-zone-lo" />
+              <line :x1="rsiChartSvg.L" :x2="rsiChartSvg.W - rsiChartSvg.R" :y1="rsiChartSvg.y70" :y2="rsiChartSvg.y70" class="rsi-line-70" />
+              <line :x1="rsiChartSvg.L" :x2="rsiChartSvg.W - rsiChartSvg.R" :y1="rsiChartSvg.y50" :y2="rsiChartSvg.y50" class="svg-grid" />
+              <line :x1="rsiChartSvg.L" :x2="rsiChartSvg.W - rsiChartSvg.R" :y1="rsiChartSvg.y30" :y2="rsiChartSvg.y30" class="rsi-line-30" />
+              <text :x="rsiChartSvg.L - 8" :y="rsiChartSvg.y70 + 4" text-anchor="end" class="svg-tick">70</text>
+              <text :x="rsiChartSvg.L - 8" :y="rsiChartSvg.y50 + 4" text-anchor="end" class="svg-tick">50</text>
+              <text :x="rsiChartSvg.L - 8" :y="rsiChartSvg.y30 + 4" text-anchor="end" class="svg-tick">30</text>
+              <line :x1="rsiChartSvg.L" :x2="rsiChartSvg.W - rsiChartSvg.R" :y1="rsiChartSvg.B" :y2="rsiChartSvg.B" class="svg-axis" />
+              <text :x="rsiChartSvg.L + 6" :y="rsiChartSvg.T + 11" class="svg-panel-tag">RSI(14)</text>
+              <path :d="rsiChartSvg.path" class="rsi-line" />
+              <circle v-if="rsiChartSvg.lastY !== null" :cx="rsiChartSvg.lastX" :cy="rsiChartSvg.lastY" r="3.5" class="rsi-dot" />
+              <text v-for="(t, i) in rsiChartSvg.xTicks" :key="'rx-' + i" :x="t.x" y="192" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+            </svg>
+          </div>
+
+          <p class="stock-note">RSI 採 Wilder 平滑法計算，依本站日線收盤價（還原權息）推算，僅作動能與超買超賣參考；RSI 在強勢股中可長時間停留在 70 以上，不宜單獨作為賣出依據。</p>
+        </template>
+        <div v-else class="no-data-hint">
+          此檔歷史日線資料不足 16 個交易日，暫無法計算 RSI(14)。
+        </div>
+      </div>
+
       <!-- 3. 價量均線 + TDCC 籌碼 雙欄卡片 -->
       <div v-show="showDim('technical') || showDim('chip')" class="grid-2" :class="{ 'single-col': dimFilter !== 'all' }">
         <!-- 價量多週期均線與技術時機 -->
@@ -1460,6 +1540,22 @@
             <template v-if="gviRankInfo">三因子排名 <b>{{ gviRankInfo.rank }}</b> / {{ gviRankInfo.total }}</template>
             <template v-else>三因子評分：-</template>
           </span>
+        </div>
+
+        <div v-if="gviSummary" class="gvi-highlight" :class="'ghl-' + gviSummary.tone">
+          <div class="ghl-chips">
+            <span class="ghl-chip">三好一公道 <b>{{ gviSummary.goodGrade }}</b> · {{ gviSummary.goodPass }}/{{ gviSummary.goodTotal }} 達標</span>
+            <span class="ghl-chip">CS <b>{{ gviSummary.csGrade }}</b> · {{ gviSummary.csPass }}/{{ gviSummary.csTotal }} 達標</span>
+            <span class="ghl-chip" :class="gviSummary.quality ? 'ghl-yes' : 'ghl-no'">
+              {{ gviSummary.quality ? '✓ 通過品質篩選' : '✗ 未通過品質篩選' }}
+            </span>
+          </div>
+          <div v-if="gviSummary.exclude" class="ghl-warn">⚠ 排除原因：{{ gviSummary.exclude }}</div>
+          <div v-if="gviSummary.failed.length" class="ghl-failed">
+            <span>未達標條件：</span>
+            <b v-for="f in gviSummary.failed" :key="'gf-' + f" class="ghl-fail-tag">{{ f }}</b>
+          </div>
+          <div v-else class="ghl-allpass">三好一公道與 CS 條件全數達標</div>
         </div>
 
         <div v-if="!gviRow" class="chipsync-empty">此個股不在 GVI 三因子名單中（可能為上櫃或資料不足），請至全市場頁面查看。</div>
@@ -1668,6 +1764,12 @@
           </div>
         </div>
 
+        <details class="fold-panel fund-fold">
+          <summary class="fold-summary">
+            <span>📐 更多財務指標與杜邦分析</span>
+            <span class="fold-hint">每股數據、現金流、ROE 拆解</span>
+          </summary>
+          <div class="fold-body">
         <!-- 其他每股與財務安全指標 -->
         <div class="fin-grid">
           <div class="fin-cell"><span>稅前淨利率</span><b>{{ fmtPct(currentStock.financials?.pretaxMargin) }}</b></div>
@@ -1714,6 +1816,9 @@
             </div>
           </div>
         </div>
+
+          </div>
+        </details>
 
         <!-- 📈 基本面回升檢視：三率三升 (毛利率 / 營益率 / 淨利率 近 4 季) -->
         <div v-if="currentStock.financials?.threeRates?.quarters?.length" class="three-rates-box">
@@ -1776,6 +1881,12 @@
           </div>
         </div>
 
+        <details class="fold-panel fund-fold">
+          <summary class="fold-summary">
+            <span>🏛️ 艾蜜莉 10 條件 ／ 🦅 祖魯法則 14 項</span>
+            <span class="fold-hint">體質與成長檢核明細</span>
+          </summary>
+          <div class="fold-body">
         <!-- 🏛️ 艾蜜莉企業體質 10 大條件檢核（對應書中表 2） -->
         <div v-if="currentStock.emilyCheck" class="emily-box">
           <div class="tr-header">
@@ -1848,6 +1959,15 @@
           </div>
         </div>
 
+          </div>
+        </details>
+
+        <details class="fold-panel fund-fold">
+          <summary class="fold-summary">
+            <span>⚖️ 同業／雙股 PK 比較</span>
+            <span class="fold-hint">選擇任一檔進行獲利能力對照</span>
+          </summary>
+          <div class="fold-body">
         <!-- ⚖️ 同業 / 雙股獲利能力 PK 比較表 -->
         <div v-if="stocks.length > 1" class="pk-section">
           <div class="pk-header">
@@ -1886,6 +2006,8 @@
             </table>
           </div>
         </div>
+          </div>
+        </details>
       </div>
 
       <!-- 4.5 📅 每月營收趨勢（近 12 個月） -->
@@ -2064,6 +2186,7 @@
 <script>
 import Papa from 'papaparse';
 import { analyzeMacd, buildMacdPanelSvg } from '../utils/macd';
+import { analyzeRsi, buildRsiPanelSvg } from '../utils/rsi';
 import { scoreStock, gradeOf, buildDecisionDashboard } from '../utils/stockScore';
 
 export default {
@@ -2099,6 +2222,7 @@ export default {
       riverMode: 'pe',
       tdccTableMode: 'pct',
       macdRange: 120,
+      rsiRange: 120,
       klineRange: 120,
       klineRanges: [
         { label: '3個月', days: 60 },
@@ -2747,6 +2871,32 @@ export default {
       if (!this.currentStock) return null;
       return this.threeFactorMap[this.currentStock.code] || null;
     },
+    gviSummary() {
+      const r = this.gviRow;
+      if (!r) return null;
+      const good = this.gviGoodItems;
+      const cs = this.gviCsItems;
+      const goodPass = good.filter((i) => i.ok).length;
+      const csPass = cs.filter((i) => i.ok).length;
+      const failed = [...good, ...cs].filter((i) => !i.ok).map((i) => i.label);
+      const quality = r['通過品質篩選'] === 'True';
+      const exclude = String(r['排除原因'] || '').trim();
+      let tone = 'watch';
+      if (quality && !exclude && failed.length === 0) tone = 'good';
+      else if (!quality || exclude) tone = 'warn';
+      return {
+        goodPass,
+        goodTotal: good.length,
+        csPass,
+        csTotal: cs.length,
+        failed,
+        quality,
+        exclude,
+        tone,
+        goodGrade: r['三好一公道評等'] || '-',
+        csGrade: r['CS選股評等'] || '-'
+      };
+    },
     gviRankInfo() {
       const code = this.currentStock?.code;
       if (!code) return null;
@@ -3008,6 +3158,12 @@ export default {
     },
     macdChartSvg() {
       return buildMacdPanelSvg(this.macdAnalysis, this.macdRange);
+    },
+    rsiAnalysis() {
+      return analyzeRsi(this.chartPoints);
+    },
+    rsiChartSvg() {
+      return buildRsiPanelSvg(this.rsiAnalysis, this.rsiRange);
     }
   },
   watch: {
@@ -5977,6 +6133,75 @@ export default {
   margin-top: 12px;
 }
 
+.rsi-card {
+  margin-top: 12px;
+}
+
+.rsi-banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 4px solid #64748b;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  margin-bottom: 10px;
+}
+
+.rsi-banner-head {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.rsi-banner-advice {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.rsi-banner.rtone-bull { border-left-color: #dc2626; background: rgba(220, 38, 38, 0.06); }
+.rsi-banner.rtone-bear { border-left-color: #059669; background: rgba(5, 150, 105, 0.07); }
+.rsi-banner.rtone-caution { border-left-color: #d97706; background: rgba(217, 119, 6, 0.08); }
+.rsi-banner.rtone-watch { border-left-color: #2563eb; background: rgba(37, 99, 235, 0.06); }
+
+.rsi-kv-grid {
+  margin-bottom: 8px;
+}
+
+.rsi-kv-grid small {
+  font-size: 12px;
+}
+
+.rsi-divergence-desc {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #d97706;
+}
+
+.rsi-zone-hi {
+  fill: rgba(220, 38, 38, 0.08);
+}
+
+.rsi-zone-lo {
+  fill: rgba(5, 150, 105, 0.08);
+}
+
+.rsi-line {
+  fill: none;
+  stroke: #7c3aed;
+  stroke-width: 1.6;
+}
+
+.rsi-dot {
+  fill: #7c3aed;
+}
+
+.rsi-line-70,
+.rsi-line-30 {
+  stroke: #94a3b8;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
 .op-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -6285,6 +6510,95 @@ export default {
 .fold-body {
   padding: 10px 12px 12px;
   border-top: 1px solid var(--vp-c-divider, #e2e8f0);
+}
+
+.fund-fold {
+  margin-top: 12px;
+}
+
+.fund-fold > .fold-summary::before {
+  content: '▸';
+  margin-right: 6px;
+  color: var(--vp-c-text-3, #64748b);
+  transition: transform 0.15s;
+}
+
+.fund-fold[open] > .fold-summary::before {
+  transform: rotate(90deg);
+}
+
+.fund-fold > .fold-summary > span:first-child {
+  flex: 1;
+}
+
+.gvi-highlight {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 4px solid #64748b;
+  background: var(--vp-c-bg-soft, #f8fafc);
+  font-size: 13px;
+}
+
+.gvi-highlight.ghl-good { border-left-color: #059669; background: rgba(5, 150, 105, 0.07); }
+.gvi-highlight.ghl-watch { border-left-color: #d97706; background: rgba(217, 119, 6, 0.08); }
+.gvi-highlight.ghl-warn { border-left-color: #dc2626; background: rgba(220, 38, 38, 0.06); }
+
+.ghl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ghl-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider, #e2e8f0);
+  background: var(--vp-c-bg, #ffffff);
+  color: var(--vp-c-text-1, #0f172a);
+}
+
+.ghl-chip b {
+  color: var(--vp-c-brand-1, #2563eb);
+}
+
+.ghl-chip.ghl-yes {
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.4);
+}
+
+.ghl-chip.ghl-no {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+.ghl-warn {
+  margin-top: 8px;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.ghl-failed {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.ghl-fail-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.ghl-allpass {
+  margin-top: 8px;
+  color: #059669;
+  font-weight: 600;
 }
 
 .quick-chart-card {
