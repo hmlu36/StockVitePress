@@ -1,5 +1,5 @@
 <template>
-  <div class="stock-detail-root">
+  <div class="stock-detail-root" ref="root">
     <!-- 搜尋與個股切換列（精簡單列 + 可收合進階篩選抽屜） -->
     <div v-if="!hideSelector" class="top-control-wrap">
       <div class="selector-bar">
@@ -13,16 +13,25 @@
             @focus="dropdownOpen = true"
             @click="dropdownOpen = true"
             @blur="onSearchBlur"
-            @keydown.enter="selectFirstMatch"
+            @keydown.down.prevent="moveDropdown(1)"
+            @keydown.up.prevent="moveDropdown(-1)"
+            @keydown.enter.prevent="selectHighlighted"
+            @keydown.esc="dropdownOpen = false"
+            role="combobox"
+            aria-autocomplete="list"
+            :aria-expanded="dropdownOpen"
           />
           <button v-if="searchQuery" class="clear-btn" @mousedown.prevent="searchQuery = ''; dropdownOpen = false">✕</button>
-          <div v-if="dropdownOpen && filteredStocks.length" class="search-dropdown">
+          <div v-if="dropdownOpen && filteredStocks.length" class="search-dropdown" role="listbox" ref="dropdown">
             <div
-              v-for="item in filteredStocks.slice(0, 20)"
+              v-for="(item, idx) in filteredStocks.slice(0, 20)"
               :key="item.code"
               class="dropdown-item"
-              :class="{ active: currentStock && currentStock.code === item.code }"
+              role="option"
+              :aria-selected="idx === dropdownIndex"
+              :class="{ active: idx === dropdownIndex, selected: currentStock && currentStock.code === item.code }"
               @mousedown.prevent="selectStock(item.code)"
+              @mouseenter="dropdownIndex = idx"
             >
               <span class="dd-code">{{ item.code }}</span>
               <span class="dd-name">{{ item.name }}</span>
@@ -167,6 +176,15 @@
       </div>
     </div>
 
+    <button
+      v-if="showBackTop"
+      type="button"
+      class="back-top-btn"
+      title="回到最上方"
+      aria-label="回到最上方"
+      @click="scrollToTop"
+    >⬆ 頂部</button>
+
     <!-- 載入與空狀態 -->
     <div v-if="loading" class="detail-loading">
       <div class="spinner"></div>
@@ -242,6 +260,7 @@
             type="button"
             class="dim-tab"
             :class="{ active: dimFilter === t.key }"
+            :aria-pressed="dimFilter === t.key"
             @click="dimFilter = t.key"
           >
             {{ t.label }}
@@ -2205,6 +2224,7 @@ export default {
       selectedCode: '',
       searchQuery: '',
       dropdownOpen: false,
+      dropdownIndex: 0,
       excludeCyclical: true,
       onlyThreeUp: false,
       onlyTripleSignal: false,
@@ -2239,6 +2259,7 @@ export default {
       threeFactorLoaded: false,
       sortMode: 'total',
       dimFilter: 'decision',
+      showBackTop: false,
       showFilterDrawer: false,
       quickChartMode: 'kline',
       sortOptions: [
@@ -3167,6 +3188,10 @@ export default {
     }
   },
   watch: {
+    searchQuery() {
+      this.dropdownIndex = 0;
+      if (this.searchQuery) this.dropdownOpen = true;
+    },
     initialCode(newVal) {
       if (newVal) {
         this.selectedCode = String(newVal).split('.')[0].trim();
@@ -3194,6 +3219,7 @@ export default {
   async mounted() {
     this.loadChipSummary();
     this.loadThreeFactor();
+    if (typeof window !== 'undefined') window.addEventListener('scroll', this.onPageScroll, { passive: true });
     if (Array.isArray(this.externalStocks) && this.externalStocks.length) {
       this.stocks = this.externalStocks;
       this.loading = false;
@@ -3208,7 +3234,19 @@ export default {
     }
     this.ensureSelected();
   },
+  beforeUnmount() {
+    if (typeof window !== 'undefined') window.removeEventListener('scroll', this.onPageScroll);
+  },
   methods: {
+    onPageScroll() {
+      this.showBackTop = window.scrollY > 500;
+    },
+    scrollToTop() {
+      const el = this.$refs.root;
+      if (!el) return;
+      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: reduce ? 'auto' : 'smooth' });
+    },
     async loadDetailsJson() {
       this.loadError = '';
       try {
@@ -3402,11 +3440,25 @@ export default {
       this.dropdownOpen = false;
       this.searchQuery = '';
       this.$emit('select-stock', this.selectedCode);
-    },
-    selectFirstMatch() {
-      if (this.filteredStocks.length) {
-        this.selectStock(this.filteredStocks[0].code);
+      if (typeof window !== 'undefined') {
+        this.$nextTick(() => this.scrollToTop());
       }
+    },
+    selectHighlighted() {
+      const list = this.filteredStocks.slice(0, 20);
+      if (!list.length) return;
+      const idx = Math.min(Math.max(this.dropdownIndex, 0), list.length - 1);
+      this.selectStock(list[idx].code);
+    },
+    moveDropdown(delta) {
+      const n = Math.min(this.filteredStocks.length, 20);
+      if (!n) return;
+      this.dropdownOpen = true;
+      this.dropdownIndex = (this.dropdownIndex + delta + n) % n;
+      this.$nextTick(() => {
+        const el = this.$refs.dropdown?.children[this.dropdownIndex];
+        if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+      });
     },
     stepStock(delta) {
       if (!this.visibleStocks.length) return;
@@ -3567,6 +3619,10 @@ export default {
 .dropdown-item:hover,
 .dropdown-item.active {
   background: var(--vp-c-bg-soft, #f1f5f9);
+}
+
+.dropdown-item.selected {
+  box-shadow: inset 3px 0 0 var(--vp-c-brand-1, #2563eb);
 }
 
 .dd-code {
@@ -5661,6 +5717,12 @@ export default {
 }
 
 .dim-tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--vp-c-bg, #ffffff);
+  border-bottom: 1px solid var(--vp-c-divider, #e2e8f0);
+  padding: 8px 2px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -6605,6 +6667,26 @@ export default {
   margin-top: 0;
 }
 
+.back-top-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 30;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg, #ffffff);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.back-top-btn:hover {
+  background: var(--vp-c-bg-soft, #f8fafc);
+}
+
 @media (max-width: 900px) {
   .score-top,
   .decision-grid,
@@ -6615,6 +6697,46 @@ export default {
   .score-dims,
   .score-breakdown-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .hero-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .dim-tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 6px 2px;
+  }
+
+  .dim-tab-list {
+    flex-wrap: nowrap;
+    flex: none;
+  }
+
+  .dim-tab {
+    white-space: nowrap;
+  }
+
+  .dim-tab-hint {
+    display: none;
+  }
+
+  .back-top-btn {
+    right: 12px;
+    bottom: 16px;
   }
 }
 </style>
