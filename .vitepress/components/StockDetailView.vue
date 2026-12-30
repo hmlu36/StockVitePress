@@ -75,6 +75,33 @@
         </div>
       </div>
 
+      <div v-if="favorites.length || recentForBar.length" class="fav-rec-bar">
+        <template v-if="favorites.length">
+          <span class="fr-label">★ 最愛</span>
+          <button
+            v-for="c in favorites"
+            :key="'fav-' + c"
+            type="button"
+            class="fr-chip fr-fav"
+            :class="{ active: c === selectedCode }"
+            @click="selectStock(c)"
+          >
+            {{ c }} {{ stockNameOf(c) }}<span class="fr-x" title="移除最愛" @click.stop="removeFavorite(c)">✕</span>
+          </button>
+        </template>
+        <template v-if="recentForBar.length">
+          <span class="fr-label">🕐 最近</span>
+          <button
+            v-for="c in recentForBar"
+            :key="'rec-' + c"
+            type="button"
+            class="fr-chip"
+            :class="{ active: c === selectedCode }"
+            @click="selectStock(c)"
+          >{{ c }} {{ stockNameOf(c) }}</button>
+        </template>
+      </div>
+
       <!-- 已套用額外篩選提示條（抽屜收合時仍清楚可見） -->
       <div v-if="!showFilterDrawer && activeExtraFilterCount > 0" class="active-filter-strip">
         <span class="afs-lbl">已套用進階篩選：</span>
@@ -214,7 +241,8 @@
             <span v-if="currentStock.companyName && currentStock.companyName !== currentStock.name">{{ currentStock.companyName }}</span>
             <span v-if="currentStock.capital">股本 {{ fmtCapital(currentStock.capital) }}</span>
             <span v-if="currentStock.listedDate">上市 {{ fmtDate(currentStock.listedDate) }}</span>
-            <span v-if="currentStock.closeDate">資料日 {{ currentStock.closeDate }}</span>
+            <span v-if="dataFreshness">資料截至 {{ dataFreshness.label }}<template v-if="dataFreshness.daysAgo !== null">（{{ dataFreshness.daysAgo }} 天前）</template></span>
+            <span v-else-if="currentStock.closeDate">資料日 {{ currentStock.closeDate }}</span>
           </div>
           <div class="badge-row">
             <span v-if="decisionBoard" class="badge stance-hero-badge" :class="'dtone-' + decisionBoard.stance.tone">
@@ -235,6 +263,16 @@
             <span v-if="currentStock.industryFilter?.isExcluded" class="badge excl-warn-badge">
               ⚠️ {{ currentStock.industryFilter.reason }}
             </span>
+            <span v-if="dataFreshness && dataFreshness.stale" class="badge stale-badge">
+              ⚠ 資料已 {{ dataFreshness.daysAgo }} 天未更新
+            </span>
+            <button
+              type="button"
+              class="fav-toggle-btn"
+              :class="{ active: currentIsFavorite }"
+              :title="currentIsFavorite ? '移出最愛' : '加入最愛'"
+              @click="toggleFavorite"
+            >{{ currentIsFavorite ? '★ 已收藏' : '☆ 加入最愛' }}</button>
           </div>
         </div>
 
@@ -1359,6 +1397,167 @@
         </div>
       </div>
 
+      <!-- 2.11 🧪 策略回測實驗室：自選策略與停損停利，用本站日線即時回測 -->
+      <div v-show="showDim('technical')" class="info-card bt-card">
+        <div class="card-header">
+          <div class="river-title-wrap">
+            <span class="card-title">🧪 策略回測實驗室</span>
+            <span class="card-sub" v-if="backtestResult">
+              期間：<b>{{ backtestResult.startDate }}</b> ~ <b>{{ backtestResult.endDate }}</b> · 調整策略或參數即時重算
+            </span>
+            <span class="card-sub" v-else>選策略 × 停損停利 × 資金曲線 × 逐筆交易</span>
+          </div>
+        </div>
+
+        <div class="bt-controls">
+          <div class="mode-switch">
+            <button
+              v-for="s in btStrategies"
+              :key="'bts-' + s.key"
+              type="button"
+              class="ms-btn"
+              :class="{ active: btStrategy === s.key }"
+              @click="btStrategy = s.key"
+            >{{ s.label }}</button>
+          </div>
+          <label class="bt-param">
+            停損
+            <input v-model.number="btStopLoss" type="number" min="0" max="50" step="1" class="bt-input" aria-label="停損百分比" /> %
+          </label>
+          <label class="bt-param">
+            停利
+            <input v-model.number="btTakeProfit" type="number" min="0" max="500" step="5" class="bt-input" aria-label="停利百分比" /> %
+          </label>
+          <span class="bt-param-hint">0 = 不啟用，僅依策略訊號出場</span>
+        </div>
+        <p class="bt-strategy-desc">{{ btStrategyDesc }}</p>
+
+        <div v-if="chartLoading" class="no-data-hint">載入歷史日線並執行回測中…</div>
+        <template v-else-if="backtestResult">
+          <div class="kv-grid bt-kpi-grid">
+            <div class="kv-item"><span>策略總報酬</span><b :class="changeClass(backtestResult.metrics.totalReturn)">{{ fmtSignedPct(backtestResult.metrics.totalReturn) }}</b></div>
+            <div class="kv-item"><span>年化報酬 (CAGR)</span><b :class="changeClass(backtestResult.metrics.cagr)">{{ fmtSignedPct(backtestResult.metrics.cagr) }}</b></div>
+            <div class="kv-item"><span>勝率（已平倉 {{ backtestResult.metrics.tradeCount }} 筆）</span><b>{{ fmtPct(backtestResult.metrics.winRate) }}</b></div>
+            <div class="kv-item"><span>盈虧比</span><b>{{ backtestResult.metrics.profitFactor === null ? '-' : fmtNum(backtestResult.metrics.profitFactor) }}</b></div>
+            <div class="kv-item"><span>最大回撤 (MDD)</span><b class="down-text">{{ fmtPct(backtestResult.metrics.mdd) }}</b></div>
+            <div class="kv-item"><span>買進持有同期報酬</span><b :class="changeClass(backtestResult.metrics.buyHoldReturn)">{{ fmtSignedPct(backtestResult.metrics.buyHoldReturn) }}</b></div>
+            <div v-if="backtestResult.benchmark" class="kv-item"><span>大盤 0050 同期報酬</span><b :class="changeClass(backtestResult.metrics.benchmarkReturn)">{{ fmtSignedPct(backtestResult.metrics.benchmarkReturn) }}</b></div>
+          </div>
+
+          <div v-if="backtestSvg" class="macd-chart-wrap">
+            <svg class="river-svg bt-svg" :viewBox="`0 0 ${backtestSvg.W} ${backtestSvg.H}`" role="img" aria-label="策略資金曲線與買進持有比較圖">
+              <g v-for="(t, i) in backtestSvg.yTicks" :key="'bty-' + i">
+                <line :x1="backtestSvg.L" :x2="backtestSvg.W - backtestSvg.R" :y1="t.y" :y2="t.y" class="svg-grid" />
+                <text :x="backtestSvg.L - 8" :y="t.y + 4" text-anchor="end" class="svg-tick">{{ t.label }}</text>
+              </g>
+              <line :x1="backtestSvg.L" :x2="backtestSvg.W - backtestSvg.R" :y1="backtestSvg.baseY" :y2="backtestSvg.baseY" class="svg-zero-axis" />
+              <path :d="backtestSvg.buyHoldPath" class="bt-buyhold-line" />
+              <path v-if="backtestSvg.benchmarkPath" :d="backtestSvg.benchmarkPath" class="bt-bench-line" />
+              <path :d="backtestSvg.equityPath" class="bt-equity-line" />
+              <g v-for="(m, i) in backtestSvg.markers" :key="'btm-' + i">
+                <circle :cx="m.x" :cy="m.y" r="3" :fill="m.type === 'buy' ? '#dc2626' : '#059669'" stroke="#fff" stroke-width="1">
+                  <title>{{ m.type === 'buy' ? '買進' : '賣出' }}</title>
+                </circle>
+              </g>
+              <line :x1="backtestSvg.L" :x2="backtestSvg.W - backtestSvg.R" :y1="backtestSvg.B" :y2="backtestSvg.B" class="svg-axis" />
+              <text :x="backtestSvg.L + 6" :y="backtestSvg.T + 11" class="svg-panel-tag">資金曲線（期初 = 0%）</text>
+              <text v-for="(t, i) in backtestSvg.xTicks" :key="'btx-' + i" :x="t.x" y="250" text-anchor="middle" class="svg-tick">{{ t.label }}</text>
+            </svg>
+            <div class="river-legend">
+              <span><i class="line-swatch bt-equity-sw"></i>{{ backtestResult.strategyLabel }}（含成本）</span>
+              <span><i class="line-swatch bt-buyhold-sw"></i>買進持有（未計成本）</span>
+              <span v-if="backtestSvg.benchmarkPath"><i class="line-swatch bt-bench-sw"></i>大盤 0050（基準）</span>
+              <span><i class="bt-dot bt-dot-buy"></i>買進</span>
+              <span><i class="bt-dot bt-dot-sell"></i>賣出</span>
+            </div>
+          </div>
+
+          <details class="fold-panel fund-fold">
+            <summary class="fold-summary">
+              <span>📜 逐筆交易明細</span>
+              <span class="fold-hint">共 {{ backtestResult.trades.length }} 筆 · 曝險 {{ fmtPct(backtestResult.metrics.exposure) }}</span>
+            </summary>
+            <div class="fold-body">
+              <div class="pe-bands-table-wrap">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>#</th><th>進場日</th><th>進場價</th><th>出場日</th><th>出場價</th><th>報酬（含成本）</th><th>持有日</th><th>出場原因</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(t, ti) in backtestResult.trades" :key="'btt-' + ti">
+                      <td class="num-bold">{{ ti + 1 }}</td>
+                      <td>{{ t.entryDate }}</td>
+                      <td>{{ fmtNum(t.entryPrice) }}</td>
+                      <td>{{ t.exitDate || '—' }}</td>
+                      <td>{{ fmtNum(t.exitPrice) }}</td>
+                      <td :class="changeClass(t.retPct)">{{ fmtSignedPct(t.retPct) }}</td>
+                      <td>{{ t.days }}</td>
+                      <td>{{ t.reason }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <div class="bt-compare-box">
+            <div class="tr-header">
+              <span class="sub-section-label">🔀 多檔同策略比較</span>
+              <span class="badge neutral-badge">{{ backtestResult.strategyLabel }} · 停損 {{ backtestResult.stopLossPct }}% / 停利 {{ backtestResult.takeProfitPct }}%</span>
+            </div>
+            <div class="bt-compare-controls">
+              <select v-model="btComparePick" class="stock-select bt-compare-select" aria-label="選擇比較個股">
+                <option value="">-- 選擇個股 --</option>
+                <option v-for="s in stocks" :key="'bcp-' + s.code" :value="s.code">{{ s.code }} {{ s.name }}</option>
+              </select>
+              <button type="button" class="ms-btn" :disabled="!btComparePick || btCompareCodes.length >= 5" @click="addBtCompare">＋ 加入比較（上限 5 檔）</button>
+              <button
+                v-for="c in btCompareCodes"
+                :key="'bcc-' + c"
+                type="button"
+                class="fr-chip"
+                @click="removeBtCompare(c)"
+                :title="`移除 ${c}`"
+              >{{ c }} {{ stockNameOf(c) }} <span class="fr-x">✕</span></button>
+              <span v-if="btCompareLoading" class="bt-param-hint">載入比較個股日線中…</span>
+            </div>
+            <div v-if="btComparisons.length > 1" class="pe-bands-table-wrap">
+              <table class="mini-table">
+                <thead>
+                  <tr><th>排名</th><th>個股</th><th>策略總報酬</th><th>年化 (CAGR)</th><th>勝率</th><th>最大回撤</th><th>交易筆數</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, ri) in btComparisons" :key="'bcr-' + row.code">
+                    <td class="num-bold">{{ ri + 1 }}</td>
+                    <td class="row-label">
+                      <button v-if="!row.isCurrent" type="button" class="stock-link" @click="selectStock(row.code)">{{ row.code }} {{ row.name }}</button>
+                      <span v-else>{{ row.code }} {{ row.name }} <span class="latest-q-tag">本股</span></span>
+                    </td>
+                    <td v-if="row.loading">載入中…</td>
+                    <td v-else-if="row.missing">—</td>
+                    <template v-else>
+                      <td :class="changeClass(row.totalReturn)">{{ fmtSignedPct(row.totalReturn) }}</td>
+                      <td :class="changeClass(row.cagr)">{{ fmtSignedPct(row.cagr) }}</td>
+                      <td>{{ fmtPct(row.winRate) }}</td>
+                      <td class="down-text">{{ fmtPct(row.mdd) }}</td>
+                      <td>{{ row.tradeCount }}</td>
+                    </template>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-else class="bt-param-hint">加入個股後，會用與上方相同的策略與停損停利參數在該股日線上回測，並依總報酬排序；點個股名稱可切換到該股。</p>
+          </div>
+
+          <p class="stock-note">回測規則：訊號收盤判定、次日開盤執行；全倉進出；成本 = 手續費 0.1425%×6 折（雙邊）＋ 證交稅 0.3%（賣出）；資料為還原權息日線。買進持有與 0050 基準自策略可交易起日計算、未計成本。過去績效不代表未來，僅供策略研究。</p>
+        </template>
+        <div v-else class="no-data-hint">
+          此檔歷史日線資料不足（需約 45 個交易日以上），暫無法執行回測。
+        </div>
+      </div>
+
       <!-- 3. 價量均線 + TDCC 籌碼 雙欄卡片 -->
       <div v-show="showDim('technical') || showDim('chip')" class="grid-2" :class="{ 'single-col': dimFilter !== 'all' }">
         <!-- 價量多週期均線與技術時機 -->
@@ -2206,6 +2405,7 @@
 import Papa from 'papaparse';
 import { analyzeMacd, buildMacdPanelSvg } from '../utils/macd';
 import { analyzeRsi, buildRsiPanelSvg } from '../utils/rsi';
+import { BT_STRATEGIES, runBacktest, buildBacktestSvg } from '../utils/backtest';
 import { scoreStock, gradeOf, buildDecisionDashboard } from '../utils/stockScore';
 
 export default {
@@ -2243,6 +2443,17 @@ export default {
       tdccTableMode: 'pct',
       macdRange: 120,
       rsiRange: 120,
+      btStrategies: BT_STRATEGIES,
+      btStrategy: 'macd',
+      btStopLoss: 8,
+      btTakeProfit: 35,
+      benchPoints: null,
+      btCompareCodes: [],
+      btCompareCache: {},
+      btCompareLoading: false,
+      btComparePick: '',
+      favorites: [],
+      recentStocks: [],
       klineRange: 120,
       klineRanges: [
         { label: '3個月', days: 60 },
@@ -3185,12 +3396,87 @@ export default {
     },
     rsiChartSvg() {
       return buildRsiPanelSvg(this.rsiAnalysis, this.rsiRange);
+    },
+    backtestResult() {
+      return runBacktest(this.chartPoints, {
+        strategy: this.btStrategy,
+        stopLossPct: this.btStopLoss,
+        takeProfitPct: this.btTakeProfit,
+        benchmarkPoints: this.benchPoints
+      });
+    },
+    backtestSvg() {
+      return buildBacktestSvg(this.backtestResult);
+    },
+    btStrategyDesc() {
+      return this.btStrategies.find((s) => s.key === this.btStrategy)?.desc || '';
+    },
+    currentIsFavorite() {
+      const code = this.currentStock?.code || this.selectedCode;
+      return !!code && this.favorites.includes(code);
+    },
+    recentForBar() {
+      return this.recentStocks.filter((c) => !this.favorites.includes(c)).slice(0, 8);
+    },
+    dataFreshness() {
+      const raw = String(this.currentStock?.closeDate || this.chartPoints[this.chartPoints.length - 1]?.date || '').trim();
+      if (!raw) return null;
+      const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/) || raw.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (!m) return { label: raw, daysAgo: null, stale: false };
+      const d = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const now = new Date();
+      const t = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysAgo = Math.round((t - d) / 86400000);
+      return { label: `${m[1]}-${m[2]}-${m[3]}`, daysAgo, stale: daysAgo > 10 };
+    },
+    btComparisons() {
+      const opts = {
+        strategy: this.btStrategy,
+        stopLossPct: this.btStopLoss,
+        takeProfitPct: this.btTakeProfit,
+        benchmarkPoints: this.benchPoints
+      };
+      const rows = [];
+      if (this.currentStock && this.backtestResult) {
+        const m = this.backtestResult.metrics;
+        rows.push({ code: this.currentStock.code, name: this.currentStock.name, totalReturn: m.totalReturn, cagr: m.cagr, winRate: m.winRate, mdd: m.mdd, tradeCount: m.tradeCount, isCurrent: true, loading: false, missing: false });
+      }
+      this.btCompareCodes.forEach((code) => {
+        const pts = this.btCompareCache[code];
+        if (!pts) {
+          rows.push({ code, name: this.stockNameOf(code), totalReturn: null, cagr: null, winRate: null, mdd: null, tradeCount: null, isCurrent: false, loading: true, missing: false });
+          return;
+        }
+        const r = runBacktest(pts, opts);
+        if (!r) {
+          rows.push({ code, name: this.stockNameOf(code), totalReturn: null, cagr: null, winRate: null, mdd: null, tradeCount: null, isCurrent: false, loading: false, missing: true });
+          return;
+        }
+        const m = r.metrics;
+        rows.push({ code, name: this.stockNameOf(code), totalReturn: m.totalReturn, cagr: m.cagr, winRate: m.winRate, mdd: m.mdd, tradeCount: m.tradeCount, isCurrent: false, loading: false, missing: false });
+      });
+      return rows.sort((a, b) => (b.totalReturn ?? -Infinity) - (a.totalReturn ?? -Infinity));
     }
   },
   watch: {
     searchQuery() {
       this.dropdownIndex = 0;
       if (this.searchQuery) this.dropdownOpen = true;
+    },
+    selectedCode() {
+      this.syncUrlState();
+    },
+    dimFilter() {
+      this.syncUrlState();
+    },
+    btStrategy() {
+      this.syncUrlState();
+    },
+    btStopLoss() {
+      this.syncUrlState();
+    },
+    btTakeProfit() {
+      this.syncUrlState();
     },
     initialCode(newVal) {
       if (newVal) {
@@ -3219,6 +3505,9 @@ export default {
   async mounted() {
     this.loadChipSummary();
     this.loadThreeFactor();
+    this.loadPersistedLists();
+    this.readUrlState();
+    this.loadBenchmark();
     if (typeof window !== 'undefined') window.addEventListener('scroll', this.onPageScroll, { passive: true });
     if (Array.isArray(this.externalStocks) && this.externalStocks.length) {
       this.stocks = this.externalStocks;
@@ -3227,11 +3516,6 @@ export default {
       return;
     }
     await this.loadDetailsJson();
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const qCode = params.get('code');
-      if (qCode) this.selectedCode = qCode.split('.')[0].trim();
-    }
     this.ensureSelected();
   },
   beforeUnmount() {
@@ -3246,6 +3530,135 @@ export default {
       if (!el) return;
       const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: reduce ? 'auto' : 'smooth' });
+    },
+    readUrlState() {
+      if (this.hideSelector || typeof window === 'undefined') return;
+      try {
+        const p = new URLSearchParams(window.location.search);
+        const code = p.get('code');
+        if (code) this.selectedCode = code.split('.')[0].trim();
+        const tab = p.get('tab');
+        if (tab && this.dimTabs.some((t) => t.key === tab)) this.dimFilter = tab;
+        const strategy = p.get('strategy');
+        if (strategy && this.btStrategies.some((s) => s.key === strategy)) this.btStrategy = strategy;
+        const sl = parseFloat(p.get('sl'));
+        if (Number.isFinite(sl)) this.btStopLoss = Math.min(50, Math.max(0, sl));
+        const tp = parseFloat(p.get('tp'));
+        if (Number.isFinite(tp)) this.btTakeProfit = Math.min(500, Math.max(0, tp));
+      } catch (e) {
+        // 忽略格式異常的網址參數
+      }
+    },
+    syncUrlState() {
+      if (this.hideSelector || typeof window === 'undefined') return;
+      try {
+        const p = new URLSearchParams(window.location.search);
+        if (this.selectedCode) p.set('code', String(this.selectedCode)); else p.delete('code');
+        if (this.dimFilter && this.dimFilter !== 'decision') p.set('tab', this.dimFilter); else p.delete('tab');
+        if (this.btStrategy && this.btStrategy !== 'macd') p.set('strategy', this.btStrategy); else p.delete('strategy');
+        const sl = Number(this.btStopLoss);
+        if (Number.isFinite(sl) && sl !== 8) p.set('sl', String(Math.round(sl))); else p.delete('sl');
+        const tp = Number(this.btTakeProfit);
+        if (Number.isFinite(tp) && tp !== 35) p.set('tp', String(Math.round(tp))); else p.delete('tp');
+        const qs = p.toString();
+        window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+      } catch (e) {
+        // 忽略無法寫入網址的環境（如 iframe 限制）
+      }
+    },
+    readPersistedList(key) {
+      try {
+        const v = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => x.split('.')[0].trim()).filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    },
+    persistList(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (e) {
+        // 無痕模式或儲存空間不足時略過
+      }
+    },
+    loadPersistedLists() {
+      this.favorites = this.readPersistedList('stockDetail:favorites');
+      this.recentStocks = this.readPersistedList('stockDetail:recent');
+    },
+    toggleFavorite() {
+      const code = String(this.currentStock?.code || this.selectedCode || '').split('.')[0].trim();
+      if (!code) return;
+      this.favorites = this.favorites.includes(code)
+        ? this.favorites.filter((c) => c !== code)
+        : [code, ...this.favorites];
+      this.persistList('stockDetail:favorites', this.favorites);
+    },
+    removeFavorite(code) {
+      this.favorites = this.favorites.filter((c) => c !== code);
+      this.persistList('stockDetail:favorites', this.favorites);
+    },
+    pushRecent(code) {
+      const pure = String(code || '').split('.')[0].trim();
+      if (!pure) return;
+      this.recentStocks = [pure, ...this.recentStocks.filter((c) => c !== pure)].slice(0, 10);
+      this.persistList('stockDetail:recent', this.recentStocks);
+    },
+    stockNameOf(code) {
+      const s = this.stocks.find((x) => x.code === code);
+      return s ? s.name : '';
+    },
+    parseChartCsv(text) {
+      const parsed = Papa.parse(text, { header: true, skipEmptyLines: true }).data || [];
+      const numOrNull = (v) => (v !== undefined && v !== null && v !== '' && isFinite(parseFloat(v)) ? parseFloat(v) : null);
+      return parsed
+        .map((r) => ({
+          date: String(r.date || '').trim(),
+          open: numOrNull(r.open),
+          high: numOrNull(r.high),
+          low: numOrNull(r.low),
+          close: parseFloat(r.close),
+          volume: numOrNull(r.volume) ?? 0,
+          eps: numOrNull(r.eps_ttm)
+        }))
+        .filter((p) => p.date && isFinite(p.close));
+    },
+    async fetchChartPoints(code) {
+      if (!code || typeof window === 'undefined') return [];
+      if (this.chartCache[code]) return this.chartCache[code];
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}chart_history/${code}.csv`);
+        if (!res.ok) return [];
+        const pts = this.parseChartCsv(await res.text());
+        this.chartCache[code] = pts;
+        return pts;
+      } catch (e) {
+        return [];
+      }
+    },
+    async loadBenchmark() {
+      const pts = await this.fetchChartPoints('0050');
+      this.benchPoints = pts.length ? pts : null;
+    },
+    addBtCompare() {
+      const code = String(this.btComparePick || '').split('.')[0].trim();
+      if (!code || this.btCompareCodes.length >= 5) return;
+      if (code === this.currentStock?.code || this.btCompareCodes.includes(code)) return;
+      this.btCompareCodes.push(code);
+      this.btComparePick = '';
+      this.loadBtCompare(code);
+    },
+    removeBtCompare(code) {
+      this.btCompareCodes = this.btCompareCodes.filter((c) => c !== code);
+    },
+    async loadBtCompare(code) {
+      if (this.btCompareCache[code]) return;
+      this.btCompareLoading = true;
+      try {
+        const pts = await this.fetchChartPoints(code);
+        this.btCompareCache = { ...this.btCompareCache, [code]: pts };
+      } finally {
+        this.btCompareLoading = false;
+      }
     },
     async loadDetailsJson() {
       this.loadError = '';
@@ -3287,19 +3700,7 @@ export default {
           return;
         }
         const text = await res.text();
-        const parsed = Papa.parse(text, { header: true, skipEmptyLines: true }).data || [];
-        const numOrNull = (v) => (v !== undefined && v !== null && v !== '' && isFinite(parseFloat(v)) ? parseFloat(v) : null);
-        const pts = parsed
-          .map((r) => ({
-            date: String(r.date || '').trim(),
-            open: numOrNull(r.open),
-            high: numOrNull(r.high),
-            low: numOrNull(r.low),
-            close: parseFloat(r.close),
-            volume: numOrNull(r.volume) ?? 0,
-            eps: numOrNull(r.eps_ttm)
-          }))
-          .filter((p) => p.date && isFinite(p.close));
+        const pts = this.parseChartCsv(text);
         this.chartCache[code] = pts;
         this.chartPoints = pts;
       } catch (e) {
@@ -3437,6 +3838,7 @@ export default {
     },
     selectStock(code) {
       this.selectedCode = String(code).split('.')[0].trim();
+      this.pushRecent(this.selectedCode);
       this.dropdownOpen = false;
       this.searchQuery = '';
       this.$emit('select-stock', this.selectedCode);
@@ -4222,7 +4624,7 @@ export default {
 .svg-grid { stroke: var(--vp-c-divider, #e2e8f0); stroke-width: 1; }
 .svg-axis { stroke: var(--vp-c-text-3, #94a3b8); stroke-width: 1; }
 .svg-tick { fill: var(--vp-c-text-2, #64748b); font-size: 11px; }
-.svg-close { fill: none; stroke: #0f172a; stroke-width: 2.2; }
+.svg-close { fill: none; stroke: var(--vp-c-text-1, #0f172a); stroke-width: 2.2; }
 .svg-wma60 { fill: none; stroke: #7c3aed; stroke-width: 1.8; opacity: 0.9; }
 .svg-fair-line { stroke: #2563eb; stroke-width: 1.8; stroke-dasharray: 6 4; }
 .svg-trail-line { stroke: #ea580c; stroke-width: 1.8; stroke-dasharray: 3 3; }
@@ -6197,6 +6599,200 @@ export default {
 
 .rsi-card {
   margin-top: 12px;
+}
+
+.bt-card {
+  margin-top: 12px;
+}
+
+.bt-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.bt-param {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.bt-input {
+  width: 68px;
+  padding: 4px 8px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  border-radius: 6px;
+  background: var(--vp-c-bg, #ffffff);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 13px;
+}
+
+.bt-input:focus {
+  outline: 2px solid var(--vp-c-brand-1, #2563eb);
+  outline-offset: -1px;
+}
+
+.bt-param-hint {
+  font-size: 11.5px;
+  color: var(--vp-c-text-3, #64748b);
+}
+
+.bt-strategy-desc {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--vp-c-text-2, #475569);
+}
+
+.bt-kpi-grid {
+  margin-bottom: 10px;
+}
+
+.bt-equity-line {
+  fill: none;
+  stroke: #2563eb;
+  stroke-width: 1.8;
+}
+
+.bt-buyhold-line {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.3;
+  stroke-dasharray: 5 3;
+}
+
+.bt-equity-sw {
+  background: #2563eb;
+}
+
+.bt-buyhold-sw {
+  background: #94a3b8;
+}
+
+.bt-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.bt-dot-buy {
+  background: #dc2626;
+}
+
+.bt-dot-sell {
+  background: #059669;
+}
+
+.bt-bench-line {
+  fill: none;
+  stroke: #d97706;
+  stroke-width: 1.3;
+  stroke-dasharray: 2 3;
+}
+
+.bt-bench-sw {
+  background: #d97706;
+}
+
+.bt-compare-box {
+  margin-top: 14px;
+}
+
+.bt-compare-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bt-compare-select {
+  max-width: 240px;
+}
+
+.fav-rec-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 2px;
+}
+
+.fr-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-text-2, #475569);
+  margin-right: 2px;
+}
+
+.fr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.fr-chip:hover {
+  background: var(--vp-c-bg-mute, #e2e8f0);
+}
+
+.fr-chip.active {
+  border-color: var(--vp-c-brand-1, #2563eb);
+  color: var(--vp-c-brand-1, #2563eb);
+  font-weight: 700;
+}
+
+.fr-fav {
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #b45309;
+}
+
+.fr-x {
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+.fr-x:hover {
+  opacity: 1;
+}
+
+.fav-toggle-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider, #cbd5e1);
+  background: var(--vp-c-bg-soft, #f8fafc);
+  color: var(--vp-c-text-1, #0f172a);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fav-toggle-btn:hover {
+  background: var(--vp-c-bg-mute, #e2e8f0);
+}
+
+.fav-toggle-btn.active {
+  border-color: rgba(217, 119, 6, 0.5);
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.stale-badge {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.4);
 }
 
 .rsi-banner {

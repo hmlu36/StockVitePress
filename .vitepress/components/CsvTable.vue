@@ -1042,7 +1042,7 @@ export default {
 
 .river-close {
     fill: none;
-    stroke: #111;
+    stroke: var(--vp-c-text-1, #111827);
     stroke-width: 1.6;
 }
 
